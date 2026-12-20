@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.36.0</title>
+<title>王座与卡牌 v4.37.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.36.0';
+const VERSION='v4.37.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -739,7 +739,7 @@ const RELICS={
  banner:{n:'鼓舞战旗',r:'L',d:'鼓舞改为攻击 +3，结束时留下 1 层力量'},
  fang:{n:'毒牙项链',r:'R',d:'中毒的敌人攻击 -1'},
  seer:{n:'先知之眼',r:'L',d:'战斗中显示每个敌人下回合会造成的实际伤害',quest:1},
- phoenix:{n:'不死鸟之羽',r:'E',d:'获得时 +1 次复活机会：战败后回城、生命回满'},
+ phoenix:{n:'不死鸟之羽',r:'E',d:'获得时 +1 次复活机会：战败后回城、生命回满。复活后这件宝物会化为灰烬'},
 };
 const hasR=k=>S&&S.relics&&S.relics.includes(k);
 const RTAG={crown:['frozen','burn'],ember:['burn'],vial:['poison'],horn:['insp'],sigil:['shield'],bonecrown:['curse'],eye:['mark'],banner:['insp','str'],fang:['poison']};
@@ -850,7 +850,7 @@ const CHAPTERS=[
  outro:[['旁白','黑暗领主倒在要塞的废墟中。临死前，他冷笑着说：“沙海里的那位……会替我讨回这笔账。”'],['你','沙海？看来事情还没有结束。']],
  main:[
   {k:'talk',npc:'elder',t:'拜访村长',d:'到城堡南边的村庄，与村长奥伦交谈。',done:[['村长奥伦','领主大人！黑暗领主的先锋军堵住了山谷口，我们出不去。幸好炎龙骑士薇拉昨晚到了村里，她愿意助您一战。'],['村长奥伦','等打通了山谷，还有哥布林和狼群天天来抢粮食，求您也赶走它们！']]},
-  {k:'defeat',targets:['goblins','wolves'],t:'保卫村庄',d:'消灭城堡附近的哥布林营地和狼群。',reward:{gold:150},done:[['村长奥伦','太好了！听说东边山口后面住着一位隐修士，他知道黑暗领主的秘密。山口有兽人把守，您要小心。']]},
+  {k:'defeat',targets:['goblins','wolves'],t:'保卫村庄',d:'消灭城堡附近的哥布林营地和狼群。',reward:{gold:150,relicKey:'phoenix'},done:[['村长奥伦','这根不死鸟之羽是村里代代相传的宝物，请您收下。您战败时它能让您复活一次，但用过就会化为灰烬。'],['村长奥伦','太好了！听说东边山口后面住着一位隐修士，他知道黑暗领主的秘密。山口有兽人把守，您要小心。']]},
   {k:'talk',npc:'hermit',t:'寻找隐修士',d:'击败山口守军，进入中部，找到北边的隐修士。',done:[['隐修士','黑暗领主用结界封住了河上的桥。中部东南角的古墓里有“圣光之杯”，它能打破结界。']]},
   {k:'fetch',items:['relic'],giver:'hermit',t:'取回圣光之杯',d:'到中部东南角取回圣光之杯，交给隐修士。',reward:{maxHp:5,xp:20,relicKey:'seer'},done:[['隐修士','圣杯的光芒驱散了结界，河上的桥已经可以通行。'],['隐修士','再带上这只先知之眼吧。有了它，你能看清每个敌人下回合会造成多少伤害，以及敌方援军会从哪里进场。'],['旁白','你感到一股暖流，生命上限 +5。']]},
   {k:'boss',t:'击败黑暗领主',d:'过桥进入东部，攻入东南角的要塞，击败黑暗领主。'},
@@ -1042,7 +1042,7 @@ function applyReward(r){if(!r)return '';const out=[];const h=S.hero;
  if(r.gold){S.gold+=r.gold;out.push(`${r.gold} 金币`)}
  if(r.card){S.deck.push(r.card);out.push(`卡牌「${CARDS[r.card].n}」`)}
  if(r.relic){out.push(gainRelic('elite'))}
- if(r.relicKey&&!(S.relics||[]).includes(r.relicKey)){(S.relics=S.relics||[]).push(r.relicKey);out.push(`宝物「${RELICS[r.relicKey].n}」：${RELICS[r.relicKey].d}`)}
+ if(r.relicKey&&!(S.relics||[]).includes(r.relicKey)){(S.relics=S.relics||[]).push(r.relicKey);if(r.relicKey==='phoenix')S.lives=(S.lives||0)+1;out.push(`宝物「${RELICS[r.relicKey].n}」：${RELICS[r.relicKey].d}`)}
  if(r.maxHp){h.maxHp+=r.maxHp;h.hp+=r.maxHp;out.push(`生命上限 +${r.maxHp}`)}
  if(r.energy){h.maxHp+=8;h.hp+=8;out.push('生命上限 +8')}
  if(r.bossHp){S.bossMod+=r.bossHp;out.push(`最终首领生命 -${r.bossHp}`)}
@@ -1107,7 +1107,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1972,9 +1972,9 @@ function winBattle(){
 function loseBattle(){
  busy=false;sfx('lose');
  if(S.final||!(S.lives>0)){S.battle=null;S.screen='end';S.result='lose';modal=null;render();return}
- S.lives--;S.battle=null;S.screen='map';
+ S.lives--;{const pi=(S.relics||[]).indexOf('phoenix');if(pi>=0)S.relics.splice(pi,1)}S.battle=null;S.screen='map';
  const t=S.objs.find(o=>o.type==='town');S.hero.x=t.x;S.hero.y=t.y;S.hero.hp=S.hero.maxHp;S.hero.mp=0;reveal();
- showDialog({t:'复活',lines:[['旁白',`你的军队溃散了，不死鸟之羽燃起火焰，英雄在城堡中复活，生命回满。${S.lives>0?`剩余复活机会：${S.lives} 次。`:'复活机会已经用完了。'}`]]});
+ showDialog({t:'复活',lines:[['旁白',`你的军队溃散了，不死鸟之羽燃起火焰，英雄在城堡中复活，生命回满，羽毛化为了灰烬。${S.lives>0?`剩余复活机会：${S.lives} 次。`:'复活机会已经用完了。'}`]]});
 }
 function retreat(){if(busy||S.final)return;S.battle=null;S.screen='map';const lost=Math.floor(S.gold/4);S.gold-=lost;S.hero.hp=Math.max(1,S.hero.hp-5);toast(`你撤出了战斥，丢失 ${lost} 金币。`.replace('战斥','战斗'));render()}
 
