@@ -209,3 +209,7 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:860px){.etac.etop{display:block}.bwrap>.side>.etac.eside{display:none}}
 .log.mlog{max-height:180px;border:none;padding:0;background:none}
 .log.mlog>div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.uppre{margin:6px 0 10px}
+.uppre .card{cursor:default}
+.uparrow{font-size:26px;color:var(--gold)}
+.card.upnew{box-shadow:0 0 0 3px var(--gold)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.8.0</title>
+<title>王座与卡牌 v4.8.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -336,6 +336,10 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:860px){.etac.etop{display:block}.bwrap>.side>.etac.eside{display:none}}
 .log.mlog{max-height:180px;border:none;padding:0;background:none}
 .log.mlog>div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.uppre{margin:6px 0 10px}
+.uppre .card{cursor:default}
+.uparrow{font-size:26px;color:var(--gold)}
+.card.upnew{box-shadow:0 0 0 3px var(--gold)}
 </style>
 </head>
 <body>
@@ -350,7 +354,7 @@ html,body{height:100%;overflow:hidden}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.8.0';
+const VERSION='v4.8.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1147,8 +1151,9 @@ function townHTML(){
  <div class="row" style="margin-top:12px"><button data-a="upMode">升级卡牌</button><button data-a="removeMode" ${S.gold<100||S.deck.length<=6?'disabled':''}>移除一张牌 · 100 金</button><button data-a="deck">查看牌组</button><button class="pri" data-a="closeModal">离开城堡</button></div>`;
 }
 const upPrice=c=>Math.round((({C:80,R:140,E:220,L:300}[RARITY[c]]||80)+30*S.ch)*(CARDS[c].t==='spell'&&CARDS[c].cost<=1?1.5:1));
+let upSel=null;
 function upgradeHTML(){const cnt=countDeck();const ks=Object.keys(cnt).filter(c=>!CARDS[c].up);
- return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张牌换成升级版（名字带 +）。兵种：生命 +2（大型单位 +3）；法术：2 费及以上费用 -1，0 费和 1 费改为使用后再抽 1 张牌。金币 ${S.gold}。</p>${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c+'+',{a:'upgrade',i:c,dis:S.gold<upPrice(c),extra:`<span class="price">${upPrice(c)} 金 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:'<p class="mute">牌组里的牌都已经升级了。</p>'}<div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
+ return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张牌换成升级版（名字带 +）。兵种：生命 +2（大型单位 +3）；法术：2 费及以上费用 -1，0 费和 1 费改为使用后再抽 1 张牌。金币 ${S.gold}。</p>${upSel&&cnt[upSel]?`<div class="uppre box"><div class="row" style="align-items:center;justify-content:center;gap:10px">${cardHTML(upSel)}<span class="uparrow">➜</span>${cardHTML(upSel+'+',{cls:'upnew'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="upgrade" data-i="${upSel}" ${S.gold<upPrice(upSel)?'disabled':''}>确认升级（${upPrice(upSel)} 金）</button><button data-a="upPick" data-i="">取消</button></div>${S.gold<upPrice(upSel)?'<p class="small mute" style="text-align:center">金币不够。</p>':''}</div>`:'<p class="small">点一张牌，预览升级后的样子。</p>'}${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c,{a:'upPick',i:c,cls:c===upSel?'sel':'',extra:`<span class="price">${upPrice(c)} 金 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:'<p class="mute">牌组里的牌都已经升级了。</p>'}<div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
 function removeHTML(){const cnt=countDeck();
  return `<h3>选择要移除的牌（100 金）</h3><div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'remove',i:c,extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
 
@@ -1784,7 +1789,7 @@ const ACT={
  buy(el){const c=el.dataset.i,d=CARDS[c];if(!d.f||d.f!==S.faction||S.gold<d.price||!S.built[d.b])return;if(d.t==='unit'){if(d.f!==S.faction||!S.stock[c])return;S.stock[c]--}S.gold-=d.price;S.deck.push(c);sfx('coin');toast(`「${d.n}」加入牌组。`);render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast('你穿过传送门。');render()},
  heal(el){const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(10,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`英雄恢复了 ${k} 点生命，花费 ${c} 金。`);render()},
- removeMode(){modal=removeHTML;render()},upMode(){modal=upgradeHTML;render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr)return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');toast(`「${CARDS[c].n}」升级为「${CARDS[c+'+'].n}」。`);render()},
+ removeMode(){modal=removeHTML;render()},upMode(){upSel=null;modal=upgradeHTML;render()},upPick(el){const c=el.dataset.i||null;upSel=upSel===c?null:c;sfx('card');render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr)return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');upSel=null;toast(`「${CARDS[c].n}」升级为「${CARDS[c+'+'].n}」。`);render()},
  openTown(){modal=townHTML;render()},
  remove(el){if(S.gold<100||S.deck.length<=6)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);S.gold-=100;sfx('click');toast(`移除了一张「${CARDS[el.dataset.i].n}」。`);modal=townHTML;render()},
  lvPick(el){const o=el.dataset.i,h=S.hero;
