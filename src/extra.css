@@ -203,3 +203,7 @@ html,body{height:100%;overflow:hidden}
 .bmain>.hand .card.spell .ah{display:none}
 .inspbox.cardtip{border-color:var(--gold)}
 @media(max-width:860px){.bmain>.hand .card{width:80px}.bmain>.hand .card .art{height:24px;font-size:18px}}
+/* Enemy tactic sits at the top of the right column; on narrow screens it stays above the field. */
+.etac.etop{display:none}
+.bwrap>.side>.etac.eside{flex:none;margin:0;font-size:14px;max-height:40%;overflow-y:auto}
+@media(max-width:860px){.etac.etop{display:block}.bwrap>.side>.etac.eside{display:none}}
