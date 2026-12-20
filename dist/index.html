@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.18.0</title>
+<title>王座与卡牌 v4.19.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -351,6 +351,7 @@ html,body{height:100%;overflow:hidden}
 .slot.sf-fire{background:linear-gradient(#e0522666,#b0301066)!important}
 button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card .allytag{position:absolute;top:2px;right:4px;font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#1f5fa8;color:#fff;font-weight:700;z-index:2}
+.ah .m{font-weight:700}
 </style>
 </head>
 <body>
@@ -365,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.18.0';
+const VERSION='v4.19.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -723,6 +724,13 @@ const MON={
  pitlord:{n:'深渊领主',ch:'渊',atk:8,hp:15,armor:2,hit:['sunder',1],ht:'攻击施加破甲'},
 };
 
+// ---- energy output: a basic unit attribute like attack and health ----
+// About half of all units produce energy at the start of your turn while on the battlefield (shown as ⚡ on the card).
+const MANA={militia:1,archer:1,monk:1,angel:2,nskel:1,ghost:1,vamp:1,nlich:1,whelp:1,frostw:1,bronzed:1,golddr:2,dwarfw:1,xbow:1,smith:1,runep:1,
+ dryad:1,druid:1,unicorn:1,ngob:1,orcth:1,nogre:1,roc:1,drummer:1,acolyte:1,sprite:1,hexer:1,chaplain:1,herbal:1,archmage:1};
+Object.entries(MANA).forEach(([k,n])=>{if(CARDS[k])CARDS[k].mana=n});
+function manaOf(u){const d=CARDS[u.id];return d&&d.mana&&u.hp>0?d.mana:0}
+function fieldMana(B){let t=0;B.p.forEach((u,i)=>{if(u&&B.p.indexOf(u)===i)t+=manaOf(u)});return t}
 // ---- emoji icons (replace single-character glyphs) ----
 const EMO_C={"militia": "🧑‍🌾", "pike": "🔱", "archer": "🏹", "sword": "⚔️", "monk": "🧘", "judge": "⚖️", "griffin":"🦅|🦁", "knight": "🏇", "angel": "👼", "nskel": "💀", "zombie": "🧟", "ghost": "👻", "vamp": "🧛", "nlich": "🧙‍♂️", "harvest": "🌙", "dknight": "☠️", "bdragon":"🐉|🦴", "ngob": "👺", "wolfr":"🐺|🏇", "orcth": "🪨", "nogre": "👹", "roc":"🦅|⚡", "cyclops": "👁️", "detonate": "💥", "behemoth": "🦏", "paladin": "🛡️", "warbanner": "🚩", "plaguelord": "🦠", "dreadking": "👑", "magma": "🌋", "hunterk": "🎯", "whelp":"🐲|🥚", "firedrake":"🐉|🔥", "frostw":"🐉|❄️", "bronzed":"🐉|🥉", "breath": "🌬️", "greendr":"🐉|🧪", "golddr":"🐲|👑", "ancientred":"🐉|🌋", "dragonrage": "💢", "dwarfw": "⛏️", "axeman": "🪓", "xbow": "🎯", "smith": "🔨", "runep": "🔮", "forge": "⚒️", "irong": "🏰", "rgolem": "🗿", "mking": "⛰️", "runestorm": "🌀", "elfarch": "🧝", "dryad": "🌿", "fwolf":"🐺|🌿", "druid": "🍃", "unicorn": "🦄", "thorns": "🌵", "treant": "🌳", "ancientt": "🌲", "fqueen": "👸", "elfking": "🤴", "warhound": "🐕", "merc": "💰", "viper": "🐍", "drummer": "🥁", "acolyte": "🕯️", "shieldb": "🛡️", "sprite": "🧊", "brazier": "🔥", "hexer": "🪄", "assassin": "🗡️", "alchem": "⚗️", "fgiant": "🥶", "chaplain": "📿", "berserk": "😡", "witch": "🧪", "scout": "🧭", "elemental": "🌪️", "warlord": "🎖️", "nightm": "🐴", "chaosd":"🐉|🌈", "archmage": "🧙", "regroup": "🔄", "ambush": "🌾", "redeploy": "↕️", "arrow": "✨", "heal": "💚", "herbal": "🌱", "haste": "💨", "bless": "🙏", "frost": "🧊", "stone": "🪨", "shatter": "🔨", "flare": "🎆", "dread": "😱", "fire": "☄️", "plague": "☣️", "hex": "🕸️", "toxfire": "🧨", "rally": "📯", "muster": "🎺", "sanct": "✝️", "chain": "⚡", "blizzard": "🌨️", "thunder": "🌩️", "apoc": "☢️"};const EMO_M={"goblin": "👺", "wolf": "🐺", "skel": "💀", "harpy": "🦅", "darch": "🏹", "orc": "👹", "troll": "🧌", "ogre": "👹", "lich": "🧙‍♂️", "dragon":"🐉|🌑", "scorp": "🦂", "mummy": "🧟", "worm": "🪱", "nomad": "🐫", "wraith": "👻", "imp": "😈", "hound": "🐕", "firelem": "🔥", "demon": "👿", "golem": "🗿", "colossus": "🗿", "gatekeeper": "🚪", "pitlord": "😈"};
 Object.keys(EMO_C).forEach(k=>{if(CARDS[k])CARDS[k].ch=EMO_C[k]});Object.keys(EMO_M).forEach(k=>{if(MON[k])MON[k].ch=EMO_M[k]});
@@ -1056,7 +1064,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
-<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每场战斗的能量收入从“英雄能量 − 2”（至少 2 点）起步：这场战斗里你每打出 3 张牌，之后每回合收入 +1；敌方首领身上每有一种减益，收入 +1（最多 +2）；收入最多到“英雄能量 + 3”。回合结束时没用完的能量，一半（向下取整，最多 3 点）留到下回合。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
+<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是“英雄能量 − 2”（至少 2 点），再加上你场上单位产生的能量：能量产出是兵种的基本属性，卡面上标为 ⚡，和攻击、生命并列；场上每个兵种在你的回合开始时产出等量的能量。收入最多到“英雄能量 + 4”。回合结束时没用完的能量，一半（向下取整，最多 3 点）留到下回合。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
 <p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，每回合只出一张：派一个单位上场，或者施放一个法术。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 3 个单位；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
@@ -1146,7 +1154,7 @@ function cardHTML(cid,{cls='',a='',i='',extra='',dis=false,cost=null}={}){
  const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'';
  return `<button class="card ${c.t==='spell'?'spell':''} ${cls}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
  <span class="cost">${cost===null?c.cost:cost}</span>${isAlly(cid)?'<span class="allytag">盟友</span>':''}<span class="nm">${c.n}${RARITY[cid]&&RARITY[cid]!=='C'?`<span class="rar r${RARITY[cid]}">${RAR[RARITY[cid]]}</span>`:''}</span><span class="art">${ico(c.ch)}</span>
- <span class="tagl">${tagLine(cid)}</span>${c.t==='unit'?`<span class="kw">${kw||'&nbsp;'}</span>${c.ef?`<span class="abt">${c.ef}</span>`:''}<span class="ah"><span>⚔${c.atk}</span><span>♥${c.hp}</span></span>`:`<span class="abt sp">${c.txt}</span>`}${extra}</button>`;
+ <span class="tagl">${tagLine(cid)}</span>${c.t==='unit'?`<span class="kw">${kw||'&nbsp;'}</span>${c.ef?`<span class="abt">${c.ef}</span>`:''}<span class="ah"><span>⚔${c.atk}</span><span>♥${c.hp}</span>${c.mana?`<span class="m">⚡${c.mana}</span>`:''}</span>`:`<span class="abt sp">${c.txt}</span>`}${extra}</button>`;
 }
 const countDeck=()=>{const cnt={};S.deck.forEach(c=>cnt[c]=(cnt[c]||0)+1);return cnt};
 function ratioHTML(){const tags=['burn','poison','curse','fear','weak','frozen','sunder','mark','shield','guard','insp','str','holy','rage'];
@@ -1479,11 +1487,11 @@ function surfStand(side){const row=side==='e'?S.battle.e:S.battle.p;for(let i=0;
  if(f.k==='fire')addSt(u,'burn',1);else if(f.k==='swamp')addSt(u,'poison',1);else if(f.k==='water'&&stN(u,'burn')){delete u.st.burn;log(`${u.n} 站在水里，燃烧被浇灭了。`)}}}
 function surfTick(){const B=S.battle;if(!B.sf)return;['e','p'].forEach(sd=>B.sf[sd].forEach((f,i)=>{if(f&&f.k==='fire'){f.t--;if(f.t<=0)B.sf[sd][i]=null}}));B._zap=null}
 const CARRY_MAX=3;
-function energyParts(B){const play=Math.floor((B.total||0)/3),deb=Math.min(2,debuffKinds(B.cmd));return {base:Math.max(2,S.hero.energy-2),play,deb,cap:S.hero.energy+3}}
-function energyIncome(B){const p=energyParts(B);return Math.min(p.cap,p.base+p.play+p.deb)}
+function energyParts(B){return {base:Math.max(2,S.hero.energy-2),field:fieldMana(B),cap:S.hero.energy+4}}
+function energyIncome(B){const p=energyParts(B);return Math.min(p.cap,p.base+p.field)}
 function startTurn(){
  const B=S.battle;B.turn++;const T=B.tactic;
- // Energy grows inside a battle: income starts at the hero's energy - 2 (at least 2), +1 for every 3 cards played this battle, +1 for each kind of debuff on the enemy commander (at most +2), capped at the hero's energy + 3; half the unspent energy carries over (at most 3).
+ // Energy grows inside a battle: income is the hero's energy - 2 (at least 2) plus what units on the battlefield produce, capped at the hero's energy + 4; half the unspent energy carries over (at most 3).
  {const inc=energyIncome(B);B.incNow=inc;const carry=B.carry||0;B.carry=0;
  B.en=Math.max(0,inc+carry+(B.allyEn||0)+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
  if(B.turn>1)log(`能量：收入 ${inc}${carry?`，上回合留存 ${carry}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}，共 ${B.en} 点。`)}
@@ -1539,7 +1547,7 @@ function popsHTML(u){if(!u.pops||!u.pops.length)return '';const now=Date.now();u
 function crHTML(u,e){if(!u)return '';
  const atk=effAtk(u);
  return `<div class="cr ${e?'e':''} ${u.sick&&!e?'sick':''} ${u.fx?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''} ${Object.keys(u.st||{}).map(k=>'st-'+k).join(' ')}"><span class="ch">${ico(u.ch)}</span><span class="nm">${u.n}</span>
- <span class="ah"><span class="a">⚔${atk}</span><span class="h">♥${u.hp}</span>${u.armor?`<span class="ar">◆${u.armor}</span>`:''}</span><span class="kw">${KW(u)}</span><span class="chips">${chips(u)}</span>${e?intentOf(u):''}</div>${u.fx?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
+ <span class="ah"><span class="a">⚔${atk}</span><span class="h">♥${u.hp}</span>${!e&&manaOf(u)?`<span class="m">⚡${manaOf(u)}</span>`:''}${u.armor?`<span class="ar">◆${u.armor}</span>`:''}</span><span class="kw">${KW(u)}</span><span class="chips">${chips(u)}</span>${e?intentOf(u):''}</div>${u.fx?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++){const i=r*5+l;if(r===0&&l>0&&!row[i]&&row[l-1]&&row[l-1].wide)continue;h+=slot(row[i],i,e)}return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
@@ -1570,14 +1578,14 @@ function battleHTML(){
 </div></div>
  ${inspHTML()}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side">${B.etac?`<div class="etac eside"><b>敌方战术：${ETAC[B.etac].n}</b><br>${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}<div class="box"><div class="row" style="justify-content:space-between"><span>能量 <b>${B.en}</b></span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button>${B.burnt.length?` · 已献祭 ${B.burnt.length}`:''}</span></div>
-  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}${(()=>{const p=energyParts(B),inc=energyIncome(B);return `下回合能量收入 ${inc}（基础 ${p.base} + 出牌 ${p.play} + 首领减益 ${p.deb}，上限 ${p.cap}）${B.tactic?`，再加留存 ${Math.min(CARRY_MAX,Math.floor(B.en/2))}`:''}。已出 ${B.total||0} 张，每 3 张收入 +1。<br>`})()}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
+  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}${(()=>{const p=energyParts(B),inc=energyIncome(B);return `下回合能量收入 ${inc}（基础 ${p.base} + 场上单位 ${p.field}，上限 ${p.cap}）${B.tactic?`，再加留存 ${Math.min(CARRY_MAX,Math.floor(B.en/2))}`:''}。<br>`})()}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
   <p class="small mute" style="margin:6px 0 0">${FAC().trait}${(S.relics||[]).length?`<br>宝物：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}`:''}</p>
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
 }
 function selCardHTML(){const B=S.battle;const cid=B.hand[B.selCard];if(!cid)return '';const c=CARDS[cid];
  const kws=c.t==='unit'&&KW(c)?KW(c).split(' · ').map(x=>`<b>${x}</b>：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'';
- return `<div class="inspbox cardtip"><b>${c.n}</b> <span class="small">${costOf(B.selCard)} 费 · ${tagLine(cid).replace(/<[^>]+>/g,' ').trim()}${c.t==='unit'?` · ⚔${c.atk} ♥${c.hp}`:''}</span><br><span class="small">${c.t==='unit'?[c.ef||'',kws].filter(Boolean).join('。')||'没有特殊能力。':c.txt}</span></div>`}
+ return `<div class="inspbox cardtip"><b>${c.n}</b> <span class="small">${costOf(B.selCard)} 费 · ${tagLine(cid).replace(/<[^>]+>/g,' ').trim()}${c.t==='unit'?` · ⚔${c.atk} ♥${c.hp}${c.mana?` ⚡${c.mana}`:''}`:''}</span><br><span class="small">${c.t==='unit'?[c.ef||'',kws].filter(Boolean).join('。')||'没有特殊能力。':c.txt}</span></div>`}
 function inspHTML(){const B=S.battle;if(B.selCard!==null&&B.selCard!==undefined&&B.hand[B.selCard])return selCardHTML();const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
  const u=k==='cmd'?B.cmd:(k[0]==='e'?B.e:B.p)[+k.slice(1)];if(!u){B.insp=null;return ''}
  let ab='';if(u.isCmd){const bd=B.boss?CH().boss:null;ab=bd?bd.desc:'敌方首领。生命归零即获胜。'}else if(u.mon){const m=MON[u.id];ab=[KW(m)?KW(m).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'',m.ht||''].filter(Boolean).join('。')}
@@ -1899,7 +1907,7 @@ function estKey(o){return [S.ch,week(),o.id,S.faction,S.deck.slice().sort().join
 function simTurn(){const B=S.battle;
  for(let guard=0;guard<20&&!B.over;guard++){
   const P=G.simPlan;const fo=c=>{if(!P)return 0;const d=CARDS[c];return (d.give||[]).concat(d.pay||[]).some(t=>P.focus.includes(t)||(t==='debuff'&&P.focus.some(f=>DEBUFFS.includes(f))))?1:0};
-  const idx=B.hand.map((c,i)=>i).filter(i=>costOf(i)<=B.en).sort((a,b)=>(costOf(b)+2*fo(B.hand[b]))-(costOf(a)+2*fo(B.hand[a])));let done=false;
+  const mn=c=>(B.turn<=4&&CARDS[c].mana?3*CARDS[c].mana:0);const idx=B.hand.map((c,i)=>i).filter(i=>costOf(i)<=B.en).sort((a,b)=>(costOf(b)+2*fo(B.hand[b])+mn(B.hand[b]))-(costOf(a)+2*fo(B.hand[a])+mn(B.hand[a])));let done=false;
   for(const i of idx){const c=CARDS[B.hand[i]];
    if(c.t==='unit'){const pref=[0,1,2,3,4].map(l=>[l,(occ(B.e,l,0)?2:0)+(occ(B.e,l,1)?1:0)-(occ(B.p,l,0)?3:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const k=autoSlot(B.p,c,pref);if(k<0)continue;placeUnit(i,k);done=true;break}
    if(c.tgt==='enemy'&&['detonate','harvest'].includes(baseOf(B.hand[i]))){const cs=[...[0,1,2,3,4,5,6,7,8,9].filter(k=>B.e[k]),'cmd'];cs.sort((x,y)=>debuffCount(y==='cmd'?B.cmd:B.e[y])-debuffCount(x==='cmd'?B.cmd:B.e[x]));const tt=cs[0];if(debuffCount(tt==='cmd'?B.cmd:B.e[tt])<3)continue;playSpell(i,tt);done=true;break}
