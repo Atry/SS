@@ -49,6 +49,7 @@ Collected from the product owner's messages while building the game. The owner s
 
 ### Map and economy
 
+- **Smooth interest curve in town.** The top building must not require saving for most of a chapter; the next building should always be within reach after a fight or two.
 - No days or movement points while enemies do not grow; time only matters if the enemy also develops. Income is one-time (fights, chests, quests, mines), budgeted per chapter, and gold does not carry over between chapters.
 - Maps have topology: regions, gates and quest guidance. Portals are two-way and open only after the guard on the far side is beaten.
 - Wild monsters control the 3×3 area around them; those tiles are impassable until the monster is beaten. A fight starts only by tapping the monster. The route to a monster may cross its own zone but no other monster's zone. Objects inside a zone show the zone, and a portal inside a zone cannot be used.
