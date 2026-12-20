@@ -356,7 +356,7 @@ const CARDS={};
 // tags: status keywords a card produces (neutral) or pays off (core); shown on the card
 function defC(k,r,o){CARDS[k]=o;RARITY[k]=r}
 // ---------- faction cores (town recruits) ----------
-defC('militia','C',{n:'民兵',ch:'兵',t:'unit',f:'castle',cost:1,atk:2,hp:3,price:30,b:'c0',st:3,ef:'上场时，每有一个带鼓舞的相邻友军，获得 1 层力量',pay:['insp']});
+defC('militia','C',{n:'民兵',ch:'兵',t:'unit',f:'castle',cost:1,atk:2,hp:3,price:30,b:'c0',st:3,ef:'上场时，每有一个带鼓舞的同排相邻友军，获得 1 层力量',pay:['insp']});
 defC('pike','C',{n:'枪兵',ch:'枪',t:'unit',f:'castle',cost:2,atk:2,hp:6,armor:1,price:60,b:'c0',st:2,ef:'反击伤害 + 自身护盾层数',pay:['shield']});
 defC('archer','C',{n:'弓手',ch:'弓',t:'unit',f:'castle',cost:2,atk:2,hp:3,ranged:1,price:55,b:'c1',st:2,ef:'攻击带标记的目标后，再给它施加标记',pay:['mark']});
 defC('sword','R',{n:'剑士',ch:'剑',t:'unit',f:'castle',cost:3,atk:4,hp:6,armor:1,price:110,b:'c2',st:2,ef:'攻击冰冻的目标伤害翻倍；攻击 + 自身坚甲层数',pay:['frozen','guard']});
@@ -376,7 +376,7 @@ defC('bdragon','E',{n:'骨龙',ch:'骨',t:'unit',f:'necro',cost:5,atk:5,hp:13,fl
 defC('ngob','C',{n:'哥布林',ch:'哥',t:'unit',f:'strong',cost:1,atk:2,hp:2,charge:1,price:30,b:'s0',st:3,ef:'攻击燃烧的目标时，燃烧 +1 层',pay:['burn']});
 defC('wolfr','C',{n:'狼骑兵',ch:'狼',t:'unit',f:'strong',cost:2,atk:3,hp:4,charge:1,price:65,b:'s0',st:2,ef:'攻击带标记或破甲的目标伤害 +2',pay:['mark','sunder']});
 defC('orcth','C',{n:'兽人投手',ch:'投',t:'unit',f:'strong',cost:2,atk:3,hp:3,ranged:1,price:60,b:'s1',st:2,ef:'攻击带破甲的目标时，破甲 +1 层',pay:['sunder']});
-defC('nogre','R',{n:'食人魔',ch:'食',t:'unit',f:'strong',cost:3,atk:5,hp:7,price:120,b:'s2',st:2,ef:'会狂怒；上场使相邻友军获得 2 层狂怒',pay:['rage']});
+defC('nogre','R',{n:'食人魔',ch:'食',t:'unit',f:'strong',cost:3,atk:5,hp:7,price:120,b:'s2',st:2,ef:'会狂怒；上场使同排相邻友军获得 2 层狂怒',pay:['rage']});
 defC('roc','R',{n:'雷鸟',ch:'雷',t:'unit',f:'strong',cost:3,atk:3,hp:6,flying:1,price:140,b:'s3',st:2,ef:'在场时，冰与火在同一目标相遇会引发蒸汽爆裂（5 + 燃烧层数伤害）',pay:['frozen','burn']});
 defC('cyclops','E',{n:'独眼巨人',ch:'眼',t:'unit',f:'strong',cost:4,atk:5,hp:6,ranged:1,price:200,b:'s4',st:1,ef:'攻击伤害再 + 目标破甲层数（破甲对它生效两次）',pay:['sunder']});
 defC('detonate','E',{n:'引爆',ch:'爆',t:'spell',f:'strong',cost:3,tgt:'enemy',price:200,b:'s4',txt:'目标受到其身上减益总层数×2 的伤害（无视坚甲），然后清除这些减益',pay:['debuff']});
@@ -392,16 +392,16 @@ defC('hunterk','L',{n:'猎王者',ch:'猎',t:'unit',f:'strong',cost:4,atk:4,hp:7
 defC('warhound','C',{n:'猎犬',ch:'犬',t:'unit',cost:1,atk:2,hp:2,charge:1,ef:'攻击施加标记',give:['mark']});
 defC('merc','C',{n:'佣兵',ch:'佣',t:'unit',cost:1,atk:3,hp:2,ef:'攻击施加 1 层破甲',give:['sunder']});
 defC('viper','C',{n:'毒蛇',ch:'蛇',t:'unit',cost:1,atk:1,hp:3,ef:'攻击施加 2 层中毒',give:['poison']});
-defC('drummer','C',{n:'鼓手',ch:'鼓',t:'unit',cost:1,atk:1,hp:3,ef:'上场：相邻友军获得鼓舞',give:['insp']});
+defC('drummer','C',{n:'鼓手',ch:'鼓',t:'unit',cost:1,atk:1,hp:3,ef:'上场：同排相邻友军获得鼓舞',give:['insp']});
 defC('acolyte','C',{n:'侍僧',ch:'侍',t:'unit',cost:1,atk:1,hp:3,ranged:1,ef:'上场：英雄回复 2 点，一个随机友军获得圣佑',give:['holy']});
-defC('shieldb','C',{n:'盾卫',ch:'盾',t:'unit',cost:2,atk:1,hp:6,armor:1,ef:'上场：相邻友军获得 1 层护盾',give:['shield']});
+defC('shieldb','C',{n:'盾卫',ch:'盾',t:'unit',cost:2,atk:1,hp:6,armor:1,ef:'上场：同排相邻友军获得 1 层护盾',give:['shield']});
 defC('sprite','C',{n:'冰精',ch:'精',t:'unit',cost:2,atk:1,hp:3,flying:1,ef:'攻击施加冰冻',give:['frozen']});
 defC('brazier','C',{n:'火盆手',ch:'盆',t:'unit',cost:2,atk:2,hp:3,ranged:1,ef:'攻击施加 1 层燃烧',give:['burn']});
 defC('hexer','C',{n:'咒术学徒',ch:'咒',t:'unit',cost:2,atk:2,hp:3,ranged:1,ef:'攻击施加 1 层诅咒',give:['curse']});
 defC('assassin','R',{n:'刺客',ch:'刺',t:'unit',cost:2,atk:3,hp:2,charge:1,ef:'攻击施加恐惧和 1 层诅咒',give:['fear','curse']});
 defC('alchem','R',{n:'炼金师',ch:'炼',t:'unit',cost:3,atk:2,hp:4,ranged:1,ef:'攻击施加 1 层中毒和 1 层燃烧',give:['poison','burn']});
 defC('fgiant','R',{n:'霜巨人',ch:'霜',t:'unit',cost:3,atk:3,hp:7,ef:'上场获得 2 层坚甲；攻击施加冰冻',give:['frozen','guard']});
-defC('chaplain','R',{n:'随军牧师',ch:'牧',t:'unit',cost:3,atk:2,hp:5,ranged:1,ef:'回合开始：相邻友军获得 1 层护盾，生命最低的友军获得圣佑',give:['shield','holy']});
+defC('chaplain','R',{n:'随军牧师',ch:'牧',t:'unit',cost:3,atk:2,hp:5,ranged:1,ef:'回合开始：同排相邻友军获得 1 层护盾，生命最低的友军获得圣佑',give:['shield','holy']});
 defC('berserk','R',{n:'狂战士',ch:'狂',t:'unit',cost:3,atk:4,hp:5,ef:'会狂怒；攻击施加 1 层破甲',give:['rage','sunder']});
 defC('witch','R',{n:'巫医',ch:'医',t:'unit',cost:2,atk:2,hp:4,ranged:1,ef:'攻击施加虚弱和 1 层中毒',give:['weak','poison']});
 defC('scout','R',{n:'游侠',ch:'游',t:'unit',cost:3,atk:3,hp:4,ranged:1,ef:'攻击施加标记和 1 层破甲',give:['mark','sunder']});
@@ -465,7 +465,7 @@ const ST={
  frozen:{n:'冰冻',s:'冰',g:0,mode:'turns',el:'冰',d:'跳过下一次攻击，也不能反击'},
  sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1（首领最多 6 层）'},
  weak:{n:'虚弱',s:'虚',g:0,mode:'turns',d:'攻击 -2（最低 1），持续数回合'},
- curse:{n:'诅咒',s:'咒',g:0,mode:'stack',el:'暗',d:'阵亡时相邻单位获得等量诅咒并受到 2 点伤害；首领每层诅咒使其技能伤害 -1（最多减半）'},
+ curse:{n:'诅咒',s:'咒',g:0,mode:'stack',el:'暗',d:'阵亡时同排相邻单位获得等量诅咒并受到 2 点伤害；首领每层诅咒使其技能伤害 -1（最多减半）'},
  mark:{n:'标记',s:'标',g:0,mode:'consume',d:'下一次受到的伤害 +3'},
  fear:{n:'恐惧',s:'惧',g:0,mode:'turns',el:'暗',d:'不能反击；首领被恐惧时本回合不能施放技能'},
 };
@@ -477,7 +477,7 @@ const TACTICS={
  terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；你施加虚弱时附带 1 层中毒。代价：每回合开始英雄失去 1 点生命。',fav:['fear','curse','weak','poison']},
  wall:{n:'铁壁阵',d:'你的单位上场获得 1 层坚甲。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['shield','guard']},
  holy:{n:'圣誓',d:'每回合开始所有友军获得 1 层护盾，生命最低的友军获得圣佑。代价：不能献祭。',fav:['shield','holy']},
- drums:{n:'战鼓',d:'每回合第一个上场的兵种和它相邻的友军获得鼓舞。代价：每回合少抽 1 张。',fav:['insp','str']},
+ drums:{n:'战鼓',d:'每回合第一个上场的兵种和它同排相邻的友军获得鼓舞。代价：每回合少抽 1 张。',fav:['insp','str']},
  blood:{n:'血誓',d:'每回合开始英雄失去 2 点生命，场上友军获得 1 层力量和 1 层狂怒。',fav:['str','rage']},
  horde:{n:'人海战术',d:'每回合多抽 1 张；费用为 1 的兵种上场获得 1 层力量。代价：费用 3 及以上的牌费用 +1。',fav:['str','debuff']},
  pyre:{n:'祭火',d:'献祭改为获得 2 点能量，每回合可以献祭 2 张，军魂和法印成长更快。代价：每回合少抽 1 张。',fav:['str','debuff']},
@@ -1250,8 +1250,8 @@ function onSummon(u,slot){const B=S.battle;
   case 'paladin':addSt(u,'shield',3);break;
   case 'angel':B.p.forEach(x=>{if(!x)return;healU(x,99);if(stN(x,'shield'))x.st.shield*=2;addSt(x,'holy',1)});sfx('heal');log('神恩：所有友军回满生命，护盾翻倍，并获得圣佑。');break;
   case 'bdragon':[...B.e,B.cmd].forEach(x=>{if(!x||!x.st)return;if(x.st.curse)x.st.curse*=2;if(x.st.poison)x.st.poison*=2});log('骨龙的咆哮让敌人身上的诅咒和中毒翻倍。');break;
-  case 'nogre':adj(B.p,slot).forEach(x=>addSt(x,'rage',2));log('食人魔一声怒吼，相邻友军获得 2 层狂怒。');break;
-  case 'drummer':adj(B.p,slot).forEach(x=>addSt(x,'insp',1));log('鼓手敲响战鼓，相邻友军受到鼓舞。');break;
+  case 'nogre':adj(B.p,slot).forEach(x=>addSt(x,'rage',2));log('食人魔一声怒吼，同排相邻友军获得 2 层狂怒。');break;
+  case 'drummer':adj(B.p,slot).forEach(x=>addSt(x,'insp',1));log('鼓手敲响战鼓，同排相邻友军受到鼓舞。');break;
   case 'acolyte':{S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+2);const xs=B.p.filter(Boolean);if(xs.length){const w=pick(xs);addSt(w,'holy',1);log(`侍僧为 ${w.n} 祈福。`)}break}
   case 'shieldb':adj(B.p,slot).forEach(x=>addSt(x,'shield',1));log('盾卫举起盾墙。');break;
   case 'fgiant':addSt(u,'guard',2);break;
