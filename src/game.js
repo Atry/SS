@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.27.0';
+const VERSION='v4.28.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -344,7 +344,7 @@ function gainRelic(pref){const own=S.relics||(S.relics=[]);const pool=Object.key
  own.push(pickK);if(pickK==='phoenix')S.lives=(S.lives||0)+1;return `宝物「${RELICS[pickK].n}」（${RAR[RELICS[pickK].r]}）：${RELICS[pickK].d}`}
 const MON={
  goblin:{n:'哥布林',ch:'哥',atk:2,hp:3},
- wolf:{n:'恶狼',ch:'狼',atk:3,hp:3},
+ wolf:{n:'恶狼',ch:'狼',atk:3,hp:3,charge:1},
  skel:{n:'骷髅兵',ch:'骷',atk:2,hp:5,armor:1},
  harpy:{n:'鹰身女妖',ch:'妖',atk:2,hp:4,flying:1},
  darch:{n:'暗影射手',ch:'影',atk:3,hp:3,ranged:1,hit:['mark',1],ht:'攻击施加标记'},
@@ -359,7 +359,7 @@ const MON={
  nomad:{n:'游骑兵',ch:'游',atk:3,hp:4,ranged:1,hit:['mark',1],ht:'攻击施加标记'},
  wraith:{n:'怨灵',ch:'怨',atk:3,hp:5,flying:1,drain:1,hit:['curse',1],ht:'攻击施加诅咒'},
  imp:{n:'小鬼',ch:'鬼',atk:2,hp:3,flying:1,hit:['burn',1],ht:'攻击施加燃烧'},
- hound:{n:'地狱犬',ch:'犬',atk:5,hp:5},
+ hound:{n:'地狱犬',ch:'犬',atk:5,hp:5,charge:1},
  firelem:{n:'火元素',ch:'焰',atk:4,hp:6,ranged:1,hit:['burn',2],ht:'攻击施加 2 层燃烧'},
  demon:{n:'恶魔',ch:'恶',atk:6,hp:10,armor:1},
  golem:{n:'石像守卫',ch:'石',wide:1,atk:1,hp:40,armor:2,ht:'血极厚，会堵住战线'},
@@ -718,7 +718,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
-<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是 3 加上你场上单位的 ⚡，最多 10 点。⚡ 是兵种的基本属性，和攻击、生命并列，大约一半兵种有。没用完的能量默认作废；场上有带“储能”的兵种时，留一半到下回合（最多 3）。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
+<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是 3 加上你场上单位的 ⚡，最多 10 点。⚡ 是兵种的基本属性，和攻击、生命并列，大约一半兵种有。没用完的能量默认作废；场上有带“储能”的兵种时，留一半到下回合（最多 3）。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）；敌人也一样，新上场的敌方单位要等下一次敌方攻击过后才会出手，开战时就在场上的也算新上场。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
 <p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，敌人也有能量，规则和你一样：每回合收入 3 加上它场上单位的 ⚡，最多 10 点。敌方首领会攒能量：没用完的全部留到下回合。敌人按顺序出牌，下一张付不起就停下攒能量。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 4 个单位（狗头人不算）；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
@@ -1070,7 +1070,7 @@ function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');
  else if(k==='dispel'){const gone=DEBUFFS.filter(d=>cmd.st[d]);gone.forEach(d=>delete cmd.st[d]);log(`${cmd.n}施放驱散${gone.length?`，清除了${gone.map(d=>ST[d].n).join('、')}`:'，但身上没有减益'}。`)}
  else if(k==='hex'){if(t){addSt(t,'weak',3);log(`敌方施放衰弱咒，${t.n} 获得 3 层虚弱。`)}}
  else if(k==='chill'){if(t){addSt(t,'frozen',1);log(`敌方施放寒风，${t.n} 被冰冻。`)}}
- else if(k==='horde'){let c=0;for(let i=0;i<5;i++){if(!B.e[i]){const u=mkUnit('rabble',1);B.e[i]=u;eSpawn(B,u);c++}}log(`狗头人突袭：${c} 个狗头人从地洞里钻出来，涌上敌方前排。`)}
+ else if(k==='horde'){let c=0;for(let i=0;i<5;i++){if(canPlace(B.e,i,false)){const u=mkUnit('rabble',1);B.e[i]=u;eSpawn(B,u);c++}}log(`狗头人突袭：${c} 个狗头人从地洞里钻出来，涌上敌方前排。`)}
  else if(k==='smite'){S.hero.hp-=6;B.heroFx=(B.heroFx||0)+6;log('敌方施放重击，你的英雄受到 6 点伤害。')}
  cleanup(true)}
 function startBattle(o){
@@ -1222,7 +1222,7 @@ function intentOf(u){const B=S.battle;if(!B||!u.mon||!hasR('seer'))return '';con
 function popsHTML(u){if(!u.pops||!u.pops.length)return '';const now=Date.now();u.pops=u.pops.filter(p=>now-p.at<1300);if(!u.pops.length)return '';const h=u.pops.slice(-3).map(p=>`<span class="pop pop-${p.k}" style="animation-delay:-${now-p.at}ms">${p.t}</span>`).join('');return `<span class="pops">${h}</span>`}
 function crHTML(u,e){if(!u)return '';
  const atk=effAtk(u);
- return `<div class="cr ${e?'e':''} ${u.sick&&!e?'sick':''} ${u.fx?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''} ${Object.keys(u.st||{}).map(k=>'st-'+k).join(' ')}"><span class="ch">${ico(u.ch)}</span><span class="nm">${u.n}</span>
+ return `<div class="cr ${e?'e':''} ${u.sick?'sick':''} ${u.fx?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''} ${Object.keys(u.st||{}).map(k=>'st-'+k).join(' ')}"><span class="ch">${ico(u.ch)}</span><span class="nm">${u.n}</span>
  <span class="ah"><span class="a">⚔${atk}</span><span class="h">♥${u.hp}</span>${!e&&manaOf(u)?`<span class="m">⚡${manaOf(u)}</span>`:''}${u.armor?`<span class="ar">◆${u.armor}</span>`:''}</span><span class="kw">${KW(u)}</span><span class="chips">${chips(u)}</span>${e?intentOf(u):''}</div>${u.fx?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++){const i=r*5+l;if(r===0&&l>0&&!row[i]&&row[l-1]&&row[l-1].wide)continue;h+=slot(row[i],i,e)}return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function battleHTML(){
@@ -1505,7 +1505,9 @@ async function endTurn(){
  surfStand('e');[...B.e,B.cmd].forEach(dotTick);if(B.etac==='shieldwall')B.e.forEach(u=>u&&addSt(u,'shield',2));if(B.etac==='siege'&&!B.boss){if(stN(B.cmd,'fear'))log(`${B.cmd.n}陷入恐惧，没有放箭。`);else{S.hero.hp-=B.turn;B.heroFx=(B.heroFx||0)+B.turn;log(`围城：${B.cmd.n}放箭，你的英雄受到 ${B.turn} 点伤害。`);addSt(B.cmd,'mark',1,false);log(`${B.cmd.n}放箭后露出破绽（围城的弱点）。`)}}if(B.etac==='cleanse')[...B.e,B.cmd].forEach(u=>{if(!u||!u.st)return;let cut=0;for(const k of ['burn','poison','curse','sunder'])if(u.st[k]){const n=u.st[k];u.st[k]=Math.floor(n/2);cut+=n-u.st[k];if(!u.st[k])delete u.st[k]}if(cut){log(`${u.n} 净化了 ${cut} 层减益。`);if(cut>=3&&!u.isCmd){addSt(u,'weak',1,false);addSt(u,'fear',1,false);log(`${u.n} 净化耗神，虚弱又恐惧（净化的弱点）。`)}}});cleanup();if(B.over)return;
  if(B.boss){await bossPower(B);if(B.over)return}
  advance(B.e,'e');
- for(let i=0;i<10;i++){const u=B.e[i];if(u&&effAtk(u)>0&&(i<5||u.ranged||u.flying)){await attackWith(u,'e',i);if(B.over)return}}
+ for(let i=0;i<10;i++){const u=B.e[i];if(u&&!u.sick&&effAtk(u)>0&&(i<5||u.ranged||u.flying)){await attackWith(u,'e',i);if(B.over)return}}
+ // Enemy units also wait: one that arrives (or starts the battle) on the field sits out the next enemy attack, unless it has charge.
+ B.e.forEach(u=>{if(u)u.sick=false});
  tickTurns([...B.e,B.cmd]);
  deploy(B,0);
  if(B.boss&&!B.loopSeq&&!B.reserve.length&&B.turn%3===0&&B.pool.length){const nu=mkUnit(B.pool[(B.turn/3)%B.pool.length],1);const i=autoSlot(B.e,nu);if(i>=0){B.e[i]=nu;eSpawn(B,nu);log(`${B.cmd.n}召来援军：${nu.n} 进入第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}。`)}}
