@@ -246,3 +246,5 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
  .bmain>.hand .card .art{height:20px;font-size:16px}
  .field .slot,.lanes.backrow .slot{min-height:40px}
 }
+/* 💤 marks a unit that cannot act this turn: just arrived, or frozen. */
+.cr.sick .ch::after,.cr.st-frozen .ch::after{content:"💤";font-size:13px;vertical-align:super;margin-left:1px;color:inherit}
