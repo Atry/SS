@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.17.1</title>
+<title>王座与卡牌 v4.17.2</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -350,6 +350,7 @@ html,body{height:100%;overflow:hidden}
 .slot.sf-ice{background:linear-gradient(#cfe8ff66,#9cc8f066)!important}
 .slot.sf-fire{background:linear-gradient(#e0522666,#b0301066)!important}
 button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
+.card .allytag{position:absolute;top:2px;right:4px;font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#1f5fa8;color:#fff;font-weight:700;z-index:2}
 </style>
 </head>
 <body>
@@ -364,7 +365,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.17.1';
+const VERSION='v4.17.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -467,11 +468,13 @@ const FACTIONS={
 };
 const MAGE=[];
 const RAR={C:'普通',R:'稀有',E:'史诗',L:'传说'};
-const RARITY=new Proxy({},{get(t,k){return typeof k==='string'&&k.endsWith('+')?t[k.slice(0,-1)]:t[k]}});
+// Ally cards in a battle's piles carry the prefix 'ally:' so the player can tell them from their own copies; they resolve to the same card.
+const ALLY='ally:',isAlly=c=>typeof c==='string'&&c.startsWith(ALLY),plainId=c=>isAlly(c)?c.slice(ALLY.length):c;
+const RARITY=new Proxy({},{get(t,k){if(isAlly(k))k=plainId(k);return typeof k==='string'&&k.endsWith('+')?t[k.slice(0,-1)]:t[k]}});
 const UPC={};
 function mkUp(b,d){const u=Object.assign({},d,{up:1,base:b,n:d.n+'+'});if(d.t==='unit'){u.hp=d.hp+(d.wide?3:2)}else if(d.cost>1)u.cost=d.cost-1;else u.txt=d.txt+'；然后抽 1 张牌';return u}
-const CARDS=new Proxy({},{get(t,k){if(typeof k==='string'&&k.endsWith('+')){const b=k.slice(0,-1);if(t[b])return UPC[k]||(UPC[k]=mkUp(b,t[b]));return undefined}return t[k]}});
-const baseOf=c=>c&&c.endsWith('+')?c.slice(0,-1):c;
+const CARDS=new Proxy({},{get(t,k){if(isAlly(k))return CARDS[plainId(k)];if(typeof k==='string'&&k.endsWith('+')){const b=k.slice(0,-1);if(t[b])return UPC[k]||(UPC[k]=mkUp(b,t[b]));return undefined}return t[k]}});
+const baseOf=c=>{c=plainId(c);return c&&c.endsWith('+')?c.slice(0,-1):c};
 // tags: status keywords a card produces (neutral) or pays off (core); shown on the card
 function defC(k,r,o){o.cost=(o.cost||0)+1;CARDS[k]=o;RARITY[k]=r} // every card costs one more than its listed base: two or three plays a turn
 // ---------- faction cores (town recruits) ----------
@@ -1142,7 +1145,7 @@ function mapHTML(){
 function cardHTML(cid,{cls='',a='',i='',extra='',dis=false,cost=null}={}){
  const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'';
  return `<button class="card ${c.t==='spell'?'spell':''} ${cls}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
- <span class="cost">${cost===null?c.cost:cost}</span><span class="nm">${c.n}${RARITY[cid]&&RARITY[cid]!=='C'?`<span class="rar r${RARITY[cid]}">${RAR[RARITY[cid]]}</span>`:''}</span><span class="art">${ico(c.ch)}</span>
+ <span class="cost">${cost===null?c.cost:cost}</span>${isAlly(cid)?'<span class="allytag">盟友</span>':''}<span class="nm">${c.n}${RARITY[cid]&&RARITY[cid]!=='C'?`<span class="rar r${RARITY[cid]}">${RAR[RARITY[cid]]}</span>`:''}</span><span class="art">${ico(c.ch)}</span>
  <span class="tagl">${tagLine(cid)}</span>${c.t==='unit'?`<span class="kw">${kw||'&nbsp;'}</span>${c.ef?`<span class="abt">${c.ef}</span>`:''}<span class="ah"><span>⚔${c.atk}</span><span>♥${c.hp}</span></span>`:`<span class="abt sp">${c.txt}</span>`}${extra}</button>`;
 }
 const countDeck=()=>{const cnt={};S.deck.forEach(c=>cnt[c]=(cnt[c]||0)+1);return cnt};
@@ -1342,8 +1345,8 @@ const names=st.cards.map(c=>CARDS[c].n).join('、');
  modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3><div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，${st.cards.length} 张盟友卡会洗进你的牌库：${names}${st.en?`；每回合能量 +${st.en}`:''}。战斗结束后它们会离开。</p><div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button></div>`;
  modal.dlg={t:o.name};render()}
 
-function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n))};
- const al=B.allyCards||[];const sec=(t,a,note)=>`<h4 style="margin:10px 0 4px">${t}（${a.length} 张）</h4>${note?`<p class="small mute">${note}</p>`:''}${a.length?`<div class="cards">${grp(a).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div>`:'<p class="small mute">空</p>'}`;
+function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n)||isAlly(x[0])-isAlly(y[0]))};
+ const al=B.allyCards||[];const sec=(t,a0,note)=>{const a=a0;const own=a.filter(c=>!isAlly(c)).length,ally=a.length-own;return `<h4 style="margin:10px 0 4px">${t}（${a.length} 张${ally?`：你的 ${own} 张，盟友 ${ally} 张`:''}）</h4>${note?`<p class="small mute">${note}</p>`:''}${a.length?`<div class="cards">${grp(a).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div>`:'<p class="small mute">空</p>'}`};const _old=(t,a,note)=>`<h4 style="margin:10px 0 4px">${t}（${a.length} 张）</h4>${note?`<p class="small mute">${note}</p>`:''}${a.length?`<div class="cards">${grp(a).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div>`:'<p class="small mute">空</p>'}`;
  return `<h3>牌库与弃牌堆</h3>${al.length?`<p class="small"><b>本场盟友卡</b>：${grp(al).map(([c,n])=>CARDS[c].n+(n>1?` ×${n}`:'')).join('、')}</p>`:''}${sec('牌库',B.draw,'按费用排列，不代表抽牌顺序。')}${sec('弃牌堆',B.disc)}${B.burnt&&B.burnt.length?sec('已献祭',B.burnt):''}<div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 
 /* ================= ENEMY SCRIPTS =================
@@ -1398,7 +1401,7 @@ function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');
 function startBattle(o){
  plan=null;const army=armyOf(o);const hp=cmdHp(o);const bd=o.boss?CH().boss:null;
  const B={obj:o.id,name:o.name,boss:!!o.boss,cmd:{n:bd?bd.n:'敌方首领',hp,max:hp,armor:bd?bd.armor:0,immune:bd?bd.immune:(o.immune||[]),st:{},isCmd:true,fx:0},reserve:(encOf(o)?encOf(o).seq.map(seqItem):army.map(u=>mkUnit(u,1))),
-  e:Array(10).fill(null),p:Array(10).fill(null),draw:((st0=>st0&&st0.top?[...shuffle([...S.deck]),...shuffle([...st0.cards])]:shuffle([...S.deck,...((st0||{}).cards||[])]))(storyOf(o))),allyCards:[...((storyOf(o)||{}).cards||[])],allyEn:((storyOf(o)||{}).en||0),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,raised:false,
+  e:Array(10).fill(null),p:Array(10).fill(null),draw:((st0=>{const ac=((st0||{}).cards||[]).map(c=>ALLY+c);return st0&&st0.top?[...shuffle([...S.deck]),...shuffle(ac)]:shuffle([...S.deck,...ac])})(storyOf(o))),allyCards:[...((storyOf(o)||{}).cards||[])],allyEn:((storyOf(o)||{}).en||0),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,raised:false,
   tactic:null,tacOpts:(()=>{const o=[],seen=new Set();const want=[...deckPays()];const fit=shuffle(Object.keys(TACTICS).filter(t=>TACTICS[t].fav.some(f=>want.includes(f)||(f==='debuff'&&want.some(w=>DEBUFFS.includes(w)))||(want.includes('debuff')&&DEBUFFS.includes(f)))));if(fit.length){o.push(fit[0]);seen.add(TACTICS[fit[0]].fav[0])}for(const t of shuffle(Object.keys(TACTICS))){if(o.includes(t))continue;const f=TACTICS[t].fav[0];if(seen.has(f))continue;seen.add(f);o.push(t);if(o.length===3)break}return o})(),fat:0,played:0,spells:0,units:0,burns:0,burnt:[],sig:{unit:0,spell:0},fireTurn:false};
  B.etac=o.etac||null;{const en=encOf(o);if(en){B.cmd.armor=Math.max(B.cmd.armor,en.armor||0);if(en.loop!=null)B.loopSeq=en.seq.slice(en.loop)}else if(!o.boss){B.cmd.armor+=1}}if(B.etac==='fortify')B.cmd.armor+=2;if(B.etac==='reinforce'&&!encOf(o)){for(let k=0;k<3;k++)B.reserve.push(mkUnit(army[k%army.length],1))}
  S.battle=B;S.screen='battle';sel=null;
