@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """Assemble the GitHub Pages site.
 
-Every save-incompatible line of the game lives at its own path, named after the
-first version of that line (e.g. /v3.1/). Frozen older lines are committed under
-releases/<path>/index.html. The current line is built from src/ into the path
-named in SAVE_LINE, which also records the save key that line uses.
+Versions follow semver, and only a major version may break saves. Each major
+version is deployed at /v<major>/. Frozen older majors are committed under
+releases/v<major>/index.html; the current major is built from src/.
+SAVE_LINE holds "<major> <save key>" for the current major.
 
 When a change breaks saves (the localStorage save key in src/game.js changes):
-  1. copy the previous dist/index.html to releases/<old path>/index.html
-  2. write "<new version> <new save key>" into SAVE_LINE
-The build fails if the save key changed without updating SAVE_LINE.
+  1. copy the previous dist/index.html to releases/v<old major>/index.html
+  2. bump the major version in src/game.js and write "<new major> <new save key>" into SAVE_LINE
+The build fails if the save key or the major version disagrees with SAVE_LINE.
 """
 import os, re, shutil, subprocess, sys, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
-line, key = open(os.path.join(ROOT, 'SAVE_LINE'), encoding='utf-8').read().split()
+major, key = open(os.path.join(ROOT, 'SAVE_LINE'), encoding='utf-8').read().split()
+line = 'v' + major
 js = open(os.path.join(ROOT, 'src/game.js'), encoding='utf-8').read()
 found = re.search(r"throne-cards-save-v\d+", js).group(0)
 if found != key:
     sys.exit(f"Save key in src/game.js is {found}, but SAVE_LINE says {key}. "
              "A save-breaking change needs a new path: freeze the old build into releases/ and update SAVE_LINE.")
+cur = re.search(r"const VERSION='v?(\d+)\.(\d+)\.(\d+)'", js)
+if not cur:
+    sys.exit('VERSION in src/game.js must be semver, e.g. v4.2.0')
+if cur.group(1) != major:
+    sys.exit(f'VERSION major {cur.group(1)} does not match SAVE_LINE major {major}.')
 if os.path.exists(os.path.join(ROOT, 'releases', line)):
     sys.exit(f"releases/{line} already exists; the current line must use a new path.")
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools/build.py')], check=True)
@@ -32,7 +38,7 @@ for d in sorted(os.listdir(os.path.join(ROOT, 'releases'))):
 os.makedirs(os.path.join(SITE, line))
 shutil.copy(os.path.join(ROOT, 'dist/index.html'), os.path.join(SITE, line, 'index.html'))
 cur = re.search(r"const VERSION='([^']+)'", js).group(1)
-def vkey(v): return [int(x) for x in v.lstrip('v').split('.')]
+def vkey(v): return int(v.lstrip('v'))
 items = ''.join(f'<li><a href="./{d}/">{html.escape(d)}</a>（旧版，存档与新版不通用）</li>' for d in sorted(lines, key=vkey, reverse=True))
 page = f'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>王座与卡牌</title><meta http-equiv="refresh" content="0; url=./{line}/">

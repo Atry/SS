@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v3.2';
+const VERSION='v4.2.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
