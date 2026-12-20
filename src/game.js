@@ -1,18 +1,18 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.2.0';
+const VERSION='v4.2.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const sleep=ms=>G.fast?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>(G.fast||G.sim)?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ================= SOUND ================= */
 let AC=null;
 try{G.mute=localStorage.getItem('tc-mute')==='1'}catch(e){}
-function ac(){if(G.fast)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function ac(){if(G.fast||G.sim)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tone(f,d,{type='sine',vol=.15,at=0,slide=0}={}){const a=ac();if(!a||G.mute)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,{vol=.2,at=0,freq=1200}={}){const a=ac();if(!a||G.mute)return;const t=a.currentTime+at;const n=a.createBuffer(1,Math.max(1,Math.floor(a.sampleRate*d)),a.sampleRate);const ch=n.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const s=a.createBufferSource();s.buffer=n;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
 const SFX={
@@ -1363,11 +1363,11 @@ async function simBattle(o){const B0=S.battle;startBattle(o);const B=S.battle;
  return B}
 async function estimate(o,n){const k=estKey(o);if(EST[k])return EST[k];
  const saved=S,fast=G.fast,sr=G.rand,b0=busy,m0=modal,s0=sel,p0=plan,txt=JSON.stringify(S);let seed=97+o.id*131;
- G.sim=true;G.fast=true;G.rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ G.sim=true;G.rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
  let w=0,loss=0;
  try{for(let r=0;r<n;r++){S=JSON.parse(txt);const hp0=S.hero.hp;const oo=S.objs.find(x=>x.id===o.id);const B=await simBattle(oo);if(B.over==='win'&&S.hero.hp>0){w++;loss+=hp0-S.hero.hp}else loss+=hp0}}
  catch(e){console.error(e)}
- finally{S=saved;G.fast=fast;G.rand=sr;G.sim=false;busy=b0;modal=m0;sel=s0;plan=p0}
+ finally{S=saved;G.rand=sr;G.sim=false;busy=b0;modal=m0;sel=s0;plan=p0}
  const wr=w/n,avg=Math.max(0,Math.round(loss/n));const hp=S.hero.hp;
  const lv=wr>=.95&&avg<=hp*.2?0:wr>=.75&&avg<=hp*.5?1:wr>=.35?2:3;
  return EST[k]={wr,avg,lv}}
@@ -1445,7 +1445,8 @@ const ACT={
 };
 G.act=(name,data={})=>{const el={dataset:data};return ACT[name](el,{target:null})};
 G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.armyOf=o=>armyOf(o);G.FACTIONS=FACTIONS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
-app.addEventListener('click',e=>{if(!G.fast){ac();syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
+['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,()=>{if(G.fast)return;const sim=G.sim;G.sim=false;ac();G.sim=sim},{capture:true,passive:true}));
+app.addEventListener('click',e=>{if(!G.fast){const sim=G.sim;G.sim=false;ac();G.sim=sim;syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
 function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)return;const B=S.battle;
  const a=document.querySelector('.cr.lunge-up,.cr.lunge-down');if(!a)return;const t=document.querySelector('.cr.tgtd,.cmd.tgtd');
