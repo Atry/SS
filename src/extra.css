@@ -111,3 +111,8 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .codexlist .box{padding:8px 10px}
 .codextabs{flex-wrap:wrap;gap:6px;margin:8px 0}
 .cr .intent{display:block;font-size:11px;font-weight:700;color:#fff;background:#7a1a12;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tacfit{color:light-dark(#7a2a1a,#f0b48a)!important;font-weight:600}
+:root{--redt:light-dark(#a0301f,#ff8f80);--greent:light-dark(#2f6a2a,#8fe08f)}
+.stat b,.speaker{color:var(--redt)}
+.ratio tr.bad td:last-child{color:var(--redt)}.ratio tr.ok td:last-child{color:var(--greent)}
+.okt{color:var(--greent)}

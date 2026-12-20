@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v3.1';
+const VERSION='v3.1.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -706,7 +706,7 @@ function townHTML(){
  const canB=!S.builtToday;
  const blds=allBuilds().map(b=>{const done=S.built[b.k];const lock=b.req&&!S.built[b.req];
   const units=Object.entries(CARDS).filter(([,c])=>c.b===b.k&&c.f===S.faction).map(([,c])=>c.n).join('、');
-  return `<div class="box bld ${done?'done':''}"><b>${b.n}</b><span class="small mute">招募：${units}${lock?`（需要先建${allBuilds().find(x=>x.k===b.req).n}）`:''}</span>${done?'<span class="small" style="color:var(--green)">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(!canB||lock||S.gold<b.cost)?'disabled':''}>建造 · ${b.cost} 金</button>`}</div>`}).join('');
+  return `<div class="box bld ${done?'done':''}"><b>${b.n}</b><span class="small mute">招募：${units}${lock?`（需要先建${allBuilds().find(x=>x.k===b.req).n}）`:''}</span>${done?'<span class="small okt">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(!canB||lock||S.gold<b.cost)?'disabled':''}>建造 · ${b.cost} 金</button>`}</div>`}).join('');
  const units=Object.keys(CARDS).filter(c=>CARDS[c].t==='unit'&&CARDS[c].f===S.faction&&S.built[CARDS[c].b]);
  const spells=Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&S.built[CARDS[c].b]);
  const cnt=countDeck();
@@ -924,7 +924,7 @@ function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
  const slot=(u,i,e)=>{const t=e?tg.eSlots?.[i]:tg.pSlots?.[i];const ik=(e?'e':'p')+i;return `<div class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''}" ${u&&u.wide?'style="grid-column:span 2"':''} ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:u?`data-a="insp" data-i="${ik}" role="button" tabindex="0"`:''}>${crHTML(u,e)||`<span class="small" style="opacity:.6">${RW(i)?'后排':'前排'} ${LN(i)+1}</span>`}</div>`};
  const hand=B.hand.map((c,i)=>{const k=costOf(i);return cardHTML(c,{a:'card',i,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':''),extra:k!==CARDS[c].cost?`<span class="price">本回合费用 ${k}</span>`:''})}).join('');
- const tac=B.tactic?'':`<div class="tacpick"><b>选择本场战术（选定后整场不能更改）</b><span class="small">先看看下面的起手牌再决定。</span><div class="blds">${B.tacOpts.map(t=>`<button class="box" data-a="tactic" data-i="${t}" style="text-align:left"><b>${TACTICS[t].n}</b><span class="small">${TACTICS[t].d}</span><span class="small" style="color:#7a2a1a">适合：受益于${TACTICS[t].fav.map(x=>TAGN[x]).join('、')}的牌</span></button>`).join('')}</div></div>`;
+ const tac=B.tactic?'':`<div class="tacpick"><b>选择本场战术（选定后整场不能更改）</b><span class="small">先看看下面的起手牌再决定。</span><div class="blds">${B.tacOpts.map(t=>`<button class="box" data-a="tactic" data-i="${t}" style="text-align:left"><b>${TACTICS[t].n}</b><span class="small">${TACTICS[t].d}</span><span class="small tacfit">适合：受益于${TACTICS[t].fav.map(x=>TAGN[x]).join('、')}的牌</span></button>`).join('')}</div></div>`;
  const burnLim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);const canBurn=B.tactic!=='holy'&&B.burns<burnLim;
  const res=B.reserve.map(u=>u.ch).join(' ');
  let mid='先选择战术';
@@ -1250,7 +1250,7 @@ async function estimate(o,n){const k=estKey(o);if(EST[k])return EST[k];
  const wr=w/n,avg=Math.max(0,Math.round(loss/n));const hp=S.hero.hp;
  const lv=wr>=.95&&avg<=hp*.2?0:wr>=.75&&avg<=hp*.5?1:wr>=.35?2:3;
  return EST[k]={wr,avg,lv}}
-const ESTN=['轻松','稳妥','有风险','很危险'],ESTC=['#5fbf5f','#c9b84a','#e08a3a','#d84a3a'],ESTT=['#2a6a2a','#6a5a10','#8a4a10','#9a1f14'];
+const ESTN=['轻松','稳妥','有风险','很危险'],ESTC=['#5fbf5f','#c9b84a','#e08a3a','#d84a3a'],ESTT=['light-dark(#2a6a2a,#8fe08f)','light-dark(#6a5a10,#e8d470)','light-dark(#8a4a10,#f0a860)','light-dark(#9a1f14,#ff8f80)'];
 function estLine(o){const e=EST[estKey(o)];if(!e)return '<p class="small mute">正在估算难度……</p>';
  const tip=['几乎不会受伤','会受一些伤','可能会输','很可能会输'][e.lv];return `<p class="est"><b style="color:${ESTT[e.lv]}">预估难度：${ESTN[e.lv]}</b>　<span class="small">${tip}</span></p>`}
 let estTimer=null;
