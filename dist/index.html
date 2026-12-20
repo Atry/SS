@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.26.0</title>
+<title>王座与卡牌 v4.26.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.26.0';
+const VERSION='v4.26.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1194,7 +1194,7 @@ function townHTML(){
  const spells=Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&S.built[CARDS[c].b]);
  const cnt=countDeck();
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">你的城堡 · ${FAC().n}</h3><span class="stat">金币 <b>${S.gold}</b></span></div>
- <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张（抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
+ <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[1,10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(n,need);if(n===10&&need<=10)return '';const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张（抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>传送：</span>${ps.map(o=>{const g=guardOf(o.x,o.y);return g?`<button disabled>到 ${dirName(o)}的传送门（${o.x},${o.y}）：被「${esc(g.name)}」控制</button>`:`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的传送门（${o.x},${o.y}）</button>`}).join('')}</div>`:''})()}<h3>招募兵种</h3><div class="cards">${units.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price||!S.stock[c],extra:synergyNote(c)+`<span class="price">${CARDS[c].price} 金 · 剩 ${S.stock[c]||0} · 已有 ${cnt[c]||0}</span>`})).join('')}</div>
  ${spells.length?`<h3 style="margin-top:12px">阵营法术</h3><div class="cards">${spells.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price,extra:`<span class="price">${CARDS[c].price} 金 · 已有 ${cnt[c]||0}</span>`})).join('')}</div>`:''}
  <h3 style="margin-top:12px">建筑</h3><div class="blds">${blds}</div>
@@ -2032,7 +2032,7 @@ const ACT={
  build(el){const k=el.dataset.i,b=allBuilds().find(x=>x.k===k);if(!b||S.gold<b.cost||S.built[k]||(b.req&&!S.built[b.req]))return;S.gold-=b.cost;S.built[k]=1;S.builtToday=true;sfx('build');toast(`${b.n}建成了！`);render()},
  buy(el){const c=el.dataset.i,d=CARDS[c];if(!d.f||d.f!==S.faction||S.gold<d.price||!S.built[d.b])return;if(d.t==='unit'){if(d.f!==S.faction||!S.stock[c])return;S.stock[c]--}S.gold-=d.price;S.deck.push(c);sfx('coin');toast(`「${d.n}」加入牌组。`);render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;{const g=guardOf(o.x,o.y);if(g){toast(`这座传送门在「${g.name}」的控制范围内，打败它之后才能传送过去。`,true);return}}S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast('你穿过传送门。');render()},
- heal(el){const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(10,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`英雄恢复了 ${k} 点生命，花费 ${c} 金。`);render()},
+ heal(el){const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(+el.dataset.i,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`英雄恢复了 ${k} 点生命，花费 ${c} 金。`);render()},
  removeMode(){rmSel=null;modal=removeHTML;render()},rmPick(el){const c=el.dataset.i||null;rmSel=rmSel===c?null:c;render()},upMode(){upSel=null;modal=upgradeHTML;render()},upPick(el){const c=el.dataset.i||null;upSel=upSel===c?null:c;sfx('card');render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr)return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');upSel=null;toast(`「${CARDS[c].n}」升级为「${CARDS[c+'+'].n}」。`);render()},
  openTown(){modal=townHTML;render()},
  remove(el){if(S.gold<100||S.deck.length<=6)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);S.gold-=100;sfx('click');rmSel=null;toast(`移除了一张「${CARDS[el.dataset.i].n}」。`);modal=townHTML;render()},
