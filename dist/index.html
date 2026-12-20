@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.35.0</title>
+<title>王座与卡牌 v4.35.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.35.0';
+const VERSION='v4.35.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -623,12 +623,12 @@ defC('chain','E',{n:'连锁闪电',ch:'电',t:'spell',cost:3,tgt:'none',txt:'对
 // Conditional area cards: every route has a way to hit many enemies once the battlefield is set up for it.
 defC('icebreak','C',{n:'碎冰',ch:'碎',t:'spell',cost:1,tgt:'none',txt:'所有冰冻的敌方单位受到 5 点伤害并解冻',pay:['frozen']});
 defC('volleyp','C',{n:'齐射',ch:'齐',t:'spell',cost:1,tgt:'none',txt:'所有带标记的敌方单位受到 4 点伤害',pay:['mark']});
-defC('shieldbash','C',{n:'盾击',ch:'击',t:'spell',cost:1,tgt:'none',txt:'每个带护盾的友军让同一战线的敌方单位受到它护盾层数 ×2 的伤害',pay:['shield']});
+defC('shieldbash','C',{n:'盾击',ch:'击',t:'spell',cost:1,tgt:'none',txt:'每个带护盾的友军让同一战线的敌人（战线空着就打敌方首领）受到它护盾层数 ×2 的伤害',pay:['shield']});
 defC('spark','C',{n:'电火花',ch:'闪',t:'spell',cost:1,tgt:'ecell',txt:'对一个敌方格子施加雷元素：连成片的水会让整片导电',give:['elec']});
 defC('miasma','R',{n:'瘴气',ch:'瘴',t:'spell',cost:1,tgt:'none',txt:'所有中毒的敌方单位立刻受到等于中毒层数的伤害，中毒不减少',pay:['poison']});
 defC('doom','R',{n:'厄运',ch:'厄',t:'spell',cost:1,tgt:'none',txt:'所有带诅咒的敌方单位受到诅咒层数 ×2 的伤害，无视坚韧',pay:['curse']});
-defC('bloom','R',{n:'荆棘绽放',ch:'荆',t:'spell',cost:1,tgt:'none',txt:'每个带再生的友军让同一战线的敌方单位受到它再生层数 ×2 的伤害',pay:['regen']});
-defC('sweep','R',{n:'横扫',ch:'扫',t:'spell',cost:2,tgt:'none',txt:'每个带力量或鼓舞的友军对同一战线的敌方单位造成等于它攻击力的伤害',pay:['str','insp']});
+defC('bloom','R',{n:'荆棘绽放',ch:'荆',t:'spell',cost:1,tgt:'none',txt:'每个带再生的友军让同一战线的敌人（战线空着就打敌方首领）受到它再生层数 ×2 的伤害',pay:['regen']});
+defC('sweep','R',{n:'横扫',ch:'扫',t:'spell',cost:2,tgt:'none',txt:'每个带力量或鼓舞的友军对同一战线的敌人（战线空着就打敌方首领）造成等于它攻击力的伤害',pay:['str','insp']});
 // Reward for beating the chapter-1 boss: a neutral unit that carries into the next chapters. Never offered in shops or loot.
 defC('djinn','L',{n:'沙暴巨灵',ch:'灵',t:'unit',cost:6,atk:15,hp:22.5,legend:1,bossOnly:1,ef:'攻击时，目标前后左右的敌方单位也受到同样的伤害。曾被巫妖王封在陵墓里，击败巫妖王后加入你的队伍'});
 defC('titan','L',{n:'觉醒的石巨人',ch:'巨',t:'unit',cost:5,atk:10,hp:25,legend:1,bossOnly:1,ef:'曾被黑暗领主锁在山中，击败黑暗领主后加入你的队伍'});
@@ -1102,7 +1102,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1767,7 +1767,7 @@ function playSpell(i,t){
    us.forEach(u=>{if(id==='icebreak'&&stN(u,'frozen')){delete u.st.frozen;hurt(u,5,{kind:'spell'});n++}else if(id==='volleyp'&&stN(u,'mark')){hurt(u,4,{kind:'spell'});n++}
     else if(id==='miasma'&&stN(u,'poison')){hurt(u,stN(u,'poison'),{kind:'dot'});n++}else if(id==='doom'&&stN(u,'curse')){hurt(u,stN(u,'curse')*2,{kind:'dot'});n++}});
    log(`${CARDS[id].n}：命中 ${n} 个敌方单位。`);break}
-  case 'shieldbash':case 'bloom':case 'sweep':{sfx('battle');const id=baseOf(cid);let n=0;for(let l=0;l<5;l++){const a=occ(B.p,l,0)||occ(B.p,l,1),t=occ(B.e,l,0)||occ(B.e,l,1);if(!a||!t)continue;
+  case 'shieldbash':case 'bloom':case 'sweep':{sfx('battle');const id=baseOf(cid);let n=0;for(let l=0;l<5;l++){const a=occ(B.p,l,0)||occ(B.p,l,1),t=occ(B.e,l,0)||occ(B.e,l,1)||B.cmd;if(!a||!t)continue;
     const d=id==='shieldbash'?stN(a,'shield')*2:id==='bloom'?stN(a,'regen')*2:(stN(a,'str')||stN(a,'insp')?effAtk(a):0);if(d>0){hurt(t,d,{kind:'spell'});n++}}
    log(`${CARDS[id].n}：${n} 条战线出手。`);break}
   case 'spark':{sfx('spell');if(typeof t==='number')applyElem('e',t,'elec','电火花');break}
