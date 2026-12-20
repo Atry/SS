@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.24.0</title>
+<title>王座与卡牌 v4.25.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.24.0';
+const VERSION='v4.25.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -640,19 +640,20 @@ const ST={
  awake:{n:'觉醒',s:'醒',g:1,mode:'stack',d:'树林兵种满足条件后觉醒：攻击 +2，生命上限和生命 +3，能力变强（本场）'},
  fear:{n:'恐惧',s:'惧',g:0,mode:'turns',el:'暗',d:'不能反击；首领被恐惧时本回合不能施放技能'},
 };
+// Each tactic links several routes, so picking one is a trade-off between plans rather than a flat bonus to one.
 const TACTICS={
- scorch:{n:'焦土',d:'你施加燃烧和破甲时各多 1 层。代价：你的单位生命 -1。',fav:['burn','sunder']},
- plagueo:{n:'瘟疫誓约',d:'你施加中毒和诅咒时各多 1 层。代价：你的单位无法被治疗或再生。',fav:['poison','curse']},
- frostp:{n:'寒霜誓约',d:'你冰冻敌人时，它再受到 2 点伤害并获得 1 层破甲。代价：第一回合能量 -1。',fav:['frozen','sunder']},
- hunt:{n:'猎杀',d:'每回合开始，攻击力最高的敌人获得标记；你施加标记时附带 1 层破甲。代价：敌方单位攻击 +1。',fav:['mark','sunder']},
- terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；你施加虚弱时附带 1 层中毒。代价：每回合第一张法术费用 +1。',fav:['fear','curse','weak','poison']},
- wall:{n:'铁壁阵',d:'你的单位上场获得 1 层格挡。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['shield','guard']},
- holy:{n:'圣誓',d:'每回合开始所有友军获得 1 层护盾，生命最低的友军获得圣佑。代价：不能献祭。',fav:['shield','holy']},
- drums:{n:'战鼓',d:'每回合第一个上场的兵种和它同排相邻的友军获得鼓舞。代价：每回合少抽 1 张。',fav:['insp','str']},
- blood:{n:'血誓',d:'每回合开始场上友军获得 1 层力量和 1 层狂怒。代价：它们同时失去 2 点生命（最低留 1 点）。',fav:['str','rage']},
- horde:{n:'人海战术',d:'每回合多抽 1 张；费用为 2 的兵种上场获得 1 层力量。代价：费用 4 及以上的牌费用 +1。',fav:['str','debuff']},
- pyre:{n:'祭火',d:'献祭改为获得 2 点能量，每回合可以献祭 2 张。代价：每回合少抽 1 张。',fav:['str','debuff']},
- arcane:{n:'法术专精',d:'每回合第一张法术费用 -1。代价：每回合第一张兵种费用 +1。',fav:['debuff','shield']},
+ scorch:{n:'焦土',d:'你施加燃烧和破甲时各多 1 层；给中毒的敌人施加燃烧时，再附带 1 层中毒。代价：你的单位生命 -1。',fav:['burn','sunder','poison']},
+ plagueo:{n:'瘟疫誓约',d:'你施加中毒和诅咒时各多 1 层；你冰冻敌人时，它获得 2 层中毒。代价：你的单位无法被治疗或再生。',fav:['poison','curse','frozen']},
+ frostp:{n:'寒霜誓约',d:'你冰冻敌人时，它受到 2 点伤害并获得 1 层破甲和标记；站在水上的再多受 2 点。代价：第一回合能量 -1。',fav:['frozen','sunder','mark']},
+ hunt:{n:'猎杀',d:'每回合开始，攻击力最高的敌人获得标记。你施加标记时附带 1 层破甲，同一战线的友军获得 1 层力量；目标带恐惧时再附带 1 层诅咒。代价：敌方单位攻击 +1。',fav:['mark','sunder','str','fear']},
+ terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；施加虚弱时附带 1 层中毒；施加诅咒时，你生命最低的友军获得 1 层护盾。代价：每回合第一张法术费用 +1。',fav:['fear','curse','weak','poison']},
+ wall:{n:'铁壁阵',d:'你的单位上场获得 1 层格挡和 1 层再生；敌人被你冰冻时，你生命最低的友军获得 1 层格挡。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['guard','regen','frozen']},
+ holy:{n:'圣誓',d:'每回合开始所有友军获得 1 层护盾，生命最低的友军获得圣佑；圣佑挡下减益时，敌方首领获得 1 层诅咒。代价：不能献祭。',fav:['shield','holy','curse']},
+ drums:{n:'战鼓',d:'每回合第一个上场的兵种和它同排相邻的友军获得鼓舞；你的友军获得鼓舞时，也获得 1 层格挡和 1 层再生。代价：每回合少抽 1 张。',fav:['insp','guard','regen']},
+ blood:{n:'血誓',d:'每回合开始场上友军获得 1 层力量和 1 层狂怒，此后它们的攻击附带 1 层燃烧。代价：它们同时失去 2 点生命（最低留 1 点）。',fav:['str','rage','burn']},
+ horde:{n:'人海战术',d:'每回合多抽 1 张；费用 2 及以下的兵种上场获得 1 层力量，同排相邻友军获得 1 层护盾。代价：费用 4 及以上的牌费用 +1。',fav:['str','shield','insp']},
+ pyre:{n:'祭火',d:'献祭改为获得 2 点能量，每回合可以献祭 2 张；每次献祭让一个随机敌人获得 1 层燃烧，献祭兵种时场上一个随机友军获得 1 层狂怒。代价：每回合少抽 1 张。',fav:['burn','rage','str']},
+ arcane:{n:'法术专精',d:'每回合第一张法术费用 -1，打出后一个随机敌方单位获得 1 层破甲和 1 层中毒。代价：每回合第一张兵种费用 +1。',fav:['sunder','poison','debuff']},
 };
 const ETAC={
 // ETAC.hint holds designer notes on intended counters; never shown to players.
@@ -1286,12 +1287,13 @@ function mkUnit(id,mon){const d=mon?MON[id]:CARDS[id];const u={id,mon:!!mon,n:d.
 let stQuiet=false;
 // A burning unit standing on oil or swamp sets that ground alight.
 function addSt(e,k,n,fromPlayer){const r=addSt0(e,k,n,fromPlayer);const B=S.battle;
+ if(B&&e&&!e._tb&&k==='insp'&&B.tactic==='drums'&&B.p.includes(e)){e._tb=1;try{addSt(e,'guard',1);addSt(e,'regen',1)}finally{e._tb=0}}
  if(k==='burn'&&B&&e&&!e.isCmd&&e.hp>0&&stN(e,'burn')){const side=B.p.includes(e)?'p':B.e.includes(e)?'e':null;if(side){const i=(side==='p'?B.p:B.e).indexOf(e);const f=sfAt(side,i);if(f&&(f.k==='oil'||f.k==='swamp'))applyElem(side,i,'fire')}}
  return r}
 function addSt0(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.isCmd))return;const B=S.battle;e.st=e.st||{};
  if(isDebuff(k)){
   if(e.immune&&e.immune.includes(k)){log(`${e.n} 免疫${ST[k].n}。`);return}
-  if(e.st.holy){e.st.holy--;if(!e.st.holy)delete e.st.holy;e.st.shield=(e.st.shield||0)+1;log(`圣佑为 ${e.n} 抵挡了${ST[k].n}，化作 1 层护盾。`);if(B&&B.etac==='holyward'&&e.mon&&!e.isCmd){const d=hurt(B.cmd,3,{pierce:true,kind:'spell'});log(`圣佑破碎的反噬：${d?`${B.cmd.n} 受到 ${d} 点伤害`:`${B.cmd.n} 的护盾挡下了反噬`}（圣佑的弱点）。`)}return}
+  if(e.st.holy){e.st.holy--;if(!e.st.holy)delete e.st.holy;e.st.shield=(e.st.shield||0)+1;log(`圣佑为 ${e.n} 抵挡了${ST[k].n}，化作 1 层护盾。`);if(B&&B.tactic==='holy'&&!e.mon&&!e.isCmd&&B.cmd){addSt0(B.cmd,'curse',1,false)}if(B&&B.etac==='holyward'&&e.mon&&!e.isCmd){const d=hurt(B.cmd,3,{pierce:true,kind:'spell'});log(`圣佑破碎的反噬：${d?`${B.cmd.n} 受到 ${d} 点伤害`:`${B.cmd.n} 的护盾挡下了反噬`}（圣佑的弱点）。`)}return}
   if(fromPlayer&&B){if(ST[k].mode==='stack'||ST[k].mode==='decay'||(ST[k].mode==='consume'&&!ST[k].g)){n+=B.sig.spell;if(B.p.some(x=>x&&x.hp>0&&x.ab==='archmage'))n++}const T=B.tactic;if((T==='plagueo'&&(k==='poison'||k==='curse'))||(T==='scorch'&&(k==='burn'||k==='sunder')))n++;if(k==='poison'&&hasR('vial'))n++;if(n<=0)return}
  }else if(k==='regen'&&B&&B.tactic==='plagueo'&&!e.mon&&!e.isCmd)return;
  if(ST[k].mode==='turns')e.st[k]=Math.max(e.st[k]||0,n);else e.st[k]=(e.st[k]||0)+n;
@@ -1303,8 +1305,12 @@ function addSt0(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.is
  if(fromPlayer&&B&&!e._tx){const T=B.tactic;e._tx=1;try{
   if(T==='terror'&&k==='fear'){addSt(e,'curse',1,true);addSt(e,'weak',2,true)}
   if(T==='terror'&&k==='weak')addSt(e,'poison',1,true);
-  if(T==='frostp'&&k==='frozen'){hurt(e,2,{kind:'spell'});addSt(e,'sunder',1,true)}
-  if(T==='hunt'&&k==='mark')addSt(e,'sunder',1,true);
+  if(T==='frostp'&&k==='frozen'){const ix=B.e.indexOf(e),f=ix>=0?sfAt('e',ix):null;hurt(e,f&&f.k==='water'?4:2,{kind:'spell'});addSt(e,'sunder',1,true);addSt(e,'mark',1,true)}
+  if(T==='plagueo'&&k==='frozen')addSt(e,'poison',2,true);
+  if(T==='scorch'&&k==='burn'&&stN(e,'poison'))addSt(e,'poison',1,true);
+  if(T==='hunt'&&k==='mark'){addSt(e,'sunder',1,true);if(stN(e,'fear'))addSt(e,'curse',1,true);const ix=B.e.indexOf(e);if(ix>=0){const a=occ(B.p,ix%5,0)||occ(B.p,ix%5,1);if(a)addSt(a,'str',1)}}
+  if(T==='terror'&&k==='curse'){const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp-b.hp)[0];if(w)addSt(w,'shield',1)}
+  if(T==='wall'&&k==='frozen'){const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp-b.hp)[0];if(w)addSt(w,'guard',1)}
  }finally{e._tx=0}}
 }
 function awaken(u,why){if(!u||u.awoke||u.hp<=0)return;u.awoke=1;u.st.awake=1;u.atk+=2;u.maxHp+=3;u.hp+=3;sfx('heal');log(`${u.n} 觉醒了（${why}）：攻击 +2，生命 +3。`);if(!G.sim)(u.pops=u.pops||[]).push({t:'觉醒',k:'awake',at:Date.now()})}
@@ -1530,7 +1536,7 @@ function startTurn(){
  B.en=Math.max(0,inc+carry+(B.allyEn||0)+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
  if(B.turn>1)log(`能量：收入 ${inc}${carry?`，上回合留存 ${carry}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}，共 ${B.en} 点。`)}
  B.selCard=null;B.played=0;B.spells=0;B.units=0;B.burns=0;B.fireTurn=false;if(B.turn>1)surfTick();surfStand('p');
- if(T==='blood'&&B.p.some(Boolean)){B.p.forEach(u=>{if(u){u.hp=Math.max(1,u.hp-2);addSt(u,'str',1);addSt(u,'rage',1)}});log('血誓：场上友军失去 2 点生命，获得力量和狂怒。')}
+ if(T==='blood'&&B.p.some(Boolean)){B.p.forEach(u=>{if(u){u.hp=Math.max(1,u.hp-2);addSt(u,'str',1);addSt(u,'rage',1);u.fireBurn=1}});log('血誓：场上友军失去 2 点生命，获得力量和狂怒，攻击会附带燃烧。')}
  
  if(T==='hunt'){const es=B.e.filter(Boolean).sort((a,b)=>effAtk(b)-effAtk(a));if(es.length&&!stN(es[0],'mark')){addSt(es[0],'mark',1,true);log(`猎杀：${es[0].n} 被标记。`)}}
  if(T==='holy'){B.p.forEach(u=>u&&addSt(u,'shield',1));const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(w&&!stN(w,'holy'))addSt(w,'holy',1)}
@@ -1638,18 +1644,19 @@ function clickCard(i){const B=S.battle;if(busy||B.over)return;clearFx();
  if(c.t==='spell'&&c.tgt==='allyUnit'&&!B.p.some(x=>x)){toast('场上没有友军单位。');B.selCard=i;B.burnOnly=true;render();return}
  B.selCard=i;render();
 }
-function spend(i){const B=S.battle;const k=costOf(i);const cid=B.hand.splice(i,1)[0];B.en-=k;if(CARDS[cid].t!=='unit')B.disc.push(cid);B.selCard=null;B.burnOnly=false;B.played++;B.total=(B.total||0)+1;if(CARDS[cid].t==='spell')B.spells++;else B.units++;return cid}
+function spend(i){const B=S.battle;const k=costOf(i);const cid=B.hand.splice(i,1)[0];B.en-=k;if(CARDS[cid].t!=='unit')B.disc.push(cid);B.selCard=null;B.burnOnly=false;B.played++;B.total=(B.total||0)+1;if(CARDS[cid].t==='spell'){B.spells++;if(B.tactic==='arcane'&&B.spells===1)B.arcaneHit=1}else B.units++;return cid}
 function burn(){const B=S.battle;if(busy||B.over||B.selCard===null)return;if(B.tactic==='holy'){toast('圣誓之下不能献祭。');return}
  const lim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);if(B.burns>=lim){toast('本回合不能再献祭了。');return}
  if(!B.burnArm){B.burnArm=true;render();return}B.burnArm=false;
  const cid=B.hand.splice(B.selCard,1)[0];B.burnt.push(cid);B.burns++;const g=B.tactic==='pyre'?2:1;B.en+=g;B.selCard=null;B.burnOnly=false;sfx('fire');
  if(CARDS[cid].t==='unit'){B.sig.unit=Math.min(3,B.sig.unit+1);log(`你献祭了「${CARDS[cid].n}」：能量 +${g}，军魂升到 ${B.sig.unit}，之后上场的兵种获得 ${B.sig.unit} 层力量。`)}
  else{B.sig.spell=Math.min(2,B.sig.spell+1);log(`你献祭了「${CARDS[cid].n}」：能量 +${g}，法印升到 ${B.sig.spell}，你施加的可叠加减益（燃烧、中毒、诅咒、破甲、标记）每次多 ${B.sig.spell} 层。`)}
+ if(B.tactic==='pyre'){const es=B.e.filter(x=>x&&x.hp>0);if(es.length)addSt(pick(es),'burn',1,true);if(CARDS[cid].t==='unit'){const fs=B.p.filter(x=>x&&x.hp>0);if(fs.length)addSt(pick(fs),'rage',1)}cleanup()}
  render()}
 function applyEntry(u){const B=S.battle,T=B.tactic;
  if(T==='scorch'){u.maxHp=Math.max(1,u.maxHp-1);u.hp=Math.min(u.hp,u.maxHp)}
- if(T==='wall'){addSt(u,'guard',1);u.atk=Math.max(1,u.atk-1)}
- if(T==='horde'&&CARDS[u.id]&&CARDS[u.id].cost===2)addSt(u,'str',1);
+ if(T==='wall'){addSt(u,'guard',1);addSt(u,'regen',1);u.atk=Math.max(1,u.atk-1)}
+ if(T==='horde'&&CARDS[u.id]&&CARDS[u.id].cost<=2){addSt(u,'str',1);const sl=B.p.indexOf(u);if(sl>=0)adj(B.p,sl).forEach(x=>addSt(x,'shield',1))}
  if(B.sig.unit)addSt(u,'str',B.sig.unit);
  if(B.fireTurn)u.fireBurn=1;
 }
@@ -1727,6 +1734,7 @@ function playSpell(i,t){
    if(slots.length&&ui.length){const [uc,k]=pick(ui);B.draw.splice(k,1);const u=mkUnit(uc);u.cid=uc;const sl=autoSlot(B.p,u);B.p[sl]=u;applyEntry(u);sfx('summon');log(`援军：${u.n} 从后方赶到第 ${LN(sl)+1} 战线${RW(sl)?'后排':'前排'}。`);onSummon(u,sl)}else log('援军：牌库里没有兵种可以召唤，或者战线已满。');break}
  }
  if(c.up&&c.t==='spell'&&CARDS[baseOf(cid)].cost<=1){drawCards(1);log(`${c.n}：抽 1 张牌。`)}
+ if(B.arcaneHit){B.arcaneHit=0;const es=B.e.filter(x=>x&&x.hp>0);if(es.length){const x=pick(es);addSt(x,'sunder',1,true);addSt(x,'poison',1,true);log(`法术专精：${x.n} 获得破甲和中毒。`)}}
  B.casting=false;cleanup();render();
 }
 function checkAwake(){const B=S.battle;if(!B)return;B.p.forEach(u=>{if(!u||u.hp<=0||u.awoke)return;
