@@ -87,9 +87,14 @@ Collected from the product owner's messages while building the game. The owner s
 - Chapter 1 target: a simple bot (no deliberate combos) clears it in most runs, and no run clears it without losing HP. Fix difficulty spikes in single fights rather than the whole chapter.
 
 ## Setting (v5)
-- Magic Three Kingdoms: each faction is a race led by a historical lord (人族 曹操, 亡灵族 袁绍, 龙族 刘备, 矮人族 孙坚, 精灵族 公孙渊, 蛮族 马腾). Unit and spell cards keep their fantasy identities.
+- Magic Three Kingdoms: each faction is a race led by a historical lord (人族 曹操, 亡灵族 袁绍, 龙族 刘备, 矮人族 孙坚, 精灵族 公孙瓒, 蛮族 马腾). Unit and spell cards keep their fantasy identities.
 - Main story: chapter 1 Yellow Turbans (boss 张角), chapter 2 Ten Attendants (boss 张让), chapter 3 Dong Zhuo (boss 董卓). PvP maps between the races after Dong Zhuo dies are TODO.
 - Every battle is named after a Three Kingdoms place, and every enemy commander is a Three Kingdoms figure. Ordinary wild units stay fantasy monsters; important battles (elites, key quest fights, bosses) add Three Kingdoms signature units (黄巾道士, 黄巾力士, 周仓, 西园禁军, 洛阳铜人, 飞熊军, 西凉铁骑, 陷阵营).
+
+## Heroes (v5.1)
+- Each race has three heroes (the lord and two generals); one is chosen per chapter. 龙族 刘备/关羽/张飞, 人族 曹操/夏侯惇/典韦, 亡灵族 袁绍/颜良/文丑, 矮人族 孙坚/程普/黄盖, 精灵族 公孙瓒/赵云/严纲, 蛮族 马腾/马超/庞德. 赵云 goes to 公孙瓒 so 刘备 does not get every famous general.
+- A hero skill does not come from the hand. It is an occasional fallback, not something to lean on every turn: it always has a small effect, and a big payoff when the board is already set up for it ("feels great at the right time, still helps at the wrong time").
+- Limits are set per hero, not uniformly: some can be used every turn but only N times per battle, others have a cooldown.
 
 ## Cards
 
