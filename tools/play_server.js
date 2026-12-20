@@ -10,7 +10,7 @@ if(process.argv[4]){const st=JSON.parse(fs.readFileSync(process.argv[4],'utf8'))
 const errors=[];W.addEventListener('error',e=>errors.push(String(e.message)));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function idle(){for(let i=0;i<400&&G.isBusy();i++)await wait(2);await wait(5)}
-const txt=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+const txt=el=>{if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll&&c.querySelectorAll('.pops').forEach(x=>x.remove());return (c.textContent||'').replace(/\s+/g,' ').trim()};
 let lastToast='';
 new W.MutationObserver(()=>{const t=d.querySelector('.toast');if(t)lastToast=txt(t)}).observe(d.body,{childList:true,subtree:true,characterData:true});
 function clickables(){

@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.11.0';
+const VERSION='v4.11.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1310,7 +1310,7 @@ function loseBattle(){
  if(S.final||!(S.lives>0)){S.battle=null;S.screen='end';S.result='lose';modal=null;render();return}
  S.lives--;S.battle=null;S.screen='map';
  const t=S.objs.find(o=>o.type==='town');S.hero.x=t.x;S.hero.y=t.y;S.hero.hp=S.hero.maxHp;S.hero.mp=0;reveal();
- showDialog({t:'复活',lines:[['旁白',`你的军队溃散了，不死鸟之羽燃起火焰，英雄在城堡中复活，生命回满。剩余复活机会：${S.lives} 次。`]]});
+ showDialog({t:'复活',lines:[['旁白',`你的军队溃散了，不死鸟之羽燃起火焰，英雄在城堡中复活，生命回满。${S.lives>0?`剩余复活机会：${S.lives} 次。`:'复活机会已经用完了。'}`]]});
 }
 function retreat(){if(busy||S.final)return;S.battle=null;S.screen='map';const lost=Math.floor(S.gold/4);S.gold-=lost;S.hero.hp=Math.max(1,S.hero.hp-5);toast(`你撤出了战斥，丢失 ${lost} 金币。`.replace('战斥','战斗'));render()}
 
