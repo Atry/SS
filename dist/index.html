@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.11.1</title>
+<title>王座与卡牌 v4.12.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -340,6 +340,8 @@ html,body{height:100%;overflow:hidden}
 .uppre .card{cursor:default}
 .uparrow{font-size:26px;color:var(--gold)}
 .card.upnew{box-shadow:0 0 0 3px var(--gold)}
+/* Tiles controlled by a wild monster */
+.map .t.zone{box-shadow:inset 0 0 0 2px #c0392b88;background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
 </style>
 </head>
 <body>
@@ -354,7 +356,7 @@ html,body{height:100%;overflow:hidden}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.11.1';
+const VERSION='v4.12.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -874,7 +876,7 @@ const CHAPTERS=[
 ];
 const MAPINFO={
  town:['🏰','你的城堡','花金币治疗英雄、建造建筑、招募本阵营的阵营卡，以及升级卡牌。'],
- monster:['👹','怪物','走过去就开战。赢了获得金币和经验，有时还有一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
+ monster:['👹','怪物','控制周围 8 格，打败之前这些格子不能通过。点它本身才会开战。赢了获得金币和经验，有时还有一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
  elite:['⭐','精英怪物','比普通怪物强。击败后必得一件宝物，战利品也更好，有机会掉落本阵营的传说卡。'],
  castle:['🏯','要塞','本章魔王所在。主线任务推进到最后一步之前被结界封住，无法进攻；击败魔王即完成本章。'],
  mine:['💰','金矿','走上去即可占领，一次性获得金币（第一章 100，之后每章 200）。'],
@@ -922,14 +924,18 @@ const week=()=>2; // no calendar: monster strength is fixed per chapter
 function reveal(all){const {x,y}=S.hero;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const dx=i-x,dy=j-y;if(all||dx*dx+dy*dy<=11)S.seen[i+','+j]=1}}
 const passable=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&(tAt(x,y)==='.'||tAt(x,y)==='f');
 const stepCost=(x,y)=>tAt(x,y)==='f'?2:1;
+// A wild monster controls the 3x3 area around it: stepping into it starts the fight.
+const guardsOf=(x,y)=>S.objs.filter(o=>o.type==='monster'&&!o.gone&&Math.abs(o.x-x)<=1&&Math.abs(o.y-y)<=1&&!(o.x===x&&o.y===y));
+const guardOf=(x,y)=>guardsOf(x,y)[0]||null;
 function findPath(tx,ty){
- const {x:sx,y:sy}=S.hero;if(!passable(tx,ty))return null;
+ const {x:sx,y:sy}=S.hero;if(!passable(tx,ty))return null;const tgtO=objAt(tx,ty);const tgtMon=tgtO&&tgtO.type==='monster'?tgtO:null;
  const key=(x,y)=>x+','+y;const dist={},prev={};dist[key(sx,sy)]=0;
  const open=[[0,sx,sy]];
  while(open.length){open.sort((a,b)=>a[0]-b[0]);const [d,x,y]=open.shift();if(x===tx&&y===ty)break;if(d>dist[key(x,y)])continue;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(!passable(nx,ny))continue;
    if(dx&&dy&&(!passable(x+dx,y)||!passable(x,y+dy)))continue;
    const ob=objAt(nx,ny);if(ob&&!(nx===tx&&ny===ty))continue;
+   if(!(tgtMon&&nx===tx&&ny===ty)){const gs=guardsOf(nx,ny);if(gs.length&&!(tgtMon&&gs.includes(tgtMon)))continue}
    const nd=d+stepCost(nx,ny);if(dist[key(nx,ny)]===undefined||nd<dist[key(nx,ny)]){dist[key(nx,ny)]=nd;prev[key(nx,ny)]=[x,y];open.push([nd,nx,ny])}}}
  if(dist[key(tx,ty)]===undefined||(tx===sx&&ty===sy))return null;
  const path=[];let c=[tx,ty];while(!(c[0]===sx&&c[1]===sy)){path.unshift({x:c[0],y:c[1],c:stepCost(c[0],c[1])});c=prev[key(c[0],c[1])]}
@@ -993,7 +999,7 @@ function talk(o){
 
 /* ================= RENDER ================= */
 function mlog(t){if(G.sim||!S)return;const L=S.mlog=S.mlog||[];if(L[L.length-1]===t)return;L.push(t);if(L.length>80)L.shift()}
-function toast(t){if(S&&S.screen!=='battle')mlog(t);clearTimeout(toastT);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.append(el)}el.textContent=t;toastT=setTimeout(()=>el.remove(),2600)}
+function toast(t,nolog){if(S&&S.screen!=='battle'&&!nolog)mlog(t);clearTimeout(toastT);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.append(el)}el.textContent=t;toastT=setTimeout(()=>el.remove(),2600)}
 function render(){if(G.sim)return;seeAll();
  let h='';
  if(!S)h=titleHTML();
@@ -1033,7 +1039,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
-<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×2 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +4）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
+<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×2 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +4）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
 <p><b>战斗</b>：每回合抽牌（牌组越大抽得越多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
 <p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
@@ -1069,7 +1075,7 @@ function tokHTML(o){
 function threat(o){const p=armyOf(o).reduce((s,u)=>s+MON[u].atk+MON[u].hp,0)+cmdHp(o)/2;return p<25?'弱':p<40?'中等':p<60?'强':'极强'}
 function dirName(o){const v=o.y<4?'北':o.y>7?'南':'';const h=o.x<5?'西':o.x>10?'东':'';return (h&&v?h+v:v||h)||'中部'}
 function objInfo(o){
- if(!o)return '<p class="mute small">点地图上的格子查看信息并规划路线。</p>';
+ if(!o){const g=sel&&guardOf(sel.x,sel.y);return g?`<h3>控制区</h3><p>这一格在「${esc(g.name)}」的控制范围内（野怪周围 8 格），打败它之前不能通过。直接点野怪本身才会开战。</p>`:'<p class="mute small">点地图上的格子查看信息并规划路线。</p>'}
  const name=o.name||OBJNAME[o.type];let d='';
  if(o.type==='monster'||o.type==='castle'){const a=armyOf(o);const cnt={};a.forEach(u=>cnt[u]=(cnt[u]||0)+1);
   d=estLine(o)+`${o.etac?`<p class="etac"><b>敌方战术：${ETAC[o.etac].n}</b>　${ETAC[o.etac].d}<br><b>弱点</b>：${ETAC[o.etac].weak}</p>`:''}${o.elite?'<p><b>精英</b>：更强，击败后必得一件宝物，战利品更好。</p>':''}<p>敌方首领生命 ${cmdHp(o)}${!o.boss&&o.immune&&o.immune.length?`，免疫${o.immune.map(k=>ST[k].n).join('、')}`:''}</p><p class="small">${Object.entries(cnt).map(([u,c])=>`${MON[u].n}×${c}（${monAtk(u)}/${MON[u].hp}${KW(MON[u])?'，'+KW(MON[u]):''}${MON[u].ht?'，'+MON[u].ht:''}）`).join('<br>')}</p>${o.boss?`<p class="small">${CH().boss.n}：${CH().boss.desc}</p>${sealed()?'<p class="small" style="color:var(--red)">被结界封锁，先推进主线任务。</p>':''}`:''}`}
@@ -1098,7 +1104,7 @@ function mapHTML(){
  const pathSet={};let destKey='';
  if(plan){plan.path.forEach(p=>{pathSet[p.x+','+p.y]='path'});const l=plan.path[plan.path.length-1];destKey=l.x+','+l.y}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y,t=tAt(x,y);const seen=S.seen[k];const o=objAt(x,y);
-  let cls='t '+(t==='.'?'':t)+(seen?'':' fog')+(pathSet[k]&&!o&&!(h.x===x&&h.y===y)?' '+pathSet[k]:'')+(k===destKey?' dest':'');
+  let cls='t '+(t==='.'?'':t)+(seen?'':' fog')+(pathSet[k]&&!o&&!(h.x===x&&h.y===y)?' '+pathSet[k]:'')+(k===destKey?' dest':'')+(seen&&!o&&passable(x,y)&&guardOf(x,y)?' zone':'');
   let inner='';if(h.x===x&&h.y===y)inner='<span class="tok hero">🤴</span>';else if(o)inner=tokHTML(o);
   cells+=`<button class="${cls}" data-a="tile" data-x="${x}" data-y="${y}" aria-label="${x},${y}">${inner}</button>`}
  const need=LEVELXP[h.lv]||99999;
@@ -1165,7 +1171,7 @@ async function clickTile(x,y){
  sel={x,y};
  if(plan&&plan.x===x&&plan.y===y){await travel();return}
  const p=findPath(x,y);plan=p?{x,y,path:p}:null;
- if(!p&&!(S.hero.x===x&&S.hero.y===y)&&passable(x,y))toast('那里走不过去。');
+ if(!p&&!(S.hero.x===x&&S.hero.y===y)&&passable(x,y)){const g=guardOf(x,y);toast(g&&!objAt(x,y)?`那里在「${g.name}」的控制范围内，打败它才能通过。`:g?`「${g.name}」守着那里，打败它才能过去。`:'那里走不过去。',true)}
  sfx('click');render();
 }
 async function travel(){
@@ -1176,6 +1182,7 @@ async function travel(){
   if(o&&o.type==='castle'&&sealed()){busy=false;sfx('boss');showDialog({t:o.name,lines:[['旁白',`一道漆黑的结界挡住了去路。先完成主线任务：${curStep().t}。`]]});return}
   if(o&&(o.type==='monster'||o.type==='castle')){busy=false;startBattle(o);return}
   S.hero.x=st.x;S.hero.y=st.y;reveal();sfx('step');
+  {const l=path[path.length-1];const tm=objAt(l.x,l.y);if(!o&&tm&&tm.type==='monster'&&guardsOf(st.x,st.y).includes(tm)){busy=false;render();await sleep(120);startBattle(tm);return}}
   if(o){busy=false;interact(o);return}
   render();await sleep(90);
  }
@@ -1820,7 +1827,7 @@ const ACT={
   render()},
 };
 G.act=(name,data={})=>{const el={dataset:data};return ACT[name](el,{target:null})};
-G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.armyOf=o=>armyOf(o);G.FACTIONS=FACTIONS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
+G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.guardOf=(x,y)=>guardOf(x,y);G.findPathPublic=(x,y)=>findPath(x,y);G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.armyOf=o=>armyOf(o);G.FACTIONS=FACTIONS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
 ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,()=>{if(G.fast)return;const sim=G.sim;G.sim=false;ac();G.sim=sim},{capture:true,passive:true}));
 app.addEventListener('click',e=>{if(!G.fast){const sim=G.sim;G.sim=false;ac();G.sim=sim;syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});

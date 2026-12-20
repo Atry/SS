@@ -213,3 +213,5 @@ html,body{height:100%;overflow:hidden}
 .uppre .card{cursor:default}
 .uparrow{font-size:26px;color:var(--gold)}
 .card.upnew{box-shadow:0 0 0 3px var(--gold)}
+/* Tiles controlled by a wild monster */
+.map .t.zone{box-shadow:inset 0 0 0 2px #c0392b88;background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}

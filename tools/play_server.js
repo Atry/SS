@@ -29,10 +29,10 @@ function mapView(S){
       if(!S.seen[k])c='▒';else if(S.hero.x===x&&S.hero.y===y)c='英';
       else{const o=S.objs.find(o=>o.x===x&&o.y===y&&!o.gone);
         if(o){c=o.type==='monster'?(o.elite?'精':'怪'):({town:'城',castle:'塞',mine:o.own?'占':'金',chest:'宝',shrine:'神',well:'泉',altar:'坛',portal:'门',gate:'关',obelisk:'碑',npc:'人',item:'物'}[o.type]||'?')}
-        else{const t=C.terrain[y][x];c=t==='.'?'．':TER[t]}}
+        else{const t=C.terrain[y][x];c=t==='.'?(G.guardOf&&G.guardOf(x,y)?'×':'．'):TER[t]}}
       row+=c.length===1&&c.charCodeAt(0)<256?' '+c:c}
     out+=row+'\n'}
-  out+='图例：英=你的英雄 ▒=未探索 ．=草地 林=森林 水/山=不可通行；城=你的城堡 怪=怪物 精=精英怪物 塞=魔王要塞 金=金矿 占=已占领金矿 宝=宝箱 神=神殿 泉=泉水 坛=祭坛 门=传送门 关=关口 碑=方尖碑 人=人物 物=物品；用 info x y 查看\n';
+  out+='图例：英=你的英雄 ▒=未探索 ．=草地 ×=野怪控制区（打败野怪前不能通过） 林=森林 水/山=不可通行；城=你的城堡 怪=怪物 精=精英怪物 塞=魔王要塞 金=金矿 占=已占领金矿 宝=宝箱 神=神殿 泉=泉水 坛=祭坛 门=传送门 关=关口 碑=方尖碑 人=人物 物=物品；用 info x y 查看\n';
   return out}
 function view(){
   const S=G.state();let out='';
