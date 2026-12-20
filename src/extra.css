@@ -256,3 +256,6 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cmd.casting{box-shadow:0 0 0 3px #b07cff,0 0 22px #b07cffcc;animation:castglow .6s ease-in-out 3 alternate}
 @keyframes castglow{from{box-shadow:0 0 0 2px #b07cff88}to{box-shadow:0 0 0 4px #b07cff,0 0 28px #b07cff}}
 @media(max-width:860px){.castfx{font-size:16px;padding:6px 14px}.castfx .ic{font-size:22px}}
+/* The cast button for no-target spells sits right above the hand, next to the selected card. */
+.castbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+.castbar .cast{min-height:44px;padding:8px 18px;font-size:16px}
