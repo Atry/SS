@@ -97,6 +97,7 @@ Collected from the product owner's messages while building the game. The owner s
 - A hero skill does not come from the hand. It is an occasional fallback, not something to lean on every turn: it always has a small effect, and a big payoff when the board is already set up for it ("feels great at the right time, still helps at the wrong time").
 - Limits are set per hero, not uniformly: some can be used every turn but only N times per battle, others have a cooldown.
 - No "units played later this turn get X" effects: they force a play order that is otherwise meaningless. An effect either starts next turn or covers the whole current turn regardless of play order.
+- Player-facing text names the chosen hero (马超 attacks, 马超 takes 3 damage), never "你的英雄"; story lines spoken by "你" show the hero's name.
 
 ## Cards
 
