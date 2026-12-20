@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.40.0';
+const VERSION='v4.41.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -714,7 +714,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1052,7 +1052,8 @@ function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.
  so plain attacks barely scratch them and status combos carry the damage. */
 const ESP={
  bolt:{n:'暗影箭',ch:'🌑',d:'对你攻击最高的单位造成 5 点伤害',tg:'top'},
- volley:{n:'箭雨',ch:'🏹',d:'对你前排的每个单位造成 2 点伤害'},
+ volley:{n:'箭雨',ch:'🏹',d:'对你前排的每个单位造成 4 点伤害'},
+ breakw:{n:'破阵',ch:'💥',d:'你所有单位身上的护盾和格挡全部清零'},
  howl:{n:'战嚎',ch:'📯',d:'所有敌方单位获得 2 层力量'},
  ward:{n:'护体',ch:'🛡️',d:'敌方首领获得 8 层护盾'},
  dispel:{n:'驱散',ch:'✨',d:'敌方首领清除身上所有减益'},
@@ -1065,16 +1066,16 @@ const ENC={
  '黑暗领主的先锋':{cmd:100,armor:2,open:2,seq:['troll','ogre','lich','!horde','!ward','dragon','!howl','ogre'],loop:2},
  '哥布林营地':{cmd:40,armor:1,seq:['goblin','goblin','goblin','!howl','goblin','!horde','darch'],loop:2},
  '狼群':{cmd:50,armor:1,seq:['wolf','goblin','wolf','!horde','!howl','goblin','wolf'],loop:2},
- '荒坟':{cmd:45,armor:0,seq:['skel','skel','!bolt','!horde','skel','goblin','!ward'],loop:2},
- '山口守军':{cmd:56,armor:1,seq:['golem','darch','orc','!horde','!volley','goblin','darch'],loop:2},
- '兽人斥候':{cmd:62,armor:1,seq:['orc','darch','wolf','!horde','!hex','orc','wolf'],loop:2},
- '女妖巢穴':{cmd:69,armor:1,open:3,seq:['harpy','harpy','goblin','!ward','!horde','harpy','goblin','!hex'],loop:3},
- '亡者军团':{cmd:69,armor:1,seq:['skel','skel','skel','!horde','darch','!dispel','skel'],loop:2},
- '巨魔桥头':{cmd:69,armor:1,seq:['troll','wolf','goblin','!horde','!ward','troll','wolf'],loop:2},
- '兽人哨所':{cmd:75,armor:2,seq:['orc','orc','darch','!horde','!howl','orc','!smite'],loop:2},
- '食人魔部落':{cmd:56,armor:1,seq:['ogre','orc','darch','!horde','!volley','ogre','orc'],loop:2},
- '巫妖墓穴':{cmd:75,armor:2,seq:['lich','skel','skel','!horde','!chill','!bolt','skel'],loop:2},
- '黑龙':{cmd:62,armor:2,open:2,seq:['dragon','harpy','!smite','!horde','harpy','!dispel','harpy'],loop:2},
+ '荒坟':{cmd:45,armor:1,seq:['skel','skel','!bolt','!horde','skel','!breakw','goblin','!ward'],loop:2},
+ '山口守军':{cmd:56,armor:2,seq:['golem','darch','orc','!horde','!volley','goblin','!breakw','darch'],loop:2},
+ '兽人斥候':{cmd:62,armor:2,seq:['orc','darch','wolf','!horde','!hex','orc','!breakw','wolf'],loop:2},
+ '女妖巢穴':{cmd:69,armor:2,open:3,seq:['harpy','harpy','goblin','!ward','!horde','harpy','!breakw','goblin','!hex'],loop:3},
+ '亡者军团':{cmd:69,armor:2,seq:['skel','skel','skel','!horde','darch','!breakw','!dispel','skel'],loop:2},
+ '巨魔桥头':{cmd:69,armor:2,seq:['troll','wolf','goblin','!horde','!ward','troll','!volley','wolf'],loop:2},
+ '兽人哨所':{cmd:75,armor:3,seq:['orc','orc','darch','!horde','!howl','orc','!breakw','!smite'],loop:2},
+ '食人魔部落':{cmd:56,armor:2,seq:['ogre','orc','darch','!horde','!volley','ogre','!breakw','orc'],loop:2},
+ '巫妖墓穴':{cmd:75,armor:3,seq:['lich','skel','skel','!horde','!chill','!bolt','!breakw','skel'],loop:2},
+ '黑龙':{cmd:62,armor:3,open:2,seq:['dragon','harpy','!smite','!horde','harpy','!dispel','!volley','harpy'],loop:2},
  '黑暗领主的要塞':{cmd:138,armor:1,open:3,seq:['golem','orc','darch','troll','!horde','harpy','ogre','!howl','!ward','orc'],loop:3},
 };
 const encOf=o=>o&&ENC[o.name]||null;
@@ -1093,7 +1094,8 @@ function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear')
  if(stN(cmd,'numb')){thaw(cmd);log(`${cmd.n}冻僵了，没能施放「${ESP[k].n}」。`);return}
  const t=it.tgt&&it.tgt.hp>0&&B.p.includes(it.tgt)?it.tgt:espTarget(B,k);
  if(k==='bolt'){if(t){const d=hurt(t,5,{kind:'power'});log(`敌方施放暗影箭，${t.n} 受到 ${d} 点伤害。`)}}
- else if(k==='volley'){B.p.slice(0,5).forEach(u=>u&&hurt(u,2,{kind:'power'}));log('敌方施放箭雨，你前排的每个单位受到 2 点伤害。')}
+ else if(k==='volley'){[...new Set(B.p.slice(0,5).filter(Boolean))].forEach(u=>hurt(u,4,{kind:'power'}));log('敌方施放箭雨，你前排的每个单位受到 4 点伤害。')}
+ else if(k==='breakw'){let n=0;B.p.forEach(u=>{if(u&&(u.st.shield||u.st.guard)){delete u.st.shield;delete u.st.guard;n++}});log(`敌方施放破阵，你 ${n} 个单位的护盾和格挡被打碎了。`)}
  else if(k==='howl'){B.e.forEach(u=>u&&addSt(u,'str',2));log('敌方施放战嚎，所有敌方单位获得 2 层力量。')}
  else if(k==='ward'){addSt(cmd,'shield',8);log(`${cmd.n}施放护体，获得 8 层护盾。`)}
  else if(k==='dispel'){const gone=DEBUFFS.filter(d=>cmd.st[d]);gone.forEach(d=>delete cmd.st[d]);log(`${cmd.n}施放驱散${gone.length?`，清除了${gone.map(d=>ST[d].n).join('、')}`:'，但身上没有减益'}。`)}
@@ -1133,7 +1135,7 @@ function autoSlot(row,u,prefLanes){const want=u.wide||(!u.ranged&&!bigMelee(u))?
 // Stepping up from the back row uses that unit's turn. A unit that only just arrived does not step up yet: first it waits, next turn it steps up, the turn after it attacks.
 function advance(row,side){for(let l=0;l<5;l++){if(occ(row,l,0))continue;const u=row[5+l];if(u&&!u.ranged&&!u.flying&&u.hp>0&&!(side==='e'&&u.sick)){row[l]=u;row[5+l]=null;u.acted=1;log(`${side==='e'?'敌方 ':''}${u.n} 从后排顶到第 ${l+1} 战线前排。`)}}}
 const ECAP=4; // the enemy never fields more than four units, so each one stays a problem you can read
-const ESPC={horde:4,bolt:3,volley:3,howl:3,ward:3,dispel:2,hex:2,chill:2,smite:3};
+const ESPC={breakw:3,horde:4,bolt:3,volley:3,howl:3,ward:3,dispel:2,hex:2,chill:2,smite:3};
 // The enemy grows inside a battle by the same rules as you: income 3 plus what its units on the battlefield produce, at most 10. Its commander saves up: unspent energy carries over in full (at most 10), so it can reach the expensive card it has shown.
 function itemCost(u){return isSpellItem(u)?ESPC[u.esp]||3:(MON[u.id]||{}).cost||3}
 function eMana(arr){let t=0;arr.forEach((u,i)=>{if(u&&u.hp>0&&arr.indexOf(u)===i)t+=(MON[u.id]||{}).mana||0});return t}
