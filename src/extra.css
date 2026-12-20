@@ -194,3 +194,12 @@ html,body{height:100%;overflow:hidden}
  .bmain>.hand .card .art{height:26px;font-size:20px}
 }
 @media(max-height:500px){.field .slot,.lanes.backrow .slot{min-height:50px}.etac{font-size:11px;padding:3px 6px}}
+/* Compact hand: full text shows in the box above the hand when a card is selected. */
+.bmain>.hand .card{width:92px;padding:4px 5px;gap:2px}
+.bmain>.hand .card .abt,.bmain>.hand .card .tagl{display:none}
+.bmain>.hand .card .kw{font-size:10px;line-height:1.25;min-height:0}
+.bmain>.hand .card .nm{font-size:13px}
+.bmain>.hand .card .art{height:30px;font-size:22px}
+.bmain>.hand .card.spell .ah{display:none}
+.inspbox.cardtip{border-color:var(--gold)}
+@media(max-width:860px){.bmain>.hand .card{width:80px}.bmain>.hand .card .art{height:24px;font-size:18px}}

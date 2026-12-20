@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.6.1</title>
+<title>王座与卡牌 v4.6.2</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -321,6 +321,15 @@ html,body{height:100%;overflow:hidden}
  .bmain>.hand .card .art{height:26px;font-size:20px}
 }
 @media(max-height:500px){.field .slot,.lanes.backrow .slot{min-height:50px}.etac{font-size:11px;padding:3px 6px}}
+/* Compact hand: full text shows in the box above the hand when a card is selected. */
+.bmain>.hand .card{width:92px;padding:4px 5px;gap:2px}
+.bmain>.hand .card .abt,.bmain>.hand .card .tagl{display:none}
+.bmain>.hand .card .kw{font-size:10px;line-height:1.25;min-height:0}
+.bmain>.hand .card .nm{font-size:13px}
+.bmain>.hand .card .art{height:30px;font-size:22px}
+.bmain>.hand .card.spell .ah{display:none}
+.inspbox.cardtip{border-color:var(--gold)}
+@media(max-width:860px){.bmain>.hand .card{width:80px}.bmain>.hand .card .art{height:24px;font-size:18px}}
 </style>
 </head>
 <body>
@@ -335,7 +344,7 @@ html,body{height:100%;overflow:hidden}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.6.1';
+const VERSION='v4.6.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1360,7 +1369,10 @@ function battleHTML(){
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
 }
-function inspHTML(){const B=S.battle;const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
+function selCardHTML(){const B=S.battle;const cid=B.hand[B.selCard];if(!cid)return '';const c=CARDS[cid];
+ const kws=c.t==='unit'&&KW(c)?KW(c).split(' · ').map(x=>`<b>${x}</b>：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'';
+ return `<div class="inspbox cardtip"><b>${c.n}</b> <span class="small">${costOf(B.selCard)} 费 · ${tagLine(cid).replace(/<[^>]+>/g,' ').trim()}${c.t==='unit'?` · ⚔${c.atk} ♥${c.hp}`:''}</span><br><span class="small">${c.t==='unit'?[c.ef||'',kws].filter(Boolean).join('。')||'没有特殊能力。':c.txt}</span></div>`}
+function inspHTML(){const B=S.battle;if(B.selCard!==null&&B.selCard!==undefined&&B.hand[B.selCard])return selCardHTML();const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
  const u=k==='cmd'?B.cmd:(k[0]==='e'?B.e:B.p)[+k.slice(1)];if(!u){B.insp=null;return ''}
  let ab='';if(u.isCmd){const bd=B.boss?CH().boss:null;ab=bd?bd.desc:'敌方首领。生命归零即获胜。'}else if(u.mon){const m=MON[u.id];ab=[KW(m)?KW(m).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'',m.ht||''].filter(Boolean).join('。')}
  else{const c=CARDS[u.ab];ab=[c.ef||'',KW(c)?KW(c).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):''].filter(Boolean).join('。')}

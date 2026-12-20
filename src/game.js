@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.6.1';
+const VERSION='v4.6.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1025,7 +1025,10 @@ function battleHTML(){
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
 }
-function inspHTML(){const B=S.battle;const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
+function selCardHTML(){const B=S.battle;const cid=B.hand[B.selCard];if(!cid)return '';const c=CARDS[cid];
+ const kws=c.t==='unit'&&KW(c)?KW(c).split(' · ').map(x=>`<b>${x}</b>：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'';
+ return `<div class="inspbox cardtip"><b>${c.n}</b> <span class="small">${costOf(B.selCard)} 费 · ${tagLine(cid).replace(/<[^>]+>/g,' ').trim()}${c.t==='unit'?` · ⚔${c.atk} ♥${c.hp}`:''}</span><br><span class="small">${c.t==='unit'?[c.ef||'',kws].filter(Boolean).join('。')||'没有特殊能力。':c.txt}</span></div>`}
+function inspHTML(){const B=S.battle;if(B.selCard!==null&&B.selCard!==undefined&&B.hand[B.selCard])return selCardHTML();const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
  const u=k==='cmd'?B.cmd:(k[0]==='e'?B.e:B.p)[+k.slice(1)];if(!u){B.insp=null;return ''}
  let ab='';if(u.isCmd){const bd=B.boss?CH().boss:null;ab=bd?bd.desc:'敌方首领。生命归零即获胜。'}else if(u.mon){const m=MON[u.id];ab=[KW(m)?KW(m).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'',m.ht||''].filter(Boolean).join('。')}
  else{const c=CARDS[u.ab];ab=[c.ef||'',KW(c)?KW(c).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):''].filter(Boolean).join('。')}
