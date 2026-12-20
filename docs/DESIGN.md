@@ -84,6 +84,7 @@ Collected from the product owner's messages while building the game. The owner s
 - Heroes never attack, but both your hero and the enemy commander counter melee attackers (4/5/6 by chapter), so an empty lane is not free. Ranged attacks are never countered, so ranged units pay for it with low HP and cannot hold the board.
 - Sacrifice is planned, not reactive: it is offered when the hand is discarded at end of turn, and its gain (军魂/法印) takes effect from the next turn.
 - Calibration (tools/power.js vs mixed-deck sims) showed ranged units outperform the model most; ranged is worth more than a flat +1.
+- Chapter 1 target: a simple bot (no deliberate combos) clears it in most runs, and no run clears it without losing HP. Fix difficulty spikes in single fights rather than the whole chapter.
 
 ## Cards
 
