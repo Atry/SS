@@ -93,7 +93,7 @@ Collected from the product owner's messages while building the game. The owner s
 
 ## Heroes (v5.1)
 - Each race has three heroes (the lord and two generals); one is chosen per chapter. 龙族 刘备/关羽/张飞, 人族 曹操/夏侯惇/典韦, 亡灵族 袁绍/颜良/文丑, 矮人族 孙坚/程普/黄盖, 精灵族 公孙瓒/赵云/严纲, 蛮族 马腾/马超/庞德. 赵云 goes to 公孙瓒 so 刘备 does not get every famous general.
-- Hero skills are universal: every hero helps every route. A payoff counts any debuff on the enemy or any buff on the ally (kinds or layers), never one route's own status.
+- A hero narrows the routes but keeps several open: most skills pay off on two or three statuses (never one, never all). A few heroes are general instead, such as 曹操 (draw 2) and 袁绍 (+2 energy).
 - A hero skill does not come from the hand. It is an occasional fallback, not something to lean on every turn: it always has a small effect, and a big payoff when the board is already set up for it ("feels great at the right time, still helps at the wrong time").
 - Limits are set per hero, not uniformly: some can be used every turn but only N times per battle, others have a cooldown.
 
