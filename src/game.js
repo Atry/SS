@@ -920,7 +920,6 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  if(a>0&&!t.isCmd&&t.hp>0&&(t.rager||stN(t,'rage')))t.st.rage=(t.st.rage||0)+1;
  return a}
 function startBattle(o){
- if(o.boss&&!S.bossStart&&!G.sim){const c=Object.assign({},S);delete c.chStart;delete c.bossStart;S.bossStart=JSON.stringify(c)}
  plan=null;const army=armyOf(o);const hp=cmdHp(o);const bd=o.boss?CH().boss:null;
  const B={obj:o.id,name:o.name,boss:!!o.boss,cmd:{n:bd?bd.n:'敌方首领',hp,max:hp,armor:bd?bd.armor:0,immune:bd?bd.immune:(o.immune||[]),st:{},isCmd:true,fx:0},reserve:army.map(u=>mkUnit(u,1)),
   e:Array(10).fill(null),p:Array(10).fill(null),draw:shuffle([...S.deck]),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,raised:false,
@@ -1331,7 +1330,7 @@ function endHTML(){
  const win=S.result==='win';
  return `<section class="title"><div><h1 class="brush">${win?'王国光复':'防线失守'}</h1>
  <p>${win?`你击败了魔王，关闭了炼狱之门。英雄 ${S.hero.lv} 级，牌组 ${S.deck.length} 张。`:`你的军队被击溃了，${S.lives>0?'':'而且没有剩余的复活机会，'}本章失败。你可以从${CH().short}开头重新挑战。`}</p>
- <div class="row" style="justify-content:center">${win?'':(S.bossStart?'<button class="pri" data-a="retryBoss">回到第一次挑战魔王之前</button><button data-a="retryCh">重新挑战本章</button>':'<button class="pri" data-a="retryCh">重新挑战本章</button>')}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
+ <div class="row" style="justify-content:center">${win?'':'<button class="pri" data-a="retryCh">重新挑战本章</button>'}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
 
 
 /* ================= CODEX ================= */
@@ -1426,7 +1425,7 @@ const ACT={
  chFac(el){S.chSel.f=el.dataset.i;sfx('click');render()},
  vet(el){const i=+el.dataset.i,v=S.chSel.vets;const k=v.indexOf(i);if(k>=0)v.splice(k,1);else if(v.length<4)v.push(i);else toast('最多挑选 4 张阵营卡。');sfx('click');render()},
  nextCh(){const vets=S.chSel.vets.map(i=>S.deck[i]);startChapter(S.ch+1,S.chSel.f,vets)},
- retryBoss(){if(!S.bossStart)return;const s=JSON.parse(S.bossStart);s.chStart=S.chStart;s.bossStart=S.bossStart;S=s;busy=false;modal=null;sel=null;plan=null;render()},retryCh(){const s=JSON.parse(S.chStart);s.chStart=S.chStart;S=s;busy=false;modal=null;S.pending.push({dialog:{t:CH().name,lines:CH().intro}});nextPending()},
+ retryCh(){const s=JSON.parse(S.chStart);s.chStart=S.chStart;delete s.bossStart;S=s;busy=false;modal=null;S.pending.push({dialog:{t:CH().name,lines:CH().intro}});nextPending()},
  tile(el){clickTile(+el.dataset.x,+el.dataset.y)},
  endDay,
  deck(){const back=modal;modal=()=>deckHTML();modal.back=back;render()},
