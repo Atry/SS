@@ -435,7 +435,7 @@ defC('blizzard','E',{n:'暴风雪',ch:'雪',t:'spell',cost:3,tgt:'none',txt:'所
 defC('apoc','L',{n:'天灾',ch:'灾',t:'spell',cost:4,tgt:'none',txt:'所有敌人和首领获得 1 层燃烧、1 层中毒、1 层诅咒和恐惧',give:['burn','poison','curse','fear'],legend:1});
 const isNeutral=c=>!CARDS[c].f;
 const TAGN={mark:'标记',sunder:'破甲',poison:'中毒',insp:'鼓舞',holy:'圣佑',shield:'护盾',frozen:'冰冻',burn:'燃烧',curse:'诅咒',fear:'恐惧',weak:'虚弱',guard:'坚甲',rage:'狂怒',regen:'再生',str:'力量',debuff:'任意减益'};
-function tagLine(c){const d=CARDS[c];if(d.pay)return `<b>${FACTIONS[d.f].n}</b> 受益于：`+d.pay.map(t=>TAGN[t]).join('、');if(d.f&&d.give)return `<b>${FACTIONS[d.f].n}</b> 施加：`+d.give.map(t=>TAGN[t]).join('、');if(d.give&&d.give.length)return '<b>中立</b> 施加：'+d.give.map(t=>TAGN[t]).join('、');return d.f?`<b>${FACTIONS[d.f].n}</b>`:'<b>中立</b>'}
+function tagLine(c){const d=CARDS[c];return d.f?`<b>${FACTIONS[d.f].n}</b>`:'<b>中立</b>'}
 function deckPays(){const p=new Set();S.deck.forEach(c=>{const d=CARDS[c];if(d.f&&d.pay)d.pay.forEach(t=>p.add(t))});if(!p.size)Object.values(CARDS).forEach(d=>{if(d.f===S.faction&&d.pay&&!d.legend)d.pay.forEach(t=>p.add(t))});return p}
 const DEBUFFS=['burn','poison','frozen','sunder','weak','curse','mark','fear'];
 function feeds(give,pay){return (give||[]).some(g=>pay.includes(g)||(pay.includes('debuff')&&DEBUFFS.includes(g)))}
