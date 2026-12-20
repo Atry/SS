@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.28.0</title>
+<title>王座与卡牌 v4.28.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.28.0';
+const VERSION='v4.28.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1593,7 +1593,7 @@ function crHTML(u,e){if(!u)return '';
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++){const i=r*5+l;if(r===0&&l>0&&!row[i]&&row[l-1]&&row[l-1].wide)continue;h+=slot(row[i],i,e)}return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
- const slot=(u,i,e)=>{const t=e?tg.eSlots?.[i]:tg.pSlots?.[i];const ik=(e?'e':'p')+i;const sf=sfAt(e?'e':'p',i),sf2=u&&u.wide?sfAt(e?'e':'p',i+1):null;const sfb=[sf,sf2].filter(Boolean).map(f=>`<span class="sfb sfb-${f.k}">${SURF[f.k].ch}${SURF[f.k].n}${f.k==='fire'?f.t:''}</span>`).join('');return `<div class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''} ${sf?'sf-'+sf.k:''}" ${u&&u.wide?'style="grid-column:span 2"':''} ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:u?`data-a="insp" data-i="${ik}" role="button" tabindex="0"`:''}>${crHTML(u,e)||`<span class="small" style="opacity:.6">${RW(i)?'后排':'前排'} ${LN(i)+1}</span>${e&&seerPlan&&seerPlan[i]&&!isSpellItem(seerPlan[i])?`<span class="intent sm">下回合上场：${seerPlan[i].n}</span>`:''}`}${sfb}</div>`};
+ const slot=(u,i,e)=>{const t=e?tg.eSlots?.[i]:tg.pSlots?.[i];const ik=(e?'e':'p')+i;const sf=sfAt(e?'e':'p',i),sf2=u&&u.wide?sfAt(e?'e':'p',i+1):null;const sfb=[sf,sf2].filter(Boolean).map(f=>`<span class="sfb sfb-${f.k}">${SURF[f.k].ch}${SURF[f.k].n}${f.k==='fire'?f.t:''}</span>`).join('');return `<div class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''} ${sf?'sf-'+sf.k:''}" ${u&&u.wide?'style="grid-column:span 2"':''} ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:(u||sf)?`data-a="insp" data-i="${ik}" role="button" tabindex="0"`:''}>${crHTML(u,e)||`<span class="small" style="opacity:.6">${RW(i)?'后排':'前排'} ${LN(i)+1}</span>${e&&seerPlan&&seerPlan[i]&&!isSpellItem(seerPlan[i])?`<span class="intent sm">下回合上场：${seerPlan[i].n}</span>`:''}`}${sfb}</div>`};
  const seerPlan=B.nextPlan||{};
  const hand=B.hand.map((c,i)=>{const k=costOf(i);return cardHTML(c,{a:'card',i,cost:k,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':''),extra:k!==CARDS[c].cost?`<span class="price">本回合费用 ${k}</span>`:''})}).join('');
  const tac=B.tactic?'':`<div class="tacpick"><b>选择本场战术（选定后整场不能更改）</b><span class="small">先看看下面的起手牌再决定。</span><div class="blds">${B.tacOpts.map(t=>`<button class="box" data-a="tactic" data-i="${t}" style="text-align:left"><b>${TACTICS[t].n}</b><span class="small">${TACTICS[t].d}</span></button>`).join('')}</div></div>`;
@@ -1628,12 +1628,15 @@ function battleHTML(){
 function selCardHTML(){const B=S.battle;const cid=B.hand[B.selCard];if(!cid)return '';const c=CARDS[cid];
  const kws=c.t==='unit'&&KW(c)?KW(c).split(' · ').map(x=>`<b>${x}</b>：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'';
  return `<div class="inspbox cardtip"><b>${c.n}</b> <span class="small">${costOf(B.selCard)} 费 · ${tagLine(cid).replace(/<[^>]+>/g,' ').trim()}${c.t==='unit'?` · ⚔${c.atk} ♥${c.hp}${c.mana?` ⚡${c.mana}`:''}`:''}</span><br><span class="small">${c.t==='unit'?[c.ef||'',kws].filter(Boolean).join('。')||'没有特殊能力。':c.txt}</span></div>`}
-function inspHTML(){const B=S.battle;if(B.selCard!==null&&B.selCard!==undefined&&B.hand[B.selCard])return selCardHTML();const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位或敌方首领，可以查看它的能力和身上的状态。</p>';
- const u=k==='cmd'?B.cmd:(k[0]==='e'?B.e:B.p)[+k.slice(1)];if(!u){B.insp=null;return ''}
+function inspHTML(){const B=S.battle;if(B.selCard!==null&&B.selCard!==undefined&&B.hand[B.selCard])return selCardHTML();const k=B.insp;if(!k)return '<p class="small mute insphint">点一下场上的单位、敌方首领或带地形的格子，可以查看能力、状态和地面效果。</p>';
+ const u=k==='cmd'?B.cmd:(k[0]==='e'?B.e:B.p)[+k.slice(1)];
+ // Tapping a cell shows its ground (oil, swamp, water, ice, fire), also when nobody stands on it.
+ const cf=k!=='cmd'?sfAt(k[0],+k.slice(1)):null;const sfTxt=cf?`<div class="small" style="margin-top:4px"><b>${SURF[cf.k].ch}${SURF[cf.k].n}${cf.k==='fire'?`（还剩 ${cf.t} 轮）`:''}</b>：${SURF[cf.k].d}</div>`:'';
+ if(!u){if(!cf){B.insp=null;return ''}return `<div class="inspbox" data-a="insp" data-i="" role="button" tabindex="0"><b>${k[0]==='e'?'敌方':'我方'}${RW(+k.slice(1))?'后排':'前排'} ${LN(+k.slice(1))+1}</b><span class="small mute">（再点一下收起）</span>${sfTxt}</div>`}
  let ab='';if(u.isCmd){const bd=B.boss?CH().boss:null;ab=bd?bd.desc:'敌方首领。生命归零即获胜。'}else if(u.mon){const m=MON[u.id];ab=[KW(m)?KW(m).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):'',m.ht||''].filter(Boolean).join('。')}
  else{const c=CARDS[u.ab];ab=[c.ef||'',KW(c)?KW(c).split(' · ').map(x=>`${x}：${KWHELP[x.replace(/\d+$/,'')]||''}`).join('；'):''].filter(Boolean).join('。')}
  const sts=Object.keys(u.st||{}).map(s=>`<b>${ST[s].n}${ST[s].mode==='turns'?'':' '+u.st[s]}</b>：${ST[s].d}`).join('<br>');
- return `<div class="inspbox" data-a="insp" data-i="" role="button" tabindex="0"><b>${esc(u.n)}</b>${u.isCmd?` 生命 ${Math.max(0,u.hp)}/${u.max}`:` ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`}<span class="small mute">（再点一下收起）</span><br><span class="small">${ab||'没有特殊能力。'}</span>${sts?`<div class="small" style="margin-top:4px">${sts}</div>`:''}</div>`}
+ return `<div class="inspbox" data-a="insp" data-i="" role="button" tabindex="0"><b>${esc(u.n)}</b>${u.isCmd?` 生命 ${Math.max(0,u.hp)}/${u.max}`:` ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`}<span class="small mute">（再点一下收起）</span><br><span class="small">${ab||'没有特殊能力。'}</span>${sts?`<div class="small" style="margin-top:4px">${sts}</div>`:''}${sfTxt}</div>`}
 function clearFx(){const B=S.battle;[...B.e,...B.p].forEach(u=>u&&(u.fx=0));B.cmd.fx=0;B.heroFx=0}
 function clickCard(i){const B=S.battle;if(busy||B.over)return;clearFx();
  B.burnArm=false;
