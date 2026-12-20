@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.17.0</title>
+<title>王座与卡牌 v4.17.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -364,7 +364,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.17.0';
+const VERSION='v4.17.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -578,7 +578,7 @@ defC('fire','R',{n:'火球术',ch:'火',t:'spell',cost:2,tgt:'enemy',txt:'造成
 defC('plague','R',{n:'毒雾',ch:'毒',t:'spell',cost:1,tgt:'none',txt:'所有敌人和首领获得 1 层中毒；本回合打出过兵种则改为 2 层',give:['poison']});
 defC('hex','R',{n:'衰败诅咒',ch:'衰',t:'spell',cost:1,tgt:'enemy',txt:'目标获得 1 层诅咒和 1 层破甲',give:['curse','sunder']});
 defC('rain','R',{n:'暴雨',ch:'雨',t:'spell',cost:2,tgt:'none',txt:'敌方所有格子变成水'});
-defC('oilpot','C',{n:'油罐',ch:'油',t:'spell',cost:1,tgt:'enemy',txt:'目标所在格和相邻的敌方格子变成油'});
+defC('oilpot','C',{n:'油罐',ch:'油',t:'spell',cost:1,tgt:'ecell',txt:'选一个敌方格子（可以是空格），它和相邻的敌方格子变成油'});
 defC('firewall','R',{n:'火墙',ch:'墙',t:'spell',cost:2,tgt:'none',txt:'你的前排所有格子变成火海（2 轮）。近战攻击站在火海里的单位会被点燃，但站在上面的友军回合开始也会燃烧'});
 defC('toxfire','R',{n:'毒火瓶',ch:'瓶',t:'spell',cost:2,tgt:'enemy',txt:'目标获得 2 层中毒；如果目标已在燃烧，再获得 2 层燃烧',give:['poison'],pay:['burn']});
 defC('rally','R',{n:'战吼',ch:'吼',t:'spell',cost:1,tgt:'none',txt:'所有友军本回合即可攻击并获得鼓舞',give:['insp']});
@@ -1508,6 +1508,7 @@ function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic=
 function targets(){const B=S.battle;if(B.selCard===null||B.burnOnly)return null;const c=CARDS[B.hand[B.selCard]];
  if(c.t==='unit')return {pSlots:B.p.map((x,i)=>canPlace(B.p,i,c.wide))};
  if(c.tgt==='enemy')return {eSlots:B.e.map(x=>!!x),cmd:true};
+ if(c.tgt==='ecell')return {eSlots:B.e.map((x,k)=>!(k>0&&k<5&&!x&&B.e[k-1]&&B.e[k-1].wide))};
  if(c.tgt==='ally')return {pSlots:B.p.map(x=>!!x),hero:true};
  if(c.tgt==='allyUnit')return {pSlots:B.p.map(x=>!!x)};
  return null}
@@ -1653,7 +1654,7 @@ function playSpell(i,t){
   case 'toxfire':{sfx('fire');const wasB=stN(T,'burn');addSt(T,'poison',2,true);if(wasB)addSt(T,'burn',2,true);log(`毒火瓶在 ${T.n} 身上炸开${wasB?'，火势更旺了':''}。`);break}
   case 'blizzard':{sfx('spell');B.e.forEach(u=>{if(u){hurt(u,1,{kind:'spell'});addSt(u,'frozen',1,true)}});log('暴风雪冻住了所有敌方单位。');for(let k=0;k<10;k++)applyElem('e',k,'ice','暴风雪');break}
   case 'rain':{sfx('spell');for(let k=0;k<10;k++)lay('e',k,'water','',true);log('暴雨倾盆，敌方阵地积满了水。');break}
-  case 'oilpot':{sfx('spell');if(!T.isCmd){const c=cellOf(T);if(c){lay(c[0],c[1],'oil','油罐');cellNb(c[0],c[1]).filter(([sd])=>sd==='e').forEach(([sd,ix])=>lay(sd,ix,'oil','油罐'))}}break}
+  case 'oilpot':{sfx('spell');if(typeof t==='number'){lay('e',t,'oil','油罐');cellNb('e',t).filter(([sd])=>sd==='e').forEach(([sd,ix])=>lay(sd,ix,'oil','油罐'))}break}
   case 'firewall':{sfx('fire');for(let k=0;k<5;k++){lay('p',k,'fire','',true)}log('你的前排燃起一道火墙。');break}
   case 'apoc':{sfx('boss');[...B.e,B.cmd].forEach(x=>{if(x){addSt(x,'curse',2,true);addSt(x,'fear',1,true)}});log('天灾降临！');break}
   case 'judge':{sfx('heal');let n=0;B.p.forEach(u=>{if(u)n+=stN(u,'shield')+stN(u,'guard')+stN(u,'str')+(stN(u,'insp')?1:0)});const d=hurt(T,2+Math.min(n,14),{pierce:true,kind:'spell'});log(`审判：友军身上 ${n} 层增益化为 ${d} 点圣光伤害，击中 ${T.n}。`);break}
@@ -1893,7 +1894,8 @@ function simTurn(){const B=S.battle;
   for(const i of idx){const c=CARDS[B.hand[i]];
    if(c.t==='unit'){const pref=[0,1,2,3,4].map(l=>[l,(occ(B.e,l,0)?2:0)+(occ(B.e,l,1)?1:0)-(occ(B.p,l,0)?3:0)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const k=autoSlot(B.p,c,pref);if(k<0)continue;placeUnit(i,k);done=true;break}
    if(c.tgt==='enemy'&&['detonate','harvest'].includes(baseOf(B.hand[i]))){const cs=[...[0,1,2,3,4,5,6,7,8,9].filter(k=>B.e[k]),'cmd'];cs.sort((x,y)=>debuffCount(y==='cmd'?B.cmd:B.e[y])-debuffCount(x==='cmd'?B.cmd:B.e[x]));const tt=cs[0];if(debuffCount(tt==='cmd'?B.cmd:B.e[tt])<3)continue;playSpell(i,tt);done=true;break}
-   if(c.tgt==='enemy'){const es=[0,1,2,3,4,5,6,7,8,9].filter(k=>B.e[k]).sort((a,b)=>effAtk(B.e[b])-effAtk(B.e[a]));playSpell(i,B.boss||!es.length?(es.length&&rnd()<.5?es[0]:'cmd'):es[0]);done=true;break}
+   if(c.tgt==='ecell'){const es=[0,1,2,3,4,5,6,7,8,9].filter(k=>B.e[k]);playSpell(i,es.length?es[0]:5);done=true}
+   else if(c.tgt==='enemy'){const es=[0,1,2,3,4,5,6,7,8,9].filter(k=>B.e[k]).sort((a,b)=>effAtk(B.e[b])-effAtk(B.e[a]));playSpell(i,B.boss||!es.length?(es.length&&rnd()<.5?es[0]:'cmd'):es[0]);done=true;break}
    if(c.tgt==='ally'){if(S.hero.maxHp-S.hero.hp>=6){playSpell(i,'hero');done=true;break}continue}
    if(c.tgt==='allyUnit'){const ps=[0,1,2,3,4,5,6,7,8,9].filter(k=>B.p[k]);if(!ps.length)continue;playSpell(i,ps[0]);done=true;break}
    if(baseOf(B.hand[i])==='thunder'){const val=x=>x&&x.ab!=='roc'?Math.min(6,x.hp):0;if(B.e.reduce((a,x)=>a+val(x),0)<B.p.reduce((a,x)=>a+val(x),0)+10)continue}
