@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.9.0';
+const VERSION='v4.10.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -91,13 +91,13 @@ const FACTIONS={
  dragon:{n:'龙巢',d:'只有龙。兵种少而贵，全都会飞，越过敌方前排直扑后排和首领。',trait:'龙威：每场战斗第一回合，敌方前排单位陷入虚弱。',
   start:['whelp','whelp','whelp','whelp','whelp','firedrake','firedrake','firedrake'],
   builds:[{k:'d0',n:'龙蛋窝',cost:0},{k:'d1',n:'火山巢',cost:0},{k:'d2',n:'冰川洞',cost:350},{k:'d3',n:'铜晶窟',cost:400},{k:'d4',n:'毒沼巢',cost:600,req:'d2'},{k:'d5',n:'金龙峰',cost:1300,req:'d3'}]},
- dwarf:{n:'矮人要塞',d:'坚韧的矮人工匠与战士，层层叠甲，用破甲和冰霜撬开敌人的防线。',trait:'富矿：战斗胜利获得的金币 +30%。',
+ dwarf:{n:'矮人要塞',d:'顽强的矮人工匠与战士，层层格挡，用破甲和冰霜撬开敌人的防线。',trait:'富矿：战斗胜利获得的金币 +30%。',
   start:['dwarfw','dwarfw','dwarfw','dwarfw','axeman','axeman','xbow','xbow'],
   builds:[{k:'r0',n:'战士大厅',cost:0},{k:'r1',n:'弩手工坊',cost:0},{k:'r2',n:'锻造坊',cost:350},{k:'r3',n:'符文殿',cost:400},{k:'r4',n:'铁炉',cost:600,req:'r2'},{k:'r5',n:'巨像熔炉',cost:1300,req:'r3'}]},
  sylvan:{n:'树林',d:'精灵、树精与林中野兽。每个兵种都能在战斗中觉醒，变得更强。',trait:'生生不息：你的兵种上场时获得 1 层再生。树林兵种满足各自条件后觉醒，攻击 +2、生命 +3，能力变强。',
   start:['elfarch','elfarch','elfarch','elfarch','dryad','dryad','fwolf','fwolf'],
   builds:[{k:'w0',n:'林间空地',cost:0},{k:'w1',n:'狼穴',cost:0},{k:'w2',n:'德鲁伊石阵',cost:350},{k:'w3',n:'独角兽林',cost:400},{k:'w4',n:'树人谷',cost:600,req:'w2'},{k:'w5',n:'古树圣所',cost:1300,req:'w3'}]},
- strong:{n:'据点',d:'蛮族与巨兽，烧穿护甲，越打越狂。',trait:'战意：每场战斗第一回合能量 +2。',
+ strong:{n:'据点',d:'蛮族与巨兽，烧穿防线，越打越狂。',trait:'战意：每场战斗第一回合能量 +2。',
   start:['ngob','ngob','ngob','ngob','wolfr','wolfr','orcth','orcth'],
   builds:[{k:'s0',n:'哥布林营',cost:0},{k:'s1',n:'投石场',cost:0},{k:'s2',n:'食人魔堡',cost:400},{k:'s3',n:'雷鸟巢',cost:550},{k:'s4',n:'独眼巨人洞',cost:600,req:'s2'},{k:'s5',n:'比蒙巢穴',cost:1300,req:'s3'}]},
 };
@@ -114,64 +114,64 @@ function defC(k,r,o){CARDS[k]=o;RARITY[k]=r}
 defC('militia','C',{n:'民兵',ch:'兵',t:'unit',f:'castle',cost:1,atk:2,hp:3,price:30,b:'c0',st:3,ef:'上场时，每有一个带鼓舞的同排相邻友军，获得 1 层力量',pay:['insp']});
 defC('pike','C',{n:'枪兵',ch:'枪',t:'unit',f:'castle',cost:2,atk:2,hp:6,armor:1,price:60,b:'c0',st:2,ef:'反击伤害 + 自身护盾层数',pay:['shield']});
 defC('archer','C',{n:'弓手',ch:'弓',t:'unit',f:'castle',cost:2,atk:2,hp:3,ranged:1,price:55,b:'c1',st:2,ef:'攻击带标记的目标后，再给它施加标记',pay:['mark']});
-defC('sword','R',{n:'剑士',ch:'剑',t:'unit',f:'castle',cost:3,atk:4,hp:6,armor:1,price:110,b:'c2',st:2,ef:'攻击冰冻的目标伤害翻倍；攻击 + 自身坚甲层数',pay:['frozen','guard']});
-defC('monk','R',{n:'僧侣',ch:'僧',t:'unit',f:'castle',cost:3,atk:2,hp:5,ranged:1,price:110,b:'c3',st:2,ef:'回合开始：每个带圣佑的友军回复 2 点生命并获得 1 层护盾',pay:['holy']});
-defC('judge','E',{n:'审判',ch:'判',t:'spell',f:'castle',cost:3,tgt:'enemy',price:180,b:'c3',txt:'造成 2 点伤害；你场上友军身上的护盾、坚甲、力量每有 1 层，鼓舞每有 1 个，再 +1（最多 +14，无视坚甲；目标的破甲、标记另外加伤）',pay:['shield','guard','str','insp']});
+defC('sword','R',{n:'剑士',ch:'剑',t:'unit',f:'castle',cost:3,atk:4,hp:6,armor:1,price:110,b:'c2',st:2,ef:'攻击冰冻的目标伤害翻倍；攻击 + 自身格挡层数',pay:['frozen','guard']});
+defC('monk','R',{n:'僧侣',ch:'僧',t:'unit',f:'castle',cost:3,atk:2,hp:5,ranged:1,price:110,b:'c3',st:2,ef:'回合开始：同排相邻的友军获得 1 层护盾；带圣佑的友军回复 2 点生命并获得 1 层护盾',give:['shield'],pay:['holy']});
+defC('judge','E',{n:'审判',ch:'判',t:'spell',f:'castle',cost:3,tgt:'enemy',price:180,b:'c3',txt:'造成 2 点伤害；你场上友军身上的护盾、格挡、力量每有 1 层，鼓舞每有 1 个，再 +1（最多 +14，无视格挡；目标的破甲、标记另外加伤）',pay:['shield','guard','str','insp']});
 defC('griffin','R',{n:'狮鹫',ch:'鹫',t:'unit',f:'castle',cost:3,atk:3,hp:5,flying:1,price:130,b:'c4',st:2,ef:'带鼓舞时攻击两次',pay:['insp']});
 defC('knight','E',{n:'骑士',ch:'骑',t:'unit',f:'castle',cost:5,atk:5,hp:8,charge:1,price:240,b:'c5',st:1,ef:'目标身上每有一种减益，伤害 +2',pay:['debuff']});
 defC('angel','E',{n:'天使',ch:'圣',t:'unit',f:'castle',cost:6,atk:5,hp:12,flying:1,wide:1,price:520,b:'c6',st:1,ef:'上场：所有友军回满生命，护盾层数翻倍，并获得圣佑',pay:['shield','holy']});
 defC('nskel','C',{n:'骷髅兵',ch:'骷',t:'unit',f:'necro',cost:1,atk:2,hp:3,price:30,b:'n0',st:3,ef:'攻击带诅咒的目标时，诅咒 +1 层',pay:['curse']});
-defC('zombie','C',{n:'僵尸',ch:'尸',t:'unit',f:'necro',cost:2,atk:2,hp:7,price:55,b:'n0',st:2,ef:'攻击中毒的目标时，中毒 +2 层',pay:['poison']});
+defC('zombie','C',{n:'僵尸',ch:'尸',t:'unit',f:'necro',cost:2,atk:2,hp:7,price:55,b:'n0',st:2,ef:'攻击施加 1 层中毒；目标已中毒时改为 +2 层',give:['poison'],pay:['poison']});
 defC('ghost','C',{n:'幽灵',ch:'灵',t:'unit',f:'necro',cost:2,atk:2,hp:3,flying:1,price:60,b:'n1',st:2,ef:'在场时，恐惧与诅咒在同一目标相遇会引发惊魂（诅咒层数×2 伤害）',pay:['fear','curse']});
 defC('vamp','R',{n:'吸血鬼',ch:'血',t:'unit',f:'necro',cost:3,atk:3,hp:6,drain:1,price:120,b:'n2',st:2,ef:'目标每有一种减益，伤害 +1；攻击中毒的目标时吸血翻倍',pay:['debuff','poison']});
 defC('nlich','R',{n:'巫妖',ch:'巫',t:'unit',f:'necro',cost:3,atk:3,hp:5,ranged:1,price:120,b:'n3',st:2,ef:'攻击使目标的中毒扩散到两侧敌人；在场时，中毒的敌人身上燃烧不会减弱（毒焰）',pay:['poison','burn']});
-defC('harvest','R',{n:'灵魂收割',ch:'割',t:'spell',f:'necro',cost:2,tgt:'enemy',price:140,b:'n3',txt:'造成等于目标中毒与诅咒层数之和的伤害（无视坚甲），不清除',pay:['poison','curse']});
+defC('harvest','R',{n:'灵魂收割',ch:'割',t:'spell',f:'necro',cost:2,tgt:'enemy',price:140,b:'n3',txt:'造成等于目标中毒与诅咒层数之和的伤害（无视格挡），不清除',pay:['poison','curse']});
 defC('dknight','E',{n:'死亡骑士',ch:'死',t:'unit',f:'necro',cost:5,atk:5,hp:8,charge:1,price:250,b:'n4',st:1,ef:'攻击虚弱或恐惧的目标伤害 +4',pay:['weak','fear']});
 defC('bdragon','E',{n:'骨龙',ch:'骨',t:'unit',f:'necro',cost:6,atk:5,hp:13,flying:1,wide:1,price:520,b:'n5',st:1,ef:'上场：所有敌人和首领身上的诅咒与中毒层数翻倍',pay:['curse','poison']});
 defC('ngob','C',{n:'哥布林',ch:'哥',t:'unit',f:'strong',cost:1,atk:2,hp:2,charge:1,price:30,b:'s0',st:3,ef:'攻击燃烧的目标时，燃烧 +1 层',pay:['burn']});
 defC('wolfr','C',{n:'狼骑兵',ch:'狼',t:'unit',f:'strong',cost:2,atk:3,hp:4,charge:1,price:65,b:'s0',st:2,ef:'攻击带标记或破甲的目标伤害 +2',pay:['mark','sunder']});
-defC('orcth','C',{n:'兽人投手',ch:'投',t:'unit',f:'strong',cost:2,atk:3,hp:3,ranged:1,price:60,b:'s1',st:2,ef:'攻击带破甲的目标时，破甲 +1 层',pay:['sunder']});
+defC('orcth','C',{n:'兽人投手',ch:'投',t:'unit',f:'strong',cost:2,atk:3,hp:3,ranged:1,price:60,b:'s1',st:2,ef:'攻击施加 1 层破甲',give:['sunder'],pay:['sunder']});
 defC('nogre','R',{n:'食人魔',ch:'食',t:'unit',f:'strong',cost:3,atk:5,hp:7,price:120,b:'s2',st:2,ef:'会狂怒；上场使同排相邻友军获得 2 层狂怒',pay:['rage']});
 defC('roc','R',{n:'雷鸟',ch:'雷',t:'unit',f:'strong',cost:3,atk:3,hp:6,flying:1,price:140,b:'s3',st:2,ef:'在场时，冰与火在同一目标相遇会引发蒸汽爆裂（5 + 燃烧层数伤害）',pay:['frozen','burn']});
 defC('cyclops','E',{n:'独眼巨人',ch:'眼',t:'unit',f:'strong',cost:5,atk:5,hp:6,ranged:1,price:250,b:'s4',st:1,ef:'攻击伤害再 + 目标破甲层数（破甲对它生效两次）',pay:['sunder']});
-defC('detonate','E',{n:'引爆',ch:'爆',t:'spell',f:'strong',cost:3,tgt:'enemy',price:200,b:'s4',txt:'目标受到其身上减益总层数×2 的伤害（无视坚甲），然后清除这些减益',pay:['debuff']});
-defC('behemoth','E',{n:'比蒙',ch:'蒙',t:'unit',f:'strong',cost:6,atk:6,hp:13,armor:1,wide:1,price:520,b:'s5',st:1,ef:'会狂怒；攻击无视坚甲；攻击燃烧的目标时引爆燃烧（层数×3 伤害）',pay:['burn','rage']});
+defC('detonate','E',{n:'引爆',ch:'爆',t:'spell',f:'strong',cost:3,tgt:'enemy',price:200,b:'s4',txt:'目标受到其身上减益总层数×2 的伤害（无视格挡），然后清除这些减益',pay:['debuff']});
+defC('behemoth','E',{n:'比蒙',ch:'蒙',t:'unit',f:'strong',cost:6,atk:6,hp:13,armor:1,wide:1,price:520,b:'s5',st:1,ef:'会狂怒；攻击无视格挡；攻击燃烧的目标时引爆燃烧（层数×3 伤害）',pay:['burn','rage']});
 // faction legends (elite drops)
 defC('paladin','L',{n:'圣骑士',ch:'骑',t:'unit',f:'castle',cost:5,atk:4,hp:9,armor:1,ef:'上场获得 3 层护盾；护盾每吸收一次伤害，对攻击者造成等量伤害',legend:1,pay:['shield']});
 defC('warbanner','L',{n:'不落战旗',ch:'旗',t:'spell',f:'castle',cost:2,tgt:'none',txt:'带鼓舞的友军获得 2 层力量，其余友军获得鼓舞',legend:1,pay:['insp'],give:['str','insp']});
-defC('plaguelord','L',{n:'瘟疫之主',ch:'疫',t:'unit',f:'necro',cost:5,atk:3,hp:8,ranged:1,ef:'回合开始：每有一个中毒的敌方单位，敌方首领受到 3 点伤害（无视坚甲）',legend:1,pay:['poison']});
+defC('plaguelord','L',{n:'瘟疫之主',ch:'疫',t:'unit',f:'necro',cost:5,atk:3,hp:8,ranged:1,ef:'回合开始：每有一个中毒的敌方单位，敌方首领受到 3 点伤害（无视格挡）',legend:1,pay:['poison']});
 defC('dreadking','L',{n:'恐惧之王',ch:'王',t:'spell',f:'necro',cost:3,tgt:'none',txt:'所有敌人和首领获得恐惧和 2 层诅咒',legend:1,give:['fear','curse']});
 defC('magma','L',{n:'熔岩巨人',ch:'熔',t:'unit',f:'strong',cost:6,atk:5,hp:13,wide:1,ef:'攻击施加 3 层燃烧；它在场时，敌人身上的燃烧不会减弱',legend:1,pay:['burn']});
 defC('hunterk','L',{n:'猎王者',ch:'猎',t:'unit',f:'strong',cost:5,atk:4,hp:7,ranged:1,ef:'攻击带标记的目标后，再对敌方首领造成等于攻击力 + 首领破甲层数的伤害',legend:1,pay:['mark','sunder']});
 // ---------- dragon ----------
 defC('whelp','C',{n:'幼龙',ch:'幼',t:'unit',f:'dragon',cost:1,atk:1,hp:4,flying:1,price:35,b:'d0',st:3,ef:'带鼓舞攻击时，攻击后获得 2 层力量',pay:['insp']});
-defC('firedrake','C',{n:'火龙',ch:'火',t:'unit',f:'dragon',cost:2,atk:2,hp:5,flying:1,price:65,b:'d1',st:2,ef:'攻击施加 1 层燃烧；目标已在燃烧时再 +1 层',pay:['burn']});
+defC('firedrake','C',{n:'火龙',ch:'火',t:'unit',f:'dragon',cost:2,atk:2,hp:5,flying:1,price:65,b:'d1',st:2,ef:'攻击施加 1 层燃烧；目标已在燃烧时再 +1 层',give:['burn'],pay:['burn']});
 defC('frostw','R',{n:'霜龙',ch:'霜',t:'unit',f:'dragon',cost:3,atk:3,hp:7,flying:1,price:130,b:'d2',st:2,ef:'攻击冰冻的目标伤害 +4，并施加 2 层破甲',pay:['frozen']});
 defC('bronzed','R',{n:'铜龙',ch:'铜',t:'unit',f:'dragon',cost:3,atk:3,hp:8,armor:1,flying:1,price:130,b:'d3',st:2,ef:'带护盾时，攻击还会波及目标同排两侧的敌人（一半伤害）',pay:['shield']});
 defC('breath','R',{n:'龙息',ch:'息',t:'spell',f:'dragon',cost:2,tgt:'enemy',price:140,b:'d3',txt:'对目标和它同一战线的另一个敌人各造成 3 点伤害并施加 1 层燃烧；目标原有的燃烧每层再 +1 伤害（最多 +6）',pay:['burn']});
 defC('greendr','E',{n:'绿龙',ch:'绿',t:'unit',f:'dragon',cost:5,atk:4,hp:10,flying:1,price:260,b:'d4',st:1,ef:'攻击使目标的中毒翻倍（每次最多 +8 层）',pay:['poison']});
-defC('golddr','E',{n:'金龙',ch:'金',t:'unit',f:'dragon',cost:6,atk:6,hp:15,flying:1,wide:1,price:560,b:'d5',st:1,ef:'上场：所有友军获得 2 层力量；它带力量时攻击无视坚甲',pay:['str']});
-defC('ancientred','L',{n:'远古红龙',ch:'红',t:'unit',f:'dragon',cost:6,atk:6,hp:15,flying:1,wide:1,ef:'攻击后，目标身上每有 1 层燃烧，敌方首领受到 2 点伤害（无视坚甲）',legend:1,pay:['burn']});
+defC('golddr','E',{n:'金龙',ch:'金',t:'unit',f:'dragon',cost:6,atk:6,hp:15,flying:1,wide:1,price:560,b:'d5',st:1,ef:'上场：所有友军获得 2 层力量；它带力量时攻击无视格挡',pay:['str']});
+defC('ancientred','L',{n:'远古红龙',ch:'红',t:'unit',f:'dragon',cost:6,atk:6,hp:15,flying:1,wide:1,ef:'攻击后，目标身上每有 1 层燃烧，敌方首领受到 2 点伤害（无视格挡）',legend:1,pay:['burn']});
 defC('dragonrage','L',{n:'龙怒',ch:'怒',t:'spell',f:'dragon',cost:2,tgt:'none',txt:'所有友军获得 2 层力量；带鼓舞的友军再获得 2 层护盾',legend:1,pay:['insp']});
 // ---------- dwarf ----------
-defC('dwarfw','C',{n:'矮人战士',ch:'矮',t:'unit',f:'dwarf',cost:1,atk:2,hp:4,price:30,b:'r0',st:3,ef:'上场获得 1 层坚甲；同排相邻有带坚甲的友军时再获得 2 层',pay:['guard']});
-defC('axeman','C',{n:'斧手',ch:'斧',t:'unit',f:'dwarf',cost:2,atk:3,hp:5,price:60,b:'r0',st:2,ef:'攻击带破甲的目标后，自身获得 1 层坚甲',pay:['sunder']});
+defC('dwarfw','C',{n:'矮人战士',ch:'矮',t:'unit',f:'dwarf',cost:1,atk:2,hp:4,price:30,b:'r0',st:3,ef:'上场获得 1 层格挡；同排相邻有带格挡的友军时再获得 2 层',give:['guard'],pay:['guard']});
+defC('axeman','C',{n:'斧手',ch:'斧',t:'unit',f:'dwarf',cost:2,atk:3,hp:5,price:60,b:'r0',st:2,ef:'攻击带破甲的目标后，自身获得 1 层格挡',pay:['sunder']});
 defC('xbow','C',{n:'弩手',ch:'弩',t:'unit',f:'dwarf',cost:2,atk:2,hp:4,ranged:1,price:60,b:'r1',st:2,ef:'攻击冰冻的目标伤害 +3',pay:['frozen']});
-defC('smith','R',{n:'盾匠',ch:'匠',t:'unit',f:'dwarf',cost:3,atk:2,hp:7,price:120,b:'r2',st:2,ef:'回合开始：每个带坚甲的友军获得 1 层护盾',pay:['guard']});
+defC('smith','R',{n:'盾匠',ch:'匠',t:'unit',f:'dwarf',cost:3,atk:2,hp:7,price:120,b:'r2',st:2,ef:'回合开始：每个带格挡的友军获得 1 层护盾',give:['shield'],pay:['guard']});
 defC('runep','R',{n:'符文祭司',ch:'符',t:'unit',f:'dwarf',cost:3,atk:2,hp:5,ranged:1,price:120,b:'r3',st:2,ef:'回合开始：每个带破甲的敌人（含首领）破甲 +1',pay:['sunder']});
-defC('forge','R',{n:'符文锻打',ch:'锻',t:'spell',f:'dwarf',cost:2,tgt:'allyUnit',price:140,b:'r3',txt:'一个友军获得等于其坚甲层数的力量（最多 5 层），然后获得 1 层坚甲',pay:['guard']});
-defC('irong','E',{n:'铁炉卫士',ch:'炉',t:'unit',f:'dwarf',cost:5,atk:3,hp:10,armor:2,price:250,b:'r4',st:1,ef:'反击伤害 + 自身坚甲与护盾层数',pay:['guard','shield']});
-defC('rgolem','E',{n:'符文巨像',ch:'像',t:'unit',f:'dwarf',cost:6,atk:5,hp:15,armor:1,wide:1,price:540,b:'r5',st:1,ef:'上场：所有友军获得 2 层坚甲；攻击伤害 + 自身坚甲层数',pay:['guard']});
+defC('forge','R',{n:'符文锻打',ch:'锻',t:'spell',f:'dwarf',cost:2,tgt:'allyUnit',price:140,b:'r3',txt:'一个友军获得等于其格挡层数的力量（最多 5 层），然后获得 1 层格挡',pay:['guard']});
+defC('irong','E',{n:'铁炉卫士',ch:'炉',t:'unit',f:'dwarf',cost:5,atk:3,hp:10,armor:2,price:250,b:'r4',st:1,ef:'反击伤害 + 自身格挡与护盾层数',pay:['guard','shield']});
+defC('rgolem','E',{n:'符文巨像',ch:'像',t:'unit',f:'dwarf',cost:6,atk:5,hp:15,armor:1,wide:1,price:540,b:'r5',st:1,ef:'上场：所有友军获得 2 层格挡；攻击伤害 + 自身格挡层数',pay:['guard']});
 defC('mking','L',{n:'山丘之王',ch:'山',t:'unit',f:'dwarf',cost:5,atk:4,hp:10,ef:'攻击冰冻的目标伤害翻倍，并让它再次冰冻',legend:1,pay:['frozen']});
-defC('runestorm','L',{n:'符文风暴',ch:'暴',t:'spell',f:'dwarf',cost:3,tgt:'none',txt:'所有敌人和首领获得破甲，层数等于你场上友军坚甲总层数的一半（最多 4 层）',legend:1,pay:['guard']});
+defC('runestorm','L',{n:'符文风暴',ch:'暴',t:'spell',f:'dwarf',cost:3,tgt:'none',txt:'所有敌人和首领获得破甲，层数等于你场上友军格挡总层数的一半（最多 4 层）',legend:1,pay:['guard']});
 // ---------- sylvan ----------
-defC('elfarch','C',{n:'精灵弓手',ch:'精',t:'unit',f:'sylvan',cost:1,atk:1,hp:2,ranged:1,price:30,b:'w0',st:3,ef:'攻击带标记的目标伤害 +2。觉醒（射中带标记的目标）：攻击都会施加标记',pay:['mark']});
+defC('elfarch','C',{n:'精灵弓手',ch:'精',t:'unit',f:'sylvan',cost:1,atk:1,hp:2,ranged:1,price:30,b:'w0',st:3,ef:'攻击带标记的目标伤害 +2。觉醒（射中带标记的目标）：攻击都会施加标记',give:['mark'],pay:['mark']});
 defC('dryad','C',{n:'树精',ch:'藤',t:'unit',f:'sylvan',cost:2,atk:1,hp:5,price:55,b:'w0',st:2,ef:'回合开始：同排相邻友军获得 1 层再生。攻击 + 自身再生层数（最多 +4）。觉醒（自身再生达到 4 层）：改为给 2 层',pay:['regen']});
 defC('fwolf','C',{n:'林狼',ch:'狼',t:'unit',f:'sylvan',cost:2,atk:3,hp:3,charge:1,price:60,b:'w1',st:2,ef:'攻击中毒的目标伤害 +2。觉醒（击杀一个敌人）：攻击施加 1 层中毒',pay:['poison']});
 defC('druid','R',{n:'德鲁伊',ch:'德',t:'unit',f:'sylvan',cost:3,atk:2,hp:5,ranged:1,price:120,b:'w2',st:2,ef:'回合开始：每个带再生的其他友军获得 1 层力量（力量已有 2 层的不再增加）。觉醒（另有 4 个带再生的友军）：改为 3 层',pay:['regen']});
 defC('unicorn','R',{n:'独角兽',ch:'角',t:'unit',f:'sylvan',cost:3,atk:3,hp:7,charge:1,price:130,b:'w3',st:2,ef:'攻击带标记的目标后，所有友军获得 1 层再生。觉醒（带鼓舞时攻击）：同时给 1 层护盾',pay:['mark','insp']});
 defC('thorns','R',{n:'荆棘缠绕',ch:'荆',t:'spell',f:'sylvan',cost:2,tgt:'enemy',price:140,b:'w3',txt:'目标的中毒翻倍（最多 +6 层），并施加标记',pay:['poison']});
-defC('treant','E',{n:'树人',ch:'树',t:'unit',f:'sylvan',cost:5,atk:4,hp:12,price:250,b:'w4',st:1,ef:'回合开始：若带再生，获得 1 层坚甲（最多 4 层）。觉醒（坚甲达到 4 层）：反击伤害 + 坚甲层数',pay:['regen','guard']});
+defC('treant','E',{n:'树人',ch:'树',t:'unit',f:'sylvan',cost:5,atk:4,hp:12,price:250,b:'w4',st:1,ef:'回合开始：若带再生，获得 1 层格挡（最多 4 层）。觉醒（格挡达到 4 层）：反击伤害 + 格挡层数',pay:['regen','guard']});
 defC('ancientt','E',{n:'古树',ch:'古',t:'unit',f:'sylvan',cost:6,atk:5,hp:16,wide:1,price:540,b:'w5',st:1,ef:'攻击伤害 + 所有友军再生层数之和（最多 +8）。觉醒（生命降到一半以下）：上限改为 +16',pay:['regen']});
 defC('fqueen','L',{n:'林中女王',ch:'后',t:'spell',f:'sylvan',cost:2,tgt:'none',txt:'所有友军获得 2 层再生和鼓舞',legend:1,pay:['regen']});
 defC('elfking','L',{n:'精灵游侠王',ch:'王',t:'unit',f:'sylvan',cost:5,atk:4,hp:7,ranged:1,ef:'攻击带标记的目标时，标记不会被消耗。射中带标记的目标后觉醒：攻击 +2、生命 +3',legend:1,pay:['mark']});
@@ -187,13 +187,13 @@ defC('brazier','C',{n:'火盆手',ch:'盆',t:'unit',cost:2,atk:2,hp:3,ranged:1,e
 defC('hexer','C',{n:'咒术学徒',ch:'咒',t:'unit',cost:2,atk:2,hp:3,ranged:1,ef:'攻击施加 1 层诅咒',give:['curse']});
 defC('assassin','R',{n:'刺客',ch:'刺',t:'unit',cost:2,atk:3,hp:2,charge:1,ef:'攻击施加恐惧和 1 层诅咒',give:['fear','curse']});
 defC('alchem','R',{n:'炼金师',ch:'炼',t:'unit',cost:3,atk:2,hp:4,ranged:1,ef:'攻击施加 1 层中毒和 1 层燃烧',give:['poison','burn']});
-defC('fgiant','R',{n:'霜巨人',ch:'霜',t:'unit',cost:3,atk:3,hp:7,ef:'上场获得 2 层坚甲；攻击施加冰冻',give:['frozen','guard']});
+defC('fgiant','R',{n:'霜巨人',ch:'霜',t:'unit',cost:3,atk:3,hp:7,ef:'上场获得 2 层格挡；攻击施加冰冻',give:['frozen','guard']});
 defC('chaplain','R',{n:'随军牧师',ch:'牧',t:'unit',cost:3,atk:2,hp:5,ranged:1,ef:'回合开始：同排相邻友军获得 1 层护盾，生命最低的友军获得圣佑',give:['shield','holy']});
 defC('berserk','R',{n:'狂战士',ch:'狂',t:'unit',cost:3,atk:4,hp:5,ef:'会狂怒；攻击施加 1 层破甲',give:['rage','sunder']});
 defC('witch','R',{n:'巫医',ch:'医',t:'unit',cost:2,atk:2,hp:4,ranged:1,ef:'攻击施加虚弱和 1 层中毒',give:['weak','poison']});
 defC('scout','R',{n:'游侠',ch:'游',t:'unit',cost:3,atk:3,hp:4,ranged:1,ef:'攻击施加标记和 1 层破甲',give:['mark','sunder']});
 defC('elemental','E',{n:'元素使',ch:'元',t:'unit',cost:5,atk:4,hp:6,ef:'上场：一个随机敌人被冰冻并获得 2 层燃烧；攻击施加 1 层燃烧',give:['frozen','burn']});
-defC('warlord','E',{n:'战争领主',ch:'领',t:'unit',cost:5,atk:4,hp:7,ef:'上场：所有友军获得鼓舞和 1 层坚甲',give:['insp','guard']});
+defC('warlord','E',{n:'战争领主',ch:'领',t:'unit',cost:5,atk:4,hp:7,ef:'上场：所有友军获得鼓舞和 1 层格挡',give:['insp','guard']});
 defC('nightm','E',{n:'梦魇',ch:'魇',t:'unit',cost:5,atk:4,hp:6,flying:1,ef:'攻击施加恐惧、虚弱和 1 层诅咒',give:['fear','weak','curse']});
 defC('chaosd','L',{n:'混沌龙',ch:'混',t:'unit',cost:6,atk:5,hp:11,flying:1,wide:1,ef:'回合开始：所有敌人和首领获得 1 层燃烧、1 层中毒和 1 层破甲（不受法印等加成，场上有多条也只生效一次）',give:['burn','poison','sunder'],legend:1});
 defC('archmage','L',{n:'大贤者',ch:'贤',t:'unit',cost:3,atk:2,hp:6,ranged:1,ef:'在场时，你施加的叠层减益每次额外 +1 层；攻击施加标记',give:['mark'],legend:1});
@@ -206,7 +206,7 @@ defC('herbal','C',{n:'草药师',ch:'药',t:'unit',cost:2,atk:1,hp:4,ranged:1,ef
 defC('haste','C',{n:'急行军',ch:'迅',t:'spell',cost:0,tgt:'none',txt:'抽 2 张牌；本回合打出过兵种则再获得 1 点能量',give:[]});
 defC('bless','C',{n:'祝福',ch:'福',t:'spell',cost:1,tgt:'none',txt:'所有友军获得鼓舞',give:['insp']});
 defC('frost','C',{n:'冰锥',ch:'冰',t:'spell',cost:2,tgt:'enemy',txt:'造成 2 点伤害并冰冻目标',give:['frozen']});
-defC('stone','C',{n:'石肤术',ch:'石',t:'spell',cost:1,tgt:'allyUnit',txt:'一个友军获得 2 层坚甲和 2 层护盾',give:['guard','shield']});
+defC('stone','C',{n:'石肤术',ch:'石',t:'spell',cost:1,tgt:'allyUnit',txt:'一个友军获得 2 层格挡和 2 层护盾',give:['guard','shield']});
 defC('shatter','C',{n:'碎甲术',ch:'碎',t:'spell',cost:1,tgt:'enemy',txt:'目标获得 2 层破甲',give:['sunder']});
 defC('flare','C',{n:'照明弹',ch:'照',t:'spell',cost:1,tgt:'none',txt:'所有敌方单位（不含首领）获得标记',give:['mark']});
 defC('dread','C',{n:'衰弱术',ch:'衰',t:'spell',cost:1,tgt:'enemy',txt:'目标获得恐惧和 2 回合虚弱',give:['fear','weak']});
@@ -217,12 +217,12 @@ defC('toxfire','R',{n:'毒火瓶',ch:'瓶',t:'spell',cost:2,tgt:'enemy',txt:'目
 defC('rally','R',{n:'战吼',ch:'吼',t:'spell',cost:1,tgt:'none',txt:'所有友军本回合即可攻击并获得鼓舞',give:['insp']});
 defC('muster','R',{n:'援军',ch:'援',t:'spell',cost:2,tgt:'none',txt:'从牌库随机召唤一个兵种上场',give:[]});
 defC('sanct','R',{n:'圣盾',ch:'盾',t:'spell',cost:2,tgt:'none',txt:'所有友军获得 1 层护盾和圣佑，英雄回复 3 点生命',give:['shield','holy']});
-defC('chain','E',{n:'连锁闪电',ch:'电',t:'spell',cost:3,tgt:'none',txt:'对所有敌方单位（不含首领）造成 3 点伤害（护甲照常减免），并使它们获得 1 层破甲',give:['sunder']});
+defC('chain','E',{n:'连锁闪电',ch:'电',t:'spell',cost:3,tgt:'none',txt:'对所有敌方单位（不含首领）造成 3 点伤害（坚韧照常减免），并使它们获得 1 层破甲',give:['sunder']});
 defC('blizzard','E',{n:'暴风雪',ch:'雪',t:'spell',cost:3,tgt:'none',txt:'所有敌方单位被冰冻并受到 1 点伤害',give:['frozen']});
-defC('thunder','E',{n:'雷暴',ch:'雷',t:'spell',cost:5,tgt:'none',txt:'战场上所有单位（敌我双方，不含首领和英雄）受到 8 点伤害，无视护甲和坚甲；雷鸟不受影响',give:[]});
+defC('thunder','E',{n:'雷暴',ch:'雷',t:'spell',cost:5,tgt:'none',txt:'战场上所有单位（敌我双方，不含首领和英雄）受到 8 点伤害，无视坚韧和格挡；雷鸟不受影响',give:[]});
 defC('apoc','L',{n:'天灾',ch:'灾',t:'spell',cost:5,tgt:'none',txt:'所有敌人和首领获得 1 层燃烧、1 层中毒、1 层诅咒和恐惧',give:['burn','poison','curse','fear'],legend:1});
 const isNeutral=c=>!CARDS[c].f;
-const TAGN={mark:'标记',sunder:'破甲',poison:'中毒',insp:'鼓舞',holy:'圣佑',shield:'护盾',frozen:'冰冻',burn:'燃烧',curse:'诅咒',fear:'恐惧',weak:'虚弱',guard:'坚甲',rage:'狂怒',regen:'再生',str:'力量',debuff:'任意减益'};
+const TAGN={mark:'标记',sunder:'破甲',poison:'中毒',insp:'鼓舞',holy:'圣佑',shield:'护盾',frozen:'冰冻',burn:'燃烧',curse:'诅咒',fear:'恐惧',weak:'虚弱',guard:'格挡',rage:'狂怒',regen:'再生',str:'力量',debuff:'任意减益'};
 function ico(x){x=String(x||'');if(!x.includes('|'))return x;const [m,b]=x.split('|');return `<span class="ico">${m}<i class="sub">${b}</i></span>`}
 function tagLine(c){const d=CARDS[c];return d.f?`<b>${FACTIONS[d.f].n}</b>`:'<b>中立</b>'}
 function deckPays(){const p=new Set();S.deck.forEach(c=>{const d=CARDS[c];if(d.f&&d.pay)d.pay.forEach(t=>p.add(t))});if(!p.size)Object.values(CARDS).forEach(d=>{if(d.f===S.faction&&d.pay&&!d.legend)d.pay.forEach(t=>p.add(t))});return p}
@@ -230,7 +230,7 @@ const DEBUFFS=['burn','poison','frozen','sunder','weak','curse','mark','fear'];
 function feeds(give,pay){return (give||[]).some(g=>pay.includes(g)||(pay.includes('debuff')&&DEBUFFS.includes(g)))}
 function synergyNote(cid){const d=CARDS[cid];if(!S||!S.deck)return '';
  if(!d.f){const cores=[...new Set(S.deck.filter(c=>CARDS[c].f&&CARDS[c].pay&&feeds(d.give,CARDS[c].pay)))].map(c=>CARDS[c].n);if(!(d.give||[]).length)return '<span class="syn">通用</span>';return cores.length?`<span class="syn">可配合：${cores.slice(0,4).join('、')}</span>`:'<span class="syn none">牌组里暂时没有受益于它的牌</span>'}
- const n=S.deck.filter(c=>!CARDS[c].f&&feeds(CARDS[c].give,d.pay)).length;return ''}
+ const ps=[...new Set(S.deck.filter(c=>{const e=CARDS[c];return e.f&&e.f!==d.f&&(feeds(d.give,e.pay||[])||feeds(e.give,d.pay||[]))}))].map(c=>CARDS[c].n);return ps.length?`<span class="syn">可配合：${ps.slice(0,4).join('、')}</span>`:''}
 function draftCards(n,src){
  const W=src==='elite'?{C:10,R:45,E:35,L:10}:src==='chest'?{C:30,R:45,E:20,L:5}:{C:55,R:33,E:10,L:2};
  const out=[];let guard=0;
@@ -243,15 +243,15 @@ function draftCards(n,src){
 function neutralStarters(n){const pool=Object.keys(CARDS).filter(c=>isNeutral(c)&&RARITY[c]==='C'&&!['arrow','heal'].includes(c));const out=[];for(let k=0;k<n;k++)out.push(pick(pool));return out}
 const ST={
  str:{n:'力量',s:'力',g:1,mode:'stack',d:'每层攻击 +1（本场）'},
- guard:{n:'坚甲',s:'甲',g:1,mode:'stack',d:'每层使受到的每次伤害 -1（本场）'},
+ guard:{n:'格挡',s:'挡',g:1,mode:'stack',d:'每层使受到的每次伤害 -1（本场）'},
  shield:{n:'护盾',s:'盾',g:1,mode:'consume',d:'吸收等于层数的伤害，吸收后减少'},
  insp:{n:'鼓舞',s:'鼓',g:1,mode:'turns',d:'本回合攻击 +2'},
  regen:{n:'再生',s:'生',g:1,mode:'stack',d:'回合开始回复等于层数的生命'},
  holy:{n:'圣佑',s:'佑',g:1,mode:'consume',el:'圣',d:'抵挡下一次减益'},
  rage:{n:'狂怒',s:'怒',g:1,mode:'stack',d:'会狂怒的单位每次受伤 +1 层；攻击时每层 +1 伤害，攻击后清空'},
  swift:{n:'疾风',s:'疾',g:1,mode:'turns',d:'本回合攻击两次'},
- burn:{n:'燃烧',s:'燃',g:0,mode:'decay',el:'火',d:'回合开始受到等于层数的伤害（无视坚甲），然后减少 1 层'},
- poison:{n:'中毒',s:'毒',g:0,mode:'stack',el:'毒',d:'回合开始受到等于层数的伤害（无视坚甲）；无法被治疗'},
+ burn:{n:'燃烧',s:'燃',g:0,mode:'decay',el:'火',d:'回合开始受到等于层数的伤害（无视格挡），然后减少 1 层'},
+ poison:{n:'中毒',s:'毒',g:0,mode:'stack',el:'毒',d:'回合开始受到等于层数的伤害（无视格挡）；无法被治疗'},
  frozen:{n:'冰冻',s:'冰',g:0,mode:'turns',el:'冰',d:'跳过下一次攻击，也不能反击'},
  sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1（首领最多 6 层）'},
  weak:{n:'虚弱',s:'虚',g:0,mode:'turns',d:'攻击 -2（最低 1），持续数回合'},
@@ -266,7 +266,7 @@ const TACTICS={
  frostp:{n:'寒霜誓约',d:'你冰冻敌人时，它再受到 2 点伤害并获得 1 层破甲。代价：第一回合能量 -1。',fav:['frozen','sunder']},
  hunt:{n:'猎杀',d:'每回合开始，攻击力最高的敌人获得标记；你施加标记时附带 1 层破甲。代价：敌方单位攻击 +1。',fav:['mark','sunder']},
  terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；你施加虚弱时附带 1 层中毒。代价：每回合开始英雄失去 1 点生命。',fav:['fear','curse','weak','poison']},
- wall:{n:'铁壁阵',d:'你的单位上场获得 1 层坚甲。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['shield','guard']},
+ wall:{n:'铁壁阵',d:'你的单位上场获得 1 层格挡。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['shield','guard']},
  holy:{n:'圣誓',d:'每回合开始所有友军获得 1 层护盾，生命最低的友军获得圣佑。代价：不能献祭。',fav:['shield','holy']},
  drums:{n:'战鼓',d:'每回合第一个上场的兵种和它同排相邻的友军获得鼓舞。代价：每回合少抽 1 张。',fav:['insp','str']},
  blood:{n:'血誓',d:'每回合开始英雄失去 2 点生命，场上友军获得 1 层力量和 1 层狂怒。',fav:['str','rage']},
@@ -277,13 +277,13 @@ const TACTICS={
 const ETAC={
 // ETAC.hint holds designer notes on intended counters; never shown to players.
  shieldwall:{n:'盾墙',d:'敌方单位上场获得 2 层护盾，之后每回合再获得 2 层。',weak:'冰冻会让护盾碎裂：被冰冻的敌人失去全部护盾。',hint:'一次性的大伤害会被护盾吃掉；燃烧、中毒不被护盾吸收，多段攻击和群体伤害能逐层削掉护盾。'},
- frenzy:{n:'狂暴',d:'敌方单位攻击 +1，攻击无视护盾和坚甲。',weak:'只攻不守：狂暴的敌人受到的每次伤害 +1。',hint:'护盾和坚甲挡不住；用虚弱、冰冻、恐惧让它们打不出伤害，或者抢先把它们杀掉。'},
+ frenzy:{n:'狂暴',d:'敌方单位攻击 +1，攻击无视护盾和格挡。',weak:'只攻不守：狂暴的敌人受到的每次伤害 +1。',hint:'护盾和格挡挡不住；用虚弱、冰冻、恐惧让它们打不出伤害，或者抢先把它们杀掉。'},
  regen:{n:'再生',d:'敌方单位上场获得 5 层再生，每回合回血。',weak:'正在燃烧的敌人不会回血。',hint:'中毒让敌人无法回血；引爆、审判、灵魂收割这类爆发一次打穿；诅咒会连锁扩散。'},
  flank:{n:'包抄',d:'敌人越过空战线攻击你的英雄时，伤害 ×1.5。',weak:'越线攻击你英雄的敌人会露出破绽，获得标记。',hint:'用便宜兵种或援军把战线填满；冰冻和暴风雪能拖住它们。'},
  ward:{n:'法术屏障',d:'你的法术费用 +1。',weak:'敌人只防法术：你的兵种攻击伤害 +1。',hint:'法术打法会很吃力；改由兵种攻击来上状态和打伤害，或者用献祭补能量。'},
  holyward:{n:'圣佑',d:'敌方单位上场获得 1 层圣佑，抵挡第一次减益。',weak:'圣佑每被打掉一层，敌方首领受到 3 点反噬伤害。',hint:'先用照明弹、毒雾这类群体减益消掉圣佑；或者走力量、鼓舞、护盾的直接伤害路线。'},
  reinforce:{n:'增援',d:'敌军多带 3 个后备，每回合多派出 1 个单位。',weak:'援军阵型混乱：新上场的敌人带 1 层破甲。',hint:'连锁闪电、暴风雪、诅咒扩散清场；或用飞行、远程和灵魂收割直取首领。'},
- fortify:{n:'坚守',d:'敌方单位护甲 +1，首领坚甲 +2。',weak:'敌方单位只顾防守，不会反击。',hint:'很多次小伤害会被护甲吃掉；破甲和标记加伤，燃烧、中毒、引爆、审判无视坚甲。'},
+ fortify:{n:'坚守',d:'敌方单位坚韧 +1，首领格挡 +2。',weak:'敌方单位只顾防守，不会反击。',hint:'很多次小伤害会被坚韧吃掉；破甲和标记加伤，燃烧、中毒、引爆、审判无视格挡。'},
  siege:{n:'围城',d:'敌方首领每回合向你的英雄放箭，伤害等于当前回合数。',weak:'首领每次放箭后露出破绽，获得标记。',hint:'拖得越久掉血越多；用冲锋、鼓舞、标记、爆发法术速战速决，或者用恐惧让首领停手。'},
  cleanse:{n:'净化',d:'敌人每回合结束时，身上每种叠层减益（燃烧、中毒、诅咒、破甲）减半。',weak:'净化耗神：一次被净化掉 3 层以上减益的敌人，会虚弱并恐惧 1 回合。',hint:'慢慢叠层的打法会被拖垮；改用爆发、控制或增益打法，或者一回合内叠满立刻引爆。'},
 };
@@ -356,8 +356,8 @@ const MON={
 // ---- emoji icons (replace single-character glyphs) ----
 const EMO_C={"militia": "🧑‍🌾", "pike": "🔱", "archer": "🏹", "sword": "⚔️", "monk": "🧘", "judge": "⚖️", "griffin":"🦅|🦁", "knight": "🏇", "angel": "👼", "nskel": "💀", "zombie": "🧟", "ghost": "👻", "vamp": "🧛", "nlich": "🧙‍♂️", "harvest": "🌙", "dknight": "☠️", "bdragon":"🐉|🦴", "ngob": "👺", "wolfr":"🐺|🏇", "orcth": "🪨", "nogre": "👹", "roc":"🦅|⚡", "cyclops": "👁️", "detonate": "💥", "behemoth": "🦏", "paladin": "🛡️", "warbanner": "🚩", "plaguelord": "🦠", "dreadking": "👑", "magma": "🌋", "hunterk": "🎯", "whelp":"🐲|🥚", "firedrake":"🐉|🔥", "frostw":"🐉|❄️", "bronzed":"🐉|🥉", "breath": "🌬️", "greendr":"🐉|🧪", "golddr":"🐲|👑", "ancientred":"🐉|🌋", "dragonrage": "💢", "dwarfw": "⛏️", "axeman": "🪓", "xbow": "🎯", "smith": "🔨", "runep": "🔮", "forge": "⚒️", "irong": "🏰", "rgolem": "🗿", "mking": "⛰️", "runestorm": "🌀", "elfarch": "🧝", "dryad": "🌿", "fwolf":"🐺|🌿", "druid": "🍃", "unicorn": "🦄", "thorns": "🌵", "treant": "🌳", "ancientt": "🌲", "fqueen": "👸", "elfking": "🤴", "warhound": "🐕", "merc": "💰", "viper": "🐍", "drummer": "🥁", "acolyte": "🕯️", "shieldb": "🛡️", "sprite": "🧊", "brazier": "🔥", "hexer": "🪄", "assassin": "🗡️", "alchem": "⚗️", "fgiant": "🥶", "chaplain": "📿", "berserk": "😡", "witch": "🧪", "scout": "🧭", "elemental": "🌪️", "warlord": "🎖️", "nightm": "🐴", "chaosd":"🐉|🌈", "archmage": "🧙", "regroup": "🔄", "ambush": "🌾", "redeploy": "↕️", "arrow": "✨", "heal": "💚", "herbal": "🌱", "haste": "💨", "bless": "🙏", "frost": "🧊", "stone": "🪨", "shatter": "🔨", "flare": "🎆", "dread": "😱", "fire": "☄️", "plague": "☣️", "hex": "🕸️", "toxfire": "🧨", "rally": "📯", "muster": "🎺", "sanct": "✝️", "chain": "⚡", "blizzard": "🌨️", "thunder": "🌩️", "apoc": "☢️"};const EMO_M={"goblin": "👺", "wolf": "🐺", "skel": "💀", "harpy": "🦅", "darch": "🏹", "orc": "👹", "troll": "🧌", "ogre": "👹", "lich": "🧙‍♂️", "dragon":"🐉|🌑", "scorp": "🦂", "mummy": "🧟", "worm": "🪱", "nomad": "🐫", "wraith": "👻", "imp": "😈", "hound": "🐕", "firelem": "🔥", "demon": "👿", "golem": "🗿", "colossus": "🗿", "gatekeeper": "🚪", "pitlord": "😈"};
 Object.keys(EMO_C).forEach(k=>{if(CARDS[k])CARDS[k].ch=EMO_C[k]});Object.keys(EMO_M).forEach(k=>{if(MON[k])MON[k].ch=EMO_M[k]});
-const KW=d=>[d.wide?'大型':'',d.armor?'护甲'+d.armor:'',d.ranged?'远程':'',d.flying?'飞行':'',d.charge?'冲锋':'',d.pray?'祈祷':'',d.drain?'吸血':''].filter(Boolean).join(' · ');
-const KWHELP={'大型':'占据相邻两条战线的前排；同时攻击两条战线，两条战线的敌人也都能打它','护甲':'受到的每次伤害减少该数值','远程':'攻击对面单位时不受反击','飞行':'越过前排，直接攻击对面后排；后排空了就打首领或英雄','冲锋':'上场当回合即可攻击','再生':'回合开始回复等于层数的生命','祈祷':'每回合开始时英雄回复 1 点生命','吸血':'造成伤害时为自己回复等量生命'};
+const KW=d=>[d.wide?'大型':'',d.armor?'坚韧'+d.armor:'',d.ranged?'远程':'',d.flying?'飞行':'',d.charge?'冲锋':'',d.pray?'祈祷':'',d.drain?'吸血':''].filter(Boolean).join(' · ');
+const KWHELP={'大型':'占据相邻两条战线的前排；同时攻击两条战线，两条战线的敌人也都能打它','坚韧':'单位天生的属性，受到的每次伤害减少该数值，不会消失','远程':'攻击对面单位时不受反击','飞行':'越过前排，直接攻击对面后排；后排空了就打首领或英雄','冲锋':'上场当回合即可攻击','再生':'回合开始回复等于层数的生命','祈祷':'每回合开始时英雄回复 1 点生命','吸血':'造成伤害时为自己回复等量生命'};
 const LEVELXP=[0,12,30,55,85,125,175,240,320,420,540,680,840,1020,1220,1450];
 
 /* ================= CHAPTERS ================= */
@@ -377,7 +377,7 @@ const CHAPTERS=[
  "......m..f.w..f.",
  ".f...fm....w....",
  "......m....w...."],
- boss:{n:'黑暗领主',power:'bolt',dmg:2,armor:1,immune:[],desc:'坚甲 1。每回合对你的英雄施放暗影箭，伤害从 2 点起每三回合 +1。首领身上每层诅咒使技能伤害 -1，被恐惧时停手一回合。'},
+ boss:{n:'黑暗领主',power:'bolt',dmg:2,armor:1,immune:[],desc:'格挡 1。每回合对你的英雄施放暗影箭，伤害从 2 点起每三回合 +1。首领身上每层诅咒使技能伤害 -1，被恐惧时停手一回合。'},
  objs:()=>mk([
   [1,1,'town'],
   [14,10,'castle',{key:'boss',name:'黑暗领主的要塞',army:['golem','orc','darch','troll','harpy','ogre','orc'],cmd:120,boss:1}],
@@ -431,7 +431,7 @@ const CHAPTERS=[
  "......f...w.f...",
  "..........w.....",
  "....f.....w....."],
- boss:{n:'巫妖王',power:'raise',dmg:2,armor:2,immune:['poison'],desc:'坚甲 2，免疫中毒。每回合对英雄造成伤害（2 点起每三回合 +1），并在空战线唤起骷髅兵。'},
+ boss:{n:'巫妖王',power:'raise',dmg:2,armor:2,immune:['poison'],desc:'格挡 2，免疫中毒。每回合对英雄造成伤害（2 点起每三回合 +1），并在空战线唤起骷髅兵。'},
  objs:()=>mk([
   [1,10,'town'],
   [14,1,'castle',{key:'boss',name:'巫妖王的陵墓',army:['colossus','mummy','mummy','nomad','wraith','lich','worm','lich'],cmd:200,boss:1}],
@@ -480,7 +480,7 @@ const CHAPTERS=[
  "....f...........",
  "...........f....",
  "..f............."],
- boss:{n:'魔王',power:'inferno',dmg:2,armor:3,immune:['burn'],desc:'坚甲 3，免疫燃烧。每回合用炼狱之火伤害英雄（2 点起每三回合 +1），所有友军受到一半。'},
+ boss:{n:'魔王',power:'inferno',dmg:2,armor:3,immune:['burn'],desc:'格挡 3，免疫燃烧。每回合用炼狱之火伤害英雄（2 点起每三回合 +1），所有友军受到一半。'},
  objs:()=>mk([
   [14,1,'town'],
   [1,10,'castle',{key:'boss',name:'炼狱之门',army:['gatekeeper','hound','hound','firelem','demon','imp','demon','firelem','pitlord'],cmd:450,boss:1}],
@@ -670,7 +670,7 @@ function titleHTML(){
 }
 function factionBoxes(cur,act){
  return `<div class="fac">${Object.entries(FACTIONS).map(([k,f])=>`<button class="box ${cur===k?'on':''}" data-a="${act}" data-i="${k}">
-  <h3 class="brush" style="font-size:28px">${f.n}</h3><span class="small">${f.d}</span><span class="small"><b>阵营特性</b>：${f.trait}</span><span class="small"><b>联军</b>：场上有本阵营兵种时，${ALLY[k]}。</span>
+  <h3 class="brush" style="font-size:28px">${f.n}</h3><span class="small">${f.d}</span><span class="small"><b>阵营特性</b>：${f.trait}</span>
   <span class="units">${Object.values(CARDS).filter(c=>c.f===k&&c.t==='unit'&&!c.legend).map(c=>c.n).join('、')}</span></button>`).join('')}</div>`}
 function factionHTML(){
  return `<section class="page"><h1 class="brush">选择你的阵营</h1><p class="mute">阵营决定你能在城堡里建造的建筑和招募的兵种。每进入新的一章都可以更换阵营。</p>
@@ -679,9 +679,9 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
-<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>联军</b>：进入新章节时可以把上一章的阵营卡带过来。场上同时有不同阵营的兵种时，每个阵营的兵种会帮助<b>其他阵营</b>的友军：${Object.keys(FACTIONS).map(k=>`${FACTIONS[k].n}：${ALLY[k]}`).join('；')}。中立卡不属于任何阵营。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
+<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
 <p><b>战斗</b>：每回合抽牌（牌组越大抽得越多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
-<p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有坚甲、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视坚甲；破甲抵消坚甲；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5，所以刚洗完牌时抽得最多。</p>
+<p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 function dialogHTML(d){
@@ -913,7 +913,7 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  if(!dot&&Bh&&Bh.etac==='frenzy'&&t.mon){a+=1;HD.push('+ 狂暴破绽 1')}
  if(!dot&&Bh&&Bh.etac==='ward'&&o.src&&!o.src.mon&&(t.mon||t.isCmd)&&!Bh.casting){a+=1;HD.push('+ 屏障破绽 1')}
  if(!dot){const sd=stN(t,'sunder');if(sd){a+=sd;HD.push(`+ 破甲 ${sd}`)}if(t.st&&t.st.mark){const mk=hasR('eye')?4:3;a+=mk;const keep=o.src&&o.src.ab==='elfking';if(!keep){t.st.mark--;if(t.st.mark<=0)delete t.st.mark}HD.push(`+ 标记 ${mk}${keep?'（游侠王不消耗标记）':'（消耗 1 层标记）'}`)}}
- const fz=Bh&&Bh.etac==='frenzy'&&o.src&&o.src.mon;if(!dot&&!o.pierce){const ar=t.armor||0,gd=fz?0:stN(t,'guard');if(ar)HD.push(`− 护甲 ${ar}`);if(gd)HD.push(`− 坚甲 ${gd}`);if(fz&&stN(t,'guard'))HD.push('（狂暴无视坚甲）');a-=ar+gd}if(!dot&&Bh&&!t.mon&&!t.isCmd&&t.ab&&!t._dw&&facU(t)&&facU(t)!=='dwarf'&&Bh.p.includes(t)&&allyOn('dwarf',t)){t._dw=1;a-=2;HD.push('− 联军（矮人要塞）2')}else if(!dot&&o.pierce&&((t.armor||0)+stN(t,'guard')))HD.push('（无视护甲）');
+ const fz=Bh&&Bh.etac==='frenzy'&&o.src&&o.src.mon;if(!dot&&!o.pierce){const ar=t.armor||0,gd=fz?0:stN(t,'guard');if(ar)HD.push(`− 坚韧 ${ar}`);if(gd)HD.push(`− 格挡 ${gd}`);if(fz&&stN(t,'guard'))HD.push('（狂暴无视格挡）');a-=ar+gd}else if(!dot&&o.pierce&&((t.armor||0)+stN(t,'guard')))HD.push('（无视坚韧）');
  a=Math.max(0,a);
  const sh=dot||fz?0:stN(t,'shield');if(fz&&stN(t,'shield'))HD.push('（狂暴无视护盾）');if(sh&&a>0){const ab=Math.min(sh,a);a-=ab;HD.push(`，护盾吸收 ${ab}`);t.st.shield=sh-ab;if(!t.st.shield)delete t.st.shield;if(!t.mon&&!t.isCmd){if(hasR('sigil'))S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+1);if(t.ab==='paladin'&&o.src&&o.src.hp>0){o.src.hp-=ab;o.src.fx=(o.src.fx||0)+ab;log(`圣骑士的护盾反震，${o.src.n} 受到 ${ab} 点伤害。`)}}}
  t.hp-=a;t.fx=(t.fx||0)+a;
@@ -970,10 +970,10 @@ function startTurn(){
  B.p.forEach(u=>{if(u)u.sick=false});
  B.p.forEach(dotTick);
  B.p.forEach(u=>{if(u&&u.hp>0&&u.pray)S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+1)});
- B.p.forEach(u=>{if(u&&u.hp>0&&u.ab==='monk'){let n=0;B.p.forEach(x=>{if(x&&x.hp>0&&stN(x,'holy')){healU(x,2);addSt(x,'shield',1);n++}});if(n)log(`僧侣的祷告：${n} 个带圣佑的友军回复生命并获得护盾。`)}});
+ B.p.forEach((u,iu)=>{if(u&&u.hp>0&&u.ab==='monk'){const nb=adj(B.p,iu).filter(x=>x&&x.hp>0);nb.forEach(x=>addSt(x,'shield',1));if(nb.length)log(`僧侣为身边 ${nb.length} 个友军加上护盾。`);let n=0;B.p.forEach(x=>{if(x&&x.hp>0&&stN(x,'holy')){healU(x,2);addSt(x,'shield',1);n++}});if(n)log(`僧侣的祷告：${n} 个带圣佑的友军回复生命并获得护盾。`)}});
  B.p.forEach((u,i)=>{if(u&&u.hp>0&&u.ab==='chaplain'){adj(B.p,i).forEach(x=>addSt(x,'shield',1));const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(w&&!stN(w,'holy'))addSt(w,'holy',1);log('随军牧师为战友加护。')}});
  B.p.forEach((u,i)=>{if(!u||u.hp<=0)return;
-  if(u.ab==='smith'){let n=0;B.p.forEach(x=>{if(x&&x.hp>0&&stN(x,'guard')){addSt(x,'shield',1);n++}});if(n)log(`盾匠为 ${n} 个带坚甲的友军加上护盾。`)}
+  if(u.ab==='smith'){let n=0;B.p.forEach(x=>{if(x&&x.hp>0&&stN(x,'guard')){addSt(x,'shield',1);n++}});if(n)log(`盾匠为 ${n} 个带格挡的友军加上护盾。`)}
   if(u.ab==='runep'){let n=0;[...B.e,B.cmd].forEach(x=>{if(x&&stN(x,'sunder')){addSt(x,'sunder',1,true);n++}});if(n)log(`符文祭司加深了 ${n} 个敌人的破甲。`)}
   if(u.ab==='dryad'){adj(B.p,i).forEach(x=>addSt(x,'regen',u.awoke?2:1))}
   if(u.ab==='herbal'){const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(w){addSt(w,'regen',2);log(`草药师为 ${w.n} 敷药。`)}}
@@ -1031,7 +1031,7 @@ function battleHTML(){
  return `<div class="top"><h2 class="brush">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合</span>${S.final?'<span class="stat"><b>最终决战</b></span>':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 金币和 5 生命）</button>`}<button data-a="help">规则</button><button data-a="codex">百科</button>${muteBtn()}</div>
  ${B.etac?`<div class="etac etop"><b>敌方战术：${ETAC[B.etac].n}</b>　${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}${tac}<div class="bwrap"><div class="bmain"><div class="field"><div class="fz">
   <div class="cmd ${tg.cmd?'tg':''} ${C.tgt?'tgtd':''} ${C.fx?'hit':''} ${Object.keys(C.st||{}).map(k=>'st-'+k).join(' ')}" ${tg.cmd?'data-a="tgCmd" role="button" tabindex="0"':'data-a="insp" data-i="cmd" role="button" tabindex="0"'}><span class="tok boss" style="width:42px;font-size:22px">${B.boss?'👿':'🚩'}</span>
-   <div style="flex:1"><div><b>${esc(C.n)}</b> 生命 ${Math.max(0,C.hp)}/${C.max}${C.armor?` · 护甲 ${C.armor}`:''}${C.immune&&C.immune.length?` · 免疫${C.immune.map(k=>ST[k].n).join('、')}`:''}${C.fx?` <span style="color:#f88">-${C.fx}</span>`:''}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}</span>${popsHTML(C)}</div>
+   <div style="flex:1"><div><b>${esc(C.n)}</b> 生命 ${Math.max(0,C.hp)}/${C.max}${C.armor?` · 坚韧 ${C.armor}`:''}${C.immune&&C.immune.length?` · 免疫${C.immune.map(k=>ST[k].n).join('、')}`:''}${C.fx?` <span style="color:#f88">-${C.fx}</span>`:''}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}</span>${popsHTML(C)}</div>
    <div class="small">后备 ${B.reserve.length}：${res||'无'}${B.boss?`<br>下次技能：${stN(B.cmd,'fear')?'恐惧中，不施放':`对英雄 ${bossDmg(B)} 点`}`:''}${B.etac==='siege'&&!B.boss?`<br>本回合结束时放箭：${stN(B.cmd,'fear')?'恐惧中，不放箭':`对英雄 ${B.turn} 点`}`:''}</div></div>
   ${rowHTML(B.e,1,1,slot)}${rowHTML(B.e,0,1,slot)}
   <div class="mid"><span>⚔ 敌方</span><span>${mid}</span><span>我方 ⚔</span></div>
@@ -1096,20 +1096,13 @@ function onSummon(u,slot){const B=S.battle;
   case 'shieldb':adj(B.p,slot).forEach(x=>addSt(x,'shield',1));log('盾卫举起盾墙。');break;
   case 'fgiant':addSt(u,'guard',2);break;
   case 'golddr':B.p.forEach(x=>x&&addSt(x,'str',2));log('金龙展开双翼，所有友军获得 2 层力量。');break;
-  case 'dwarfw':{const nb=adj(B.p,slot).some(x=>stN(x,'guard'));addSt(u,'guard',nb?3:1);if(nb)log('矮人战士与身旁的战友并肩，多获得 2 层坚甲。');break}
-  case 'rgolem':B.p.forEach(x=>x&&addSt(x,'guard',2));log('符文巨像落地，所有友军获得 2 层坚甲。');break;
+  case 'dwarfw':{const nb=adj(B.p,slot).some(x=>stN(x,'guard'));addSt(u,'guard',nb?3:1);if(nb)log('矮人战士与身旁的战友并肩，多获得 2 层格挡。');break}
+  case 'rgolem':B.p.forEach(x=>x&&addSt(x,'guard',2));log('符文巨像落地，所有友军获得 2 层格挡。');break;
   case 'elemental':{const es=B.e.filter(Boolean);const t=es.length?pick(es):B.cmd;addSt(t,'burn',2,true);addSt(t,'frozen',1,true);log(`元素使让 ${t.n} 同时被冰与火包裹。`);break}
-  case 'warlord':B.p.forEach(x=>{if(x){addSt(x,'insp',1);addSt(x,'guard',1)}});log('战争领主：所有友军受到鼓舞并获得坚甲。');break;
+  case 'warlord':B.p.forEach(x=>{if(x){addSt(x,'insp',1);addSt(x,'guard',1)}});log('战争领主：所有友军受到鼓舞并获得格挡。');break;
  }
 }
-/* 联军 (cross-faction alliance): a faction's units on the board help allied units of OTHER factions. */
-const ALLY={castle:'其他阵营的友军上场时获得 1 层护盾',necro:'其他阵营的友军阵亡时，敌方所有单位获得 1 层诅咒',dragon:'其他阵营的友军攻击时，目标获得 1 层燃烧',dwarf:'其他阵营的友军每场战斗第一次受到的伤害 -2',sylvan:'其他阵营的友军上场时获得 2 层再生',strong:'其他阵营的友军上场时获得 1 层力量'};
-const facU=u=>u&&!u.mon&&u.ab&&CARDS[u.ab]&&CARDS[u.ab].f||null;
-const allyOn=(F,ex)=>!!S.battle&&S.battle.p.some(x=>x&&x!==ex&&x.hp>0&&facU(x)===F);
-function allyEntry(u){const uf=facU(u);if(!uf)return;
- [['castle','shield',1],['sylvan','regen',2],['strong','str',1]].forEach(([F,k,n])=>{if(F!==uf&&allyOn(F,u)){const b0=stN(u,k);stQuiet=true;addSt(u,k,n);stQuiet=false;if(stN(u,k)>b0)log(`联军（${FACTIONS[F].n}）：${u.n} 获得 ${stN(u,k)-b0} 层${ST[k].n}。`)}})}
-function allyHit(a,t){if(!a||a.mon)return;const af=facU(a);if(af&&af!=='dragon'&&allyOn('dragon',a)&&t&&(t.isCmd||t.hp>0)){const b0=stN(t,'burn');stQuiet=true;addSt(t,'burn',1);stQuiet=false;if(stN(t,'burn')>b0)log(`联军（龙巢）：${t.n} 获得 1 层燃烧（现在 ${stN(t,'burn')} 层）。`)}}
-function placeUnit(i,slot){const B=S.battle;if(!canPlace(B.p,slot,CARDS[B.hand[i]].wide))return;const cid=spend(i);const u=mkUnit(cid);u.cid=cid;B.p[slot]=u;applyEntry(u);allyEntry(u);if(hasR('horn')&&B.units===1)addSt(u,'insp',1);if(S.faction==='sylvan')addSt(u,'regen',1);if(S.faction==='castle'&&!B.holyDone){B.holyDone=1;addSt(u,'holy',1);log('圣光：第一个上场的兵种获得圣佑。')}if(B.tactic==='drums'&&B.units===1){[u,...adj(B.p,slot)].forEach(x=>addSt(x,'insp',1));log('战鼓：鼓舞了新上场的兵种和它的邻居。')}sfx('summon');log(`你派出 ${u.n} 到第 ${LN(slot)+1}${u.wide?'、'+(LN(slot)+2):''} 战线${RW(slot)?'后排':'前排'}${u.charge?'，冲锋！':'。'}`);onSummon(u,slot);cleanup();render()}
+function placeUnit(i,slot){const B=S.battle;if(!canPlace(B.p,slot,CARDS[B.hand[i]].wide))return;const cid=spend(i);const u=mkUnit(cid);u.cid=cid;B.p[slot]=u;applyEntry(u);if(hasR('horn')&&B.units===1)addSt(u,'insp',1);if(S.faction==='sylvan')addSt(u,'regen',1);if(S.faction==='castle'&&!B.holyDone){B.holyDone=1;addSt(u,'holy',1);log('圣光：第一个上场的兵种获得圣佑。')}if(B.tactic==='drums'&&B.units===1){[u,...adj(B.p,slot)].forEach(x=>addSt(x,'insp',1));log('战鼓：鼓舞了新上场的兵种和它的邻居。')}sfx('summon');log(`你派出 ${u.n} 到第 ${LN(slot)+1}${u.wide?'、'+(LN(slot)+2):''} 战线${RW(slot)?'后排':'前排'}${u.charge?'，冲锋！':'。'}`);onSummon(u,slot);cleanup();render()}
 function playSpell(i,t){
  const B=S.battle;const cid=B.hand[i],c=CARDS[cid];
  const T=t==='cmd'?B.cmd:t==='hero'?'hero':(t===null||t===undefined)?null:(c.tgt==='enemy'?B.e[t]:B.p[t]);
@@ -1131,7 +1124,7 @@ function playSpell(i,t){
   case 'redeploy':{const i=B.p.indexOf(T);if(i<0||T.wide){log('大型单位不能调度。');break}const j=i<5?i+5:i-5;const o=B.p[j];if(j<5&&!slotFree(B.p,j)&&!o){log('那个位置被大型单位占着。');break}B.p[j]=T;B.p[i]=o||null;sfx('summon');log(`调度：${T.n} 换到第 ${LN(j)+1} 战线${RW(j)?'后排':'前排'}${o?`，${o.n} 换到${RW(i)?'后排':'前排'}`:''}。`);break}
  case 'breath':{sfx('fire');const extra=Math.min(6,stN(T,'burn'));const d=hurt(T,3+extra,{kind:'spell'});addSt(T,'burn',1,true);log(`龙息喷向 ${T.n}，造成 ${d} 点伤害${extra?`（燃烧加成 ${extra}）`:''}。`);if(!T.isCmd){const ix=B.e.indexOf(T);const o2=B.e[ix<5?ix+5:ix-5];if(o2){const d2=hurt(o2,3,{kind:'spell'});addSt(o2,'burn',1,true);log(`火焰贯穿战线，${o2.n} 受到 ${d2} 点伤害。`)}}break}
   case 'dragonrage':{sfx('boss');B.p.forEach(u=>{if(!u)return;const ins=stN(u,'insp');addSt(u,'str',2);if(ins)addSt(u,'shield',2)});log('龙怒：所有友军获得 2 层力量，受鼓舞的再获得护盾。');break}
-  case 'forge':{sfx('spell');const g=Math.min(5,stN(T,'guard'));if(g)addSt(T,'str',g);addSt(T,'guard',1);log(`符文锻打：${T.n} 获得 ${g} 层力量和 1 层坚甲。`);break}
+  case 'forge':{sfx('spell');const g=Math.min(5,stN(T,'guard'));if(g)addSt(T,'str',g);addSt(T,'guard',1);log(`符文锻打：${T.n} 获得 ${g} 层力量和 1 层格挡。`);break}
   case 'runestorm':{sfx('spell');const g=Math.min(4,Math.floor(B.p.reduce((n,x)=>n+(x?stN(x,'guard'):0),0)/2));if(g)[...B.e,B.cmd].forEach(x=>x&&addSt(x,'sunder',g,true));log(`符文风暴：所有敌人获得 ${g} 层破甲。`);break}
   case 'thorns':{sfx('spell');const p=Math.min(6,stN(T,'poison'));if(p)addSt(T,'poison',p,true);addSt(T,'mark',1,true);log(`荆棘缠住 ${T.n}${p?'，中毒翻倍':''}，并标记了它。`);break}
   case 'fqueen':{sfx('heal');B.p.forEach(u=>{if(u){addSt(u,'regen',2);addSt(u,'insp',1)}});log('林中女王降临：所有友军获得再生和鼓舞。');break}
@@ -1167,7 +1160,6 @@ function cleanup(noEnd){const B=S.battle;let died=false;checkAwake();
     log(side==='e'?`敌方 ${u.n} 被消灭。`:`你的 ${u.n} 阵亡${u.cid?'，这张牌进入弃牌堆':''}。`);if(side==='p'&&u.cid)B.disc.push(u.cid);
     if(side==='e'&&hasR('soul'))S.hero.hp=Math.min(S.hero.maxHp,S.hero.hp+1);
     const c=stN(u,'curse');if(c){adj(row,i).forEach(x=>{addSt(x,'curse',c,side==='e');hurt(x,side==='e'&&hasR('bonecrown')?5:2,{kind:'dot'})});log(`诅咒从 ${u.n} 身上扩散开来。`)}
-    if(side==='p'&&facU(u)&&facU(u)!=='necro'&&allyOn('necro',u)){log(`联军（墓园）：${u.n} 倒下，敌方所有单位获得 1 层诅咒。`);stQuiet=true;B.e.forEach(x=>x&&x.hp>0&&addSt(x,'curse',1));stQuiet=false}
     if(side==='p'){
      if(S.faction==='necro'&&!B.raised){B.raised=true;const s=mkUnit('nskel');B.p[i]=s;applyEntry(s);log('亡者复苏：一具骷髅兵从尸骸中站了起来。')}}
    }}
@@ -1183,7 +1175,7 @@ function checkEnd(){const B=S.battle;if(B.over)return true;
 function debuffKinds(t){return Object.keys(t.st||{}).filter(isDebuff).length}
 let BX=[];
 function bonusVs(a,t){let b=0;BX=[];const add=(n,l)=>{if(n>0){b+=n;BX.push(`+ ${l} ${n}`)}};
- if(a.ab==='sword'){if(stN(t,'frozen'))add(effAtk(a)+stN(a,'guard'),'剑士打冰冻翻倍');add(stN(a,'guard'),'剑士坚甲')}
+ if(a.ab==='sword'){if(stN(t,'frozen'))add(effAtk(a)+stN(a,'guard'),'剑士打冰冻翻倍');add(stN(a,'guard'),'剑士格挡')}
  if(a.ab==='knight')add(2*debuffKinds(t),`骑士克制 ${debuffKinds(t)} 种减益`);
  if(a.ab==='vamp')add(debuffKinds(t),`吸血鬼克制 ${debuffKinds(t)} 种减益`);
  if(a.ab==='dknight'&&(stN(t,'weak')||stN(t,'fear')))add(4,'死亡骑士克制虚弱/恐惧');
@@ -1192,7 +1184,7 @@ function bonusVs(a,t){let b=0;BX=[];const add=(n,l)=>{if(n>0){b+=n;BX.push(`+ ${
  if(a.ab==='frostw'&&stN(t,'frozen'))add(4,'霜龙打冰冻');
  if(a.ab==='xbow'&&stN(t,'frozen'))add(3,'弩手打冰冻');
  if(a.ab==='mking'&&stN(t,'frozen'))add(effAtk(a),'山丘之王打冰冻翻倍');
- if(a.ab==='rgolem')add(stN(a,'guard'),'符文巨像坚甲');
+ if(a.ab==='rgolem')add(stN(a,'guard'),'符文巨像格挡');
  if(a.ab==='elfarch'&&stN(t,'mark'))add(2,'精灵弓手打标记');
  if(a.ab==='fwolf'&&stN(t,'poison'))add(2,'林狼打中毒');
  if(a.ab==='ancientt'){const r=S.battle.p.reduce((n,x)=>n+(x&&x.hp>0?stN(x,'regen'):0),0);add(Math.min(a.awoke?16:8,r),'古树汲取再生')}
@@ -1202,7 +1194,7 @@ function onHit(a,t,side,i){const B=S.battle;
   case 'elfarch':if(!a.awoke&&a._mk)awaken(a,'射中带标记的目标');break;
   case 'elfking':if(a._mk)awaken(a,'射中带标记的目标');break;
   case 'whelp':if(stN(a,'insp')){addSt(a,'str',2);log('幼龙在鼓舞中成长，获得 2 层力量。')}break;
-  case 'axeman':if(a._sd){addSt(a,'guard',1);log('斧手砍进破甲处，自身获得 1 层坚甲。')}break;
+  case 'axeman':if(a._sd){addSt(a,'guard',1);log('斧手砍进破甲处，自身获得 1 层格挡。')}break;
   case 'unicorn':if(stN(a,'insp'))awaken(a,'在鼓舞中冲锋');if(a._mk){B.p.forEach(x=>{if(x){addSt(x,'regen',1);if(a.awoke)addSt(x,'shield',1)}});log(`独角兽的光辉让所有友军获得 1 层再生${a.awoke?'和护盾':''}。`)}break;
   case 'ancientred':if(a._bn&&!t.isCmd){const d=hurt(B.cmd,2*a._bn,{pierce:true,kind:'spell'});log(`远古红龙的烈焰顺势烧向${B.cmd.n}，造成 ${d} 点伤害。`)}break;
  }}if(side==='p'&&a.ab==='hunterk'&&a._mk&&t&&!t.isCmd){a._mk=false;const d=hurt(B.cmd,effAtk(a)+stN(B.cmd,'sunder'),{kind:'spell'});log(`猎王者顺势射向${B.cmd.n}，造成 ${d} 点伤害。`)}if(!t||(t.hp<=0&&!t.isCmd))return;
@@ -1211,10 +1203,10 @@ function onHit(a,t,side,i){const B=S.battle;
  switch(a.ab){
   case 'archer':if(a._mk){log('弓手射中带标记的目标，再次标记它。');addSt(t,'mark',1,true)}break;
   case 'nskel':if(stN(t,'curse')){log('骷髅兵攻击被诅咒的目标，诅咒 +1。');addSt(t,'curse',1,true)}break;
-  case 'zombie':if(stN(t,'poison')){log('僵尸攻击中毒的目标，中毒 +2。');addSt(t,'poison',2,true)}break;
+  case 'zombie':if(stN(t,'poison')){log('僵尸攻击中毒的目标，中毒 +2。');addSt(t,'poison',2,true)}else addSt(t,'poison',1,true);break;
   case 'nlich':{const p=stN(t,'poison');if(p&&!t.isCmd){adj(foes,foes.indexOf(t)).forEach(x=>addSt(x,'poison',p,true));log(`巫妖让 ${t.n} 的中毒扩散到两侧。`)}break}
   case 'ngob':if(stN(t,'burn')){log('哥布林攻击燃烧的目标，燃烧 +1。');addSt(t,'burn',1,true)}break;
-  case 'orcth':if(stN(t,'sunder')){log('兽人投手攻击破甲的目标，破甲 +1。');addSt(t,'sunder',1,true)}break;
+  case 'orcth':addSt(t,'sunder',1,true);break;
   case 'magma':addSt(t,'burn',3,true);break;
   case 'firedrake':addSt(t,'burn',a._bn?2:1,true);break;
   case 'frostw':if(stN(t,'frozen'))addSt(t,'sunder',2,true);break;
@@ -1251,7 +1243,7 @@ async function strike(a,side,i,lane){
  if(side==='p'&&!t&&!a.flying&&!a.ranged&&foes.some(Boolean)){let best=null;for(let dd=1;dd<5&&!best;dd++){for(const j of [lane-dd,lane+dd])if(!best)best=occ(foes,j,0)||occ(foes,j,1)}t=best;if(t)log(`${B.cmd.n}被护卫挡住，${a.n} 转而攻击 ${t.n}。`)}
  const rageUsed=stN(a,'rage');let atk=effAtk(a);a.lunge=side==='p'?'up':'down';B.lungeAt=Date.now();if(t)t.tgt=1;else if(side==='e')B.heroTgt=1;else B.cmd.tgt=1;render();await sleep(220);
  if(!t){
-  if(side==='p'){const ap=atkParts(a);a._mk=!!stN(B.cmd,'mark');a._fz=!!stN(B.cmd,'frozen');a._sd=!!stN(B.cmd,'sunder');a._bn=stN(B.cmd,'burn');atk+=bonusVs(a,B.cmd);const bx=BX;const d=hurt(B.cmd,atk,{pierce:a.ab==='behemoth',src:a});log(`${a.n} 攻击${B.cmd.n}：${[...ap,...bx,...HD].join(' ').replace(/ ，/g,'，')}，造成 ${d} 点伤害。`);allyHit(a,B.cmd);onHit(a,B.cmd,side,i);if(a.drain&&d>0){const v=healU(a,d);if(v)log(`${a.n} 吸血回复 ${v} 点。`)}}
+  if(side==='p'){const ap=atkParts(a);a._mk=!!stN(B.cmd,'mark');a._fz=!!stN(B.cmd,'frozen');a._sd=!!stN(B.cmd,'sunder');a._bn=stN(B.cmd,'burn');atk+=bonusVs(a,B.cmd);const bx=BX;const d=hurt(B.cmd,atk,{pierce:a.ab==='behemoth',src:a});log(`${a.n} 攻击${B.cmd.n}：${[...ap,...bx,...HD].join(' ').replace(/ ，/g,'，')}，造成 ${d} 点伤害。`);onHit(a,B.cmd,side,i);if(a.drain&&d>0){const v=healU(a,d);if(v)log(`${a.n} 吸血回复 ${v} 点。`)}}
   else{const ap=atkParts(a);if(B.etac==='flank'){atk=Math.ceil(atk*1.5);ap.push('× 1.5 包抄')}S.hero.hp-=atk;B.heroFx=(B.heroFx||0)+atk;log(`敌方 ${a.n} ${a.flying?'飞越战线':'面前的战线是空的'}，直接攻击你的英雄：${ap.join(' ')}，造成 ${atk} 点伤害。`);if(B.etac==='flank'){addSt(a,'mark',1,false);log(`${a.n} 包抄时露出破绽（包抄的弱点）。`)}if(a.drain)healU(a,atk)}
  }else{
   const ap=atkParts(a);let bx=[];if(side==='p'){atk+=bonusVs(a,t);bx=BX;a._mk=!!stN(t,'mark');a._fz=!!stN(t,'frozen');a._sd=!!stN(t,'sunder');a._bn=stN(t,'burn')}
@@ -1259,7 +1251,6 @@ async function strike(a,side,i,lane){
   log(`${side==='p'?'':'敌方 '}${a.n} 攻击 ${t.n}：${[...ap,...bx,...HD].join(' ').replace(/ ，/g,'，')}，造成 ${d} 点伤害${t.hp<=0?'，击杀':''}。`);
   if(a.drain&&d>0){const v=healU(a,a.ab==='vamp'&&stN(t,'poison')?d*2:d);if(v)log(`${a.n} 吸血回复 ${v} 点${a.ab==='vamp'&&stN(t,'poison')?'（目标中毒，吸血翻倍）':''}。`)}
   if(side==='p'&&a.ab==='fwolf'&&t.hp<=0&&!t.isCmd)awaken(a,'击杀敌人');
-  if(side==='p')allyHit(a,t);
   onHit(a,t,side,i);
   const tFront=foes.indexOf(t)>-1&&foes.indexOf(t)<5;if(!a.ranged&&t.hp>0&&tFront){const why=stN(t,'fear')?'恐惧':stN(t,'frozen')?'冰冻':(side==='e'&&B.tactic==='wall')?'铁壁阵':(side==='p'&&B.etac==='fortify')?'坚守（只顾防守）':'';
    if(why)log(`${t.n} 因${why}没有反击。`);
@@ -1332,7 +1323,7 @@ function chapterHTML(){
  <div class="story">${C.outro.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div>
  <div class="box"><h3>带入${N.short}的成果</h3><p class="small">英雄 ${S.hero.lv} 级 · 生命上限 ${S.hero.maxHp} · 战斗能量 ${S.hero.energy} · 全部宝物 · 启动资金 ${N.gold}（本章剩下的金币不会带走）· 全部 ${S.deck.filter(c=>isNeutral(c)).length} 张中立卡 · 你挑选的最多 4 张阵营卡。新阵营的阵营卡从起始牌组和城堡重新招募，城堡建筑会重新开始。</p></div>
  <h3>为${N.name}选择阵营</h3>${factionBoxes(sel2.f,'chFac')}
- <h3>挑选要带走的阵营卡（${sel2.vets.length}/4）</h3><p class="small mute">中立卡会全部带走；阵营卡只能挑 4 张，即使换了阵营也一样能用。当前选择的阵营：<b>${FACTIONS[sel2.f].n}</b>。${S.faction!==sel2.f?`换了阵营后，带走的${FACTIONS[S.faction].n}兵种可以和${FACTIONS[sel2.f].n}兵种组成联军：场上有${FACTIONS[S.faction].n}兵种时，${ALLY[S.faction]}；场上有${FACTIONS[sel2.f].n}兵种时，${ALLY[sel2.f]}。`:'换一个阵营，带走的阵营卡就能和新阵营的兵种组成联军，互相加成。'}</p>
+ <h3>挑选要带走的阵营卡（${sel2.vets.length}/4）</h3><p class="small mute">中立卡会全部带走；阵营卡只能挑 4 张，即使换了阵营也一样能用。当前选择的阵营：<b>${FACTIONS[sel2.f].n}</b>。</p>
  <div class="cards">${units.map(([c,i])=>cardHTML(c,{a:'vet',i,cls:sel2.vets.includes(i)?'sel':''})).join('')}</div>
  <div class="row"><button class="pri" data-a="nextCh">进入${N.short}</button></div></section>`}
 function endHTML(){
