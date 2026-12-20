@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.22.0</title>
+<title>王座与卡牌 v4.23.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.22.0';
+const VERSION='v4.23.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -589,6 +589,15 @@ defC('rally','R',{n:'战吼',ch:'吼',t:'spell',cost:1,tgt:'none',txt:'所有友
 defC('muster','R',{n:'援军',ch:'援',t:'spell',cost:2,tgt:'none',txt:'从牌库随机召唤一个兵种上场',give:[]});
 defC('sanct','R',{n:'圣盾',ch:'盾',t:'spell',cost:2,tgt:'none',txt:'所有友军获得 1 层护盾和圣佑，英雄回复 3 点生命',give:['shield','holy']});
 defC('chain','E',{n:'连锁闪电',ch:'电',t:'spell',cost:3,tgt:'none',txt:'对所有敌方单位（不含首领）造成 3 点伤害（坚韧照常减免），并使它们获得 1 层破甲',give:['sunder']});
+// Conditional area cards: every route has a way to hit many enemies once the battlefield is set up for it.
+defC('icebreak','C',{n:'碎冰',ch:'碎',t:'spell',cost:1,tgt:'none',txt:'所有冰冻的敌方单位受到 5 点伤害并解冻',pay:['frozen']});
+defC('volleyp','C',{n:'齐射',ch:'齐',t:'spell',cost:1,tgt:'none',txt:'所有带标记的敌方单位受到 4 点伤害',pay:['mark']});
+defC('shieldbash','C',{n:'盾击',ch:'击',t:'spell',cost:1,tgt:'none',txt:'每个带护盾的友军让同一战线的敌方单位受到它护盾层数 ×2 的伤害',pay:['shield']});
+defC('spark','C',{n:'电火花',ch:'闪',t:'spell',cost:1,tgt:'ecell',txt:'对一个敌方格子施加雷元素：连成片的水会让整片导电',give:['elec']});
+defC('miasma','R',{n:'瘴气',ch:'瘴',t:'spell',cost:1,tgt:'none',txt:'所有中毒的敌方单位立刻受到等于中毒层数的伤害，中毒不减少',pay:['poison']});
+defC('doom','R',{n:'厄运',ch:'厄',t:'spell',cost:1,tgt:'none',txt:'所有带诅咒的敌方单位受到诅咒层数 ×2 的伤害，无视坚韧',pay:['curse']});
+defC('bloom','R',{n:'荆棘绽放',ch:'荆',t:'spell',cost:1,tgt:'none',txt:'每个带再生的友军让同一战线的敌方单位受到它再生层数 ×2 的伤害',pay:['regen']});
+defC('sweep','R',{n:'横扫',ch:'扫',t:'spell',cost:2,tgt:'none',txt:'每个带力量或鼓舞的友军对同一战线的敌方单位造成等于它攻击力的伤害',pay:['str','insp']});
 defC('blizzard','E',{n:'暴风雪',ch:'雪',t:'spell',cost:3,tgt:'none',txt:'所有敌方单位被冰冻并受到 1 点伤害',give:['frozen']});
 defC('thunder','E',{n:'雷暴',ch:'雷',t:'spell',cost:5,tgt:'none',txt:'战场上所有单位（敌我双方，不含首领和英雄）受到 6 点伤害，无视坚韧和格挡；雷鸟不受影响',give:[]});
 defC('apoc','L',{n:'天灾',ch:'灾',t:'spell',cost:5,tgt:'none',txt:'所有敌人和首领获得 2 层诅咒和恐惧',give:['curse','fear'],legend:1});
@@ -1323,42 +1332,42 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  The ally's cards join this battle's draw pile only; each ally deck shows one way to combine existing cards. */
 const STORY={
  '黑暗领主的先锋':{ally:'炎龙骑士薇拉',cards:['oilpot+','oilpot+','ngob+','ngob+','fire+','fire+','firedrake+','firedrake+','breath+','magma+','ancientred+'],en:5,top:1,lines:[['炎龙骑士薇拉','黑暗领主派来了他的先锋：黑龙、巫妖、巨魔和食人魔。我追了它们三天三夜。'],['炎龙骑士薇拉','跟着我打。先用油罐和哥布林把它们脚下泼满油，再一个火球，整片油都会烧成火海；熔岩巨人在场时火不会熄，远古红龙每咬一口燃烧的敌人，首领就跟着挨烧。我的龙给你提供额外的法力。']]},
- '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','oilpot','oilpot','chain'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
- '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','plague','plague','chain'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
- '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','rain','rain','chain'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
- '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','oilpot','oilpot','chain'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
- '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','plague','hexer','hexer','viper','viper','plague','hexer','hexer','viper','viper','plague','plague','chain'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
- '女妖巢穴':{ally:'游侠队长琳',cards:['flare','flare','dread','hex','flare','flare','dread','hex','flare','flare','dread','hex','oilpot','oilpot','chain'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
- '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','rain','rain','chain'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
- '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','plague','plague','chain'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
- '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','rain','rain','chain'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
- '食人魔部落':{ally:'隐修士',cards:['sword','sword','rain','shieldb','sword','sword','rain','shieldb','sword','sword','rain','shieldb','flare','flare','chain'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
- '巫妖墓穴':{ally:'流亡巫医',cards:['dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','plague','plague','chain'],lines:[['流亡巫医','巫妖在墓穴里布下了法术屏障，咒语在那里会变得很费力。'],['流亡巫医','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
- '黑龙':{ally:'屠龙老兵',cards:['shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','rain','rain','chain'],lines:[['屠龙老兵','二十年前我没能杀死它，这次我跟你一起上。'],['屠龙老兵','二十年前我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
- '黑暗领主的要塞':{ally:'村长奥伦',cards:['drummer','drummer','bless','rally','sanct','drummer','drummer','bless','rally','sanct','drummer','drummer','oilpot','oilpot','chain'],lines:[['村长奥伦','全村能拿起武器的人都来了！'],['村长奥伦','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
- '毒蝎窝':{ally:'商队首领萨米尔',cards:['fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','oilpot','oilpot'],lines:[['商队首领萨米尔','毒蝎窝就在商路边上，已经毒死了好几匹骆驼。'],['商队首领萨米尔','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
- '流沙墓':{ally:'占星师',cards:['rain','rain','knight','rain','rain','knight','rain','rain','flare','flare'],lines:[['占星师','流沙墓里的木乃伊在等月亮升起。'],['占星师','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
- '沙虫巢穴':{ally:'商队首领萨米尔',cards:['cyclops','wolfr','wolfr','ghost','cyclops','wolfr','wolfr','ghost','wolfr','wolfr','ghost','oilpot','oilpot'],lines:[['商队首领萨米尔','沙虫堵住了山脊唯一的缺口。'],['商队首领萨米尔','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
- '怨灵废墟':{ally:'占星师',cards:['ghost','ghost','dknight','flare','ghost','ghost','dknight','flare','ghost','ghost','flare','flare','flare'],lines:[['占星师','废墟里的怨灵在哭。'],['占星师','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
- '游骑兵营地':{ally:'绿洲德鲁伊',cards:['dryad','dryad','pike','pike','dryad','dryad','pike','pike','dryad','dryad','pike','pike','rain','rain'],lines:[['绿洲德鲁伊','游骑兵抢了绿洲的水源。'],['绿洲德鲁伊','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
- '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','rain','rain'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
- '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','oilpot'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
- '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','dwarfw','dwarfw','breath','breath','forge','dwarfw','dwarfw','breath','breath','flare','flare'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
- '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
- '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','oilpot','oilpot'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
- '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','sanct','stone','monk','monk','shieldb','sanct','stone','monk','monk','flare','flare'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
- '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch','elfarch','elfarch','elfarch','elfarch','flare','flare'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
- '地狱犬群':{ally:'逃兵',cards:['pike','pike','paladin','irong','pike','pike','irong','pike','pike','plague','plague'],lines:[['逃兵','地狱犬跑得比马还快，我们的人就是这么被追上的。'],['逃兵','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
- '恶魔斥候':{ally:'猎魔人',cards:['xbow','xbow','mking','xbow','xbow','xbow','xbow','flare','flare'],lines:[['猎魔人','斥候守着去西边的路。'],['猎魔人','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
- '恶魔牢营':{ally:'逃兵',cards:['knight','knight','vamp','vamp','vamp','plague','plague'],lines:[['逃兵','我的骑士团长就关在里面！'],['逃兵','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
- '熔岩祭坛':{ally:'老祭司',cards:['rain','mking','sword','rain','sword','rain','sword','rain','rain'],lines:[['老祭司','熔岩祭坛在给魔王输送火焰。'],['老祭司','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
- '火元素裂隙':{ally:'老祭司',cards:['rain','rain','druid','druid','rain','rain','druid','druid','rain','rain','druid','druid','rain','rain'],lines:[['老祭司','裂隙里的火元素会烧干一切。'],['老祭司','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
- '恶魔营地':{ally:'流亡巫医',cards:['plaguelord','nlich','harvest','nlich','harvest','nlich','harvest','plague','plague'],lines:[['流亡巫医','我又来了，这次带着我的老朋友。'],['流亡巫医','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
- '深渊裂口':{ally:'占星师',cards:['dreadking','dread','hex','dread','hex','dread','hex','flare','flare'],lines:[['占星师','裂口里爬出来的东西不该存在于世上。'],['占星师','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
- '魔王卫队':{ally:'矮人工匠',cards:['nogre','nogre','behemoth','nogre','nogre','behemoth','nogre','nogre','oilpot','oilpot'],lines:[['矮人工匠','魔王的卫队守着大门的西侧。'],['矮人工匠','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
- '炼狱守卫':{ally:'矮人工匠',cards:['runep','runep','cyclops','runep','runep','cyclops','runep','runep','oilpot','oilpot'],lines:[['矮人工匠','守卫的甲是炼狱里打的。'],['矮人工匠','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
- '深渊领主':{ally:'猎魔人',cards:['oilpot','oilpot','magma','oilpot','oilpot','oilpot','oilpot','flare','flare'],lines:[['猎魔人','深渊领主守着东南的宝藏。'],['猎魔人','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
- '炼狱之门':{ally:'老祭司',cards:['angel','judge','paladin','angel','judge','rain','rain'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
+ '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','oilpot','oilpot','volleyp','volleyp'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
+ '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','plague','plague','volleyp','volleyp'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
+ '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','rain','rain','shieldbash','shieldbash'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
+ '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','oilpot','oilpot','icebreak','icebreak'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
+ '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','plague','hexer','hexer','viper','viper','plague','hexer','hexer','viper','viper','plague','plague','doom','doom'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
+ '女妖巢穴':{ally:'游侠队长琳',cards:['flare','flare','dread','hex','flare','flare','dread','hex','flare','flare','dread','hex','oilpot','oilpot','volleyp','volleyp'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
+ '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','rain','rain','shieldbash','shieldbash'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
+ '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','plague','plague','volleyp','volleyp'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
+ '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','rain','rain','sweep','sweep'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
+ '食人魔部落':{ally:'隐修士',cards:['sword','sword','rain','shieldb','sword','sword','rain','shieldb','sword','sword','rain','shieldb','flare','flare','icebreak','icebreak'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
+ '巫妖墓穴':{ally:'流亡巫医',cards:['dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','plague','plague','doom','doom'],lines:[['流亡巫医','巫妖在墓穴里布下了法术屏障，咒语在那里会变得很费力。'],['流亡巫医','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
+ '黑龙':{ally:'屠龙老兵',cards:['shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','rain','rain','sweep','sweep'],lines:[['屠龙老兵','二十年前我没能杀死它，这次我跟你一起上。'],['屠龙老兵','二十年前我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
+ '黑暗领主的要塞':{ally:'村长奥伦',cards:['drummer','drummer','bless','rally','sanct','drummer','drummer','bless','rally','sanct','drummer','drummer','oilpot','oilpot','sweep','sweep'],lines:[['村长奥伦','全村能拿起武器的人都来了！'],['村长奥伦','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
+ '毒蝎窝':{ally:'商队首领萨米尔',cards:['fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','oilpot','oilpot','spark','spark'],lines:[['商队首领萨米尔','毒蝎窝就在商路边上，已经毒死了好几匹骆驼。'],['商队首领萨米尔','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
+ '流沙墓':{ally:'占星师',cards:['rain','rain','knight','rain','rain','knight','rain','rain','flare','flare','doom','doom'],lines:[['占星师','流沙墓里的木乃伊在等月亮升起。'],['占星师','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
+ '沙虫巢穴':{ally:'商队首领萨米尔',cards:['cyclops','wolfr','wolfr','ghost','cyclops','wolfr','wolfr','ghost','wolfr','wolfr','ghost','oilpot','oilpot','spark','spark'],lines:[['商队首领萨米尔','沙虫堵住了山脊唯一的缺口。'],['商队首领萨米尔','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
+ '怨灵废墟':{ally:'占星师',cards:['ghost','ghost','dknight','flare','ghost','ghost','dknight','flare','ghost','ghost','flare','flare','flare','doom','doom'],lines:[['占星师','废墟里的怨灵在哭。'],['占星师','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
+ '游骑兵营地':{ally:'绿洲德鲁伊',cards:['dryad','dryad','pike','pike','dryad','dryad','pike','pike','dryad','dryad','pike','pike','rain','rain','bloom','bloom'],lines:[['绿洲德鲁伊','游骑兵抢了绿洲的水源。'],['绿洲德鲁伊','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
+ '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','rain','rain','bloom','bloom'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
+ '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','oilpot','spark','spark'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
+ '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','dwarfw','dwarfw','breath','breath','forge','dwarfw','dwarfw','breath','breath','flare','flare','doom','doom'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
+ '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain','bloom','bloom'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
+ '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','oilpot','oilpot','icebreak','icebreak'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
+ '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','sanct','stone','monk','monk','shieldb','sanct','stone','monk','monk','flare','flare','doom','doom'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
+ '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch','elfarch','elfarch','elfarch','elfarch','flare','flare','doom','doom'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
+ '地狱犬群':{ally:'逃兵',cards:['pike','pike','paladin','irong','pike','pike','irong','pike','pike','plague','plague','shieldbash','shieldbash'],lines:[['逃兵','地狱犬跑得比马还快，我们的人就是这么被追上的。'],['逃兵','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
+ '恶魔斥候':{ally:'猎魔人',cards:['xbow','xbow','mking','xbow','xbow','xbow','xbow','flare','flare','doom','doom'],lines:[['猎魔人','斥候守着去西边的路。'],['猎魔人','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
+ '恶魔牢营':{ally:'逃兵',cards:['knight','knight','vamp','vamp','vamp','plague','plague','shieldbash','shieldbash'],lines:[['逃兵','我的骑士团长就关在里面！'],['逃兵','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
+ '熔岩祭坛':{ally:'老祭司',cards:['rain','mking','sword','rain','sword','rain','sword','rain','rain','bloom','bloom'],lines:[['老祭司','熔岩祭坛在给魔王输送火焰。'],['老祭司','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
+ '火元素裂隙':{ally:'老祭司',cards:['rain','rain','druid','druid','rain','rain','druid','druid','rain','rain','druid','druid','rain','rain','bloom','bloom'],lines:[['老祭司','裂隙里的火元素会烧干一切。'],['老祭司','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
+ '恶魔营地':{ally:'流亡巫医',cards:['plaguelord','nlich','harvest','nlich','harvest','nlich','harvest','plague','plague','doom','doom'],lines:[['流亡巫医','我又来了，这次带着我的老朋友。'],['流亡巫医','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
+ '深渊裂口':{ally:'占星师',cards:['dreadking','dread','hex','dread','hex','dread','hex','flare','flare','doom','doom'],lines:[['占星师','裂口里爬出来的东西不该存在于世上。'],['占星师','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
+ '魔王卫队':{ally:'矮人工匠',cards:['nogre','nogre','behemoth','nogre','nogre','behemoth','nogre','nogre','oilpot','oilpot','icebreak','icebreak'],lines:[['矮人工匠','魔王的卫队守着大门的西侧。'],['矮人工匠','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
+ '炼狱守卫':{ally:'矮人工匠',cards:['runep','runep','cyclops','runep','runep','cyclops','runep','runep','oilpot','oilpot','icebreak','icebreak'],lines:[['矮人工匠','守卫的甲是炼狱里打的。'],['矮人工匠','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
+ '深渊领主':{ally:'猎魔人',cards:['oilpot','oilpot','magma','oilpot','oilpot','oilpot','oilpot','flare','flare','doom','doom'],lines:[['猎魔人','深渊领主守着东南的宝藏。'],['猎魔人','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
+ '炼狱之门':{ally:'老祭司',cards:['angel','judge','paladin','angel','judge','rain','rain','bloom','bloom'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
 function preBattle(o){const st=storyOf(o);if(!st||o.storySeen||G.sim){startBattle(o);return}
@@ -1690,6 +1699,14 @@ function playSpell(i,t){
   case 'fqueen':{sfx('heal');B.p.forEach(u=>{if(u){addSt(u,'regen',2);addSt(u,'insp',1)}});log('林中女王降临：所有友军获得再生和鼓舞。');break}
   case 'thunder':{sfx('boss');let n=0;[...B.e,...B.p].forEach(u=>{if(!u||u.hp<=0)return;if(u.ab==='roc'){log('雷鸟在雷暴中安然无恙。');return}hurt(u,6,{pierce:true,kind:'spell'});n++});log(`雷暴劈向整个战场，${n} 个单位各受到 6 点伤害。`);break}
   case 'shatter':{sfx('spell');addSt(T,'sunder',2,true);log(`碎甲术让 ${T.n} 获得破甲。`);break}
+  case 'icebreak':case 'volleyp':case 'miasma':case 'doom':{sfx('spell');const id=baseOf(cid);const us=[...new Set(B.e.filter(Boolean))];let n=0;
+   us.forEach(u=>{if(id==='icebreak'&&stN(u,'frozen')){delete u.st.frozen;hurt(u,5,{kind:'spell'});n++}else if(id==='volleyp'&&stN(u,'mark')){hurt(u,4,{kind:'spell'});n++}
+    else if(id==='miasma'&&stN(u,'poison')){hurt(u,stN(u,'poison'),{kind:'dot'});n++}else if(id==='doom'&&stN(u,'curse')){hurt(u,stN(u,'curse')*2,{kind:'dot'});n++}});
+   log(`${CARDS[id].n}：命中 ${n} 个敌方单位。`);break}
+  case 'shieldbash':case 'bloom':case 'sweep':{sfx('battle');const id=baseOf(cid);let n=0;for(let l=0;l<5;l++){const a=occ(B.p,l,0)||occ(B.p,l,1),t=occ(B.e,l,0)||occ(B.e,l,1);if(!a||!t)continue;
+    const d=id==='shieldbash'?stN(a,'shield')*2:id==='bloom'?stN(a,'regen')*2:(stN(a,'str')||stN(a,'insp')?effAtk(a):0);if(d>0){hurt(t,d,{kind:'spell'});n++}}
+   log(`${CARDS[id].n}：${n} 条战线出手。`);break}
+  case 'spark':{sfx('spell');if(typeof t==='number')applyElem('e',t,'elec','电火花');break}
   case 'flare':{sfx('spell');B.e.forEach(u=>u&&addSt(u,'mark',1,true));log('照明弹：所有敌人被标记。');break}
   case 'dread':{sfx('spell');addSt(T,'fear',1,true);addSt(T,'weak',2,true);log(`${T.n} 陷入恐惧并变得虚弱。`);break}
   case 'toxfire':{sfx('fire');const wasB=stN(T,'burn');addSt(T,'poison',2,true);if(wasB)addSt(T,'burn',2,true);log(`毒火瓶在 ${T.n} 身上炸开${wasB?'，火势更旺了':''}。`);break}
