@@ -117,3 +117,17 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .ratio tr.bad td:last-child{color:var(--redt)}.ratio tr.ok td:last-child{color:var(--greent)}
 .okt{color:var(--greent)}
 .cr.lunge-up,.cr.lunge-down{z-index:20}
+.slot>.intent.sm{font-size:12px;line-height:1.3;margin-top:2px}
+/* emoji icons: always on a light medallion so colored, white and dark emoji all read in light and dark themes */
+.tok:not(.hero){background:#f6efdd!important;border:3px solid #8a7a5a;color:#2a1d10;text-shadow:none}
+.tok.mon{border-color:#b0342a}.tok.mon.elite{border-color:#e0a526}.tok.boss{border-color:#7a3ab8}.tok.town{border-color:#2d6aa8}
+.tok.mine{border-color:#b8902a}.tok.mine.own{border-color:#2d6aa8;box-shadow:0 0 0 2px #2d6aa8}.tok.chest{border-color:#e0a526}
+.tok.shrine{border-color:#5b3d8c}.tok.well{border-color:#2a8a8a}.tok.altar{border-color:#8c3d6b}.tok.npc{border-color:#2d6aa8}
+.tok.item{border-color:#e0a526}.tok.obel{border-color:#4a5a7a}.tok.obel.on{border-color:#7ab8ff}.tok.portal{border-color:#8a5ad8}.tok.portal.exit{border-color:#777}.tok.gate{border-color:#6b4a22}
+.tok.hero{background:radial-gradient(circle at 35% 30%,#fff3cc,#e8b84a)!important}
+.tok,.cr .ch,.card .art{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tok,.cr .ch,.card .art,.em{filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+.em{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#f6efdd;margin-right:2px;vertical-align:middle}
+.ico{position:relative;display:inline-block;line-height:1}
+.ico .sub{position:absolute;right:-.35em;bottom:-.2em;font-size:.5em;font-style:normal;background:#f6efdd;border-radius:50%;padding:.08em;line-height:1;box-shadow:0 0 0 1px #8a7a5a}
+.em{color:#2a1d10}

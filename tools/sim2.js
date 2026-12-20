@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom');
 const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'../dist/index.html'),'utf8').replace(/<link[^>]*fonts[^>]*>/g,'');
+const html=fs.readFileSync(process.env.HTML||require('path').join(__dirname,'../dist/index.html'),'utf8').replace(/<link[^>]*fonts[^>]*>/g,'');
 const errors=[];
 function make(){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/'});
  dom.window.addEventListener('error',e=>errors.push(e.message+' '+(e.error&&e.error.stack||'')));dom.window.console.error=(...a)=>errors.push(a.join(' '));return dom}
@@ -11,10 +11,11 @@ async function modals(G,dom){for(let k=0;k<30;k++){const m=dom.window.document.q
   const b=m.querySelector('[data-a=lvPick],[data-a=rwPick],[data-a=lvCard],[data-a=lvRemove]');if(b){b.click();await wait(1);continue}
   const c=m.querySelector('[data-a=closeModal]');if(c){c.click();await wait(1);await idle(G);continue}return}}
 async function town(G){const S=G.state();G.act('heal',{i:'full'});G.act('heal',{i:'10'});
- const order=['mage1',...G.state().faction&&Object.values(require('vm')?{}:{}),'c2','c4','c3','c5','c6','n2','n3','n4','n5','s2','s3','s4','s5','mage2'];
+ const order=['mage1',...G.state().faction&&Object.values(require('vm')?{}:{}),'c2','c4','c3','c5','c6','n2','n3','n4','n5','s2','s3','s4','s5','d2','d3','d4','d5','r2','r3','r4','r5','w2','w3','w4','w5','mage2'];
  for(const k of order)G.act('build',{i:k});
- const want=['knight','griffin','sword','monk','judge','angel','dknight','bdragon','vamp','nlich','harvest','behemoth','cyclops','detonate','roc','nogre','pike','archer','zombie','ghost','wolfr','orcth'];
- for(const c of want)for(let n=0;n<2;n++)G.act('buy',{i:c});
+ const want=['knight','griffin','sword','monk','judge','angel','dknight','bdragon','vamp','nlich','harvest','behemoth','cyclops','detonate','roc','nogre','pike','archer','zombie','ghost','wolfr','orcth','golddr','greendr','frostw','bronzed','breath','firedrake','rgolem','irong','smith','runep','forge','axeman','xbow','ancientt','treant','druid','unicorn','thorns','dryad','fwolf'];
+ for(const c of want)if(G.CARDS[c])for(let n=0;n<2;n++)G.act('buy',{i:c});
+ if(!process.env.NOUP){for(let k=0;k<6;k++){const S2=G.state();const c=S2.deck.find(c=>!c.endsWith('+')&&G.CARDS[c].f);if(!c||S2.gold<300)break;G.act('upgrade',{i:c})}}
  G.act('closeModal')}
 async function game(seed,facs){
  const dom=make();const G=dom.window.GAME;G.fast=true;let s=seed;G.rand=()=>{s=(s*16807)%2147483647;return s/2147483647};
@@ -24,7 +25,7 @@ async function game(seed,facs){
   await modals(G,dom);let S=G.state();
   if(S.screen==='end'){st.result=S.result;break}
   if(S.screen==='chapter'){st.chDays.push(S.day+'d/lv'+S.hero.lv);const us=S.deck.map((c,i)=>[c,i]).filter(([c])=>G.CARDS[c].t==='unit').sort((a,b)=>G.CARDS[b[0]].cost-G.CARDS[a[0]].cost).slice(0,4);
-    G.act('chFac',{i:facs[S.ch+1]});us.forEach(([c,i])=>G.act('vet',{i}));G.act('nextCh');if(process.env.DUMP){const S2=G.state();const lv=S2.lives;S2.lives=0;fs.writeFileSync(`out/save_ch${S2.ch+1}_${S2.faction}_${seed}.json`,JSON.stringify(S2));S2.lives=lv}continue}
+    G.act('chFac',{i:facs[S.ch+1]});us.forEach(([c,i])=>G.act('vet',{i}));G.act('nextCh');if(process.env.DUMP){const S2=G.state();const lv=S2.lives;S2.lives=0;fs.writeFileSync(`/tmp/gt/save_ch${S2.ch+1}_${S2.faction}_${seed}.json`,JSON.stringify(S2));S2.lives=lv}continue}
   if(S.screen==='battle'){st.battles++;const name=S.battle.name;const fin=S.final;const isBoss=S.battle.boss;const hp0=S.hero.hp,mx=S.hero.maxHp,deckN=S.deck.length;const Bref=S.battle;S=await playBattle(G);await idle(G);S=G.state();
     const won=S.screen==='chapter'||(S.screen==='end'&&S.result==='win')||(S.objs&&!S.objs.find(o=>o.name===name&&!o.gone));
     won?st.w++:st.l++;if(isBoss&&!won&&process.env.LOGBOSS&&!st.lb){st.lb=1;console.log(Bref.log.slice(0,60).reverse().join("\n"))}if(isBoss)st.boss=(st.boss||[]).concat(`ch${(G.state().ch)+1} ${won?'W':'L'} hp ${hp0}/${mx}->${G.state().hero.hp} turns ${Bref.turn} deck ${deckN} lv ${G.state().hero.lv}`);st.log.push(`ch${S.ch+1} ${won?'W':'L'} ${name}${fin?'(final)':''} d${S.day} lv${S.hero.lv}`);continue}
@@ -54,6 +55,6 @@ async function game(seed,facs){
   if(pos[C.start.join(',')])console.log('start on obj',c);
   S.ch=c;S.objs=objs;S.hero.x=C.start[0];S.hero.y=C.start[1];
   for(const o of objs){const p=G.findPath(o.x,o.y);if(!p)console.log('UNREACH',c,o.type,o.name||'',o.x,o.y)}}
- const N=+(process.argv[2]||3);const F=[['castle','necro','strong'],['necro','strong','castle'],['strong','castle','necro']];
- for(let i=1;i<=N;i++){const st=await game(i*7919,F[(i-1)%3]);if(process.env.CURVE)fs.writeFileSync('out/curve'+i+'.json',JSON.stringify(st.curve));console.log((st.boss||[]).join('\n'));console.log(i,F[(i-1)%3].join('>'),st.result,st.final,'W',st.w,'L',st.l,'chapters',st.chDays.join(' '));if(process.argv[3])console.log(st.log.join('\n'))}
+ const N=+(process.argv[2]||3);const F=process.env.FACS?process.env.FACS.split(';').map(x=>x.split(',')):[['castle','necro','strong'],['necro','strong','castle'],['strong','castle','necro']];
+ for(let i=1;i<=N;i++){const st=await game(i*7919+(+process.env.SEEDOFF||0),F[(i-1)%F.length]);if(process.env.CURVE)fs.writeFileSync('/tmp/gt/curve'+i+'.json',JSON.stringify(st.curve));console.log((st.boss||[]).join('\n'));console.log(i,F[(i-1)%F.length].join('>'),st.result,st.final,'W',st.w,'L',st.l,'chapters',st.chDays.join(' '));if(process.argv[3])console.log(st.log.join('\n'))}
  console.log('errors',errors.slice(0,5));process.exit(0)})();
