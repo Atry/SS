@@ -21,7 +21,7 @@ Collected from the product owner's messages while building the game. The owner s
 ### Allies and story
 
 - **Every battle opens with dialogue** (at least a few lines) giving the reason to fight and introducing an ally. The ally's cards are existing cards; they join that battle's draw pile only and act as an in-game tutorial for how cards combine.
-- **The first battle is the hook**: its ally brings a complete, strong single-route combo so the player's small starting deck still feels great.
+- **The first battle is the hook**: a super-strong ally against a super-strong enemy, showing how good a finished late-game deck feels. Terrain makes it the only fight available at the start (the starting valley's single exit is held by that enemy); the game never drops the player into a battle passively. The ally's complete, upgraded combo carries the player's small starting deck.
 - **After the first battle, an ally never completes a route on its own.** Each route it touches lacks a kind of property (a trigger, a status source, a surface, an element or a payoff), not one specific card. Many player cards can fill each gap, a broad deck often fills more than one, and different draws on different turns may complete different routes.
 - Chapters have a main quest chain and side quests; map events are RPG elements tied to quests (backlog issue).
 

@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.16.1';
+const VERSION='v4.17.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -371,7 +371,7 @@ const CHAPTERS=[
  "..f...m....w....",
  "......m.f..w..f.",
  "..f...m....w....",
- "......m..f.w....",
+ "mmm.mmm..f.w....",
  ".f....m....w.f..",
  "...........w....",
  "....f.m....w....",
@@ -384,17 +384,18 @@ const CHAPTERS=[
  objs:()=>mk([
   [1,1,'town'],
   [14,10,'castle',{key:'boss',name:'黑暗领主的要塞',army:['golem','orc','darch','troll','harpy','ogre','orc'],cmd:120,boss:1}],
-  [4,2,'mine'],[1,8,'mine'],[8,3,'mine'],[10,9,'mine'],[13,11,'mine'],
+  [4,1,'mine'],[1,8,'mine'],[8,3,'mine'],[10,9,'mine'],[13,11,'mine'],
   [0,5,'chest'],[5,11,'chest'],[10,0,'chest'],[7,11,'chest'],[12,0,'chest'],[15,11,'chest'],
   [4,9,'shrine'],[9,7,'shrine'],[12,4,'shrine'],[3,6,'well'],[7,8,'well'],
   [0,11,'altar',{kind:'energy'}],[15,6,'altar',{kind:'hp'}],
   [7,6,'portal',{key:'pt1',req:'pass1'}],[12,10,'portal',{key:'pt2',req:'bridge'}],
   [11,8,'gate',{key:'bridge',name:'断桥',needStep:4,lock:'桥被黑暗领主的结界封住了。完成主线、取回圣光之杯后，结界才会消散。'}],
-  [0,3,'npc',{key:'elder',name:'村长奥伦',ch:'👴',line:'愿圣光保佑你，领主大人。'}],
+  [0,2,'npc',{key:'elder',name:'村长奥伦',ch:'👴',line:'愿圣光保佑你，领主大人。'}],
   [9,1,'npc',{key:'hermit',name:'隐修士',ch:'🧓',line:'黑暗领主的结界只有圣物才能打破。'}],
   [2,10,'npc',{key:'miner',name:'矿工头领',ch:'👷',line:'金子不会自己跑进你的口袋。'}],
   [10,11,'item',{key:'relic',name:'圣光之杯',ch:'🏆'}],
-  [4,4,'monster',{key:'goblins',name:'哥布林营地',army:['goblin','goblin','goblin']}],
+  [1,9,'monster',{key:'goblins',name:'哥布林营地',army:['goblin','goblin','goblin']}],
+  [3,3,'monster',{key:'vanguard',name:'黑暗领主的先锋',army:['dragon','lich','troll','ogre'],elite:1}],
   [2,7,'monster',{key:'wolves',name:'狼群',army:['wolf','goblin','goblin']}],
   [5,8,'monster',{name:'荒坟',army:['skel','skel','goblin']}],
   [6,5,'monster',{key:'pass1',name:'山口守军',army:['golem','orc','darch','goblin']}],
@@ -411,7 +412,7 @@ const CHAPTERS=[
  intro:[['旁白','边境的村庄接连遭到袭击。夜里，东南方的要塞亮起了紫色的火光——黑暗领主回来了。'],['你','我是这片土地的领主。西边的村子离城堡最近，先去看看。东边的山口和河上的桥，迟早要拿下来。']],
  outro:[['旁白','黑暗领主倒在要塞的废墟中。临死前，他冷笑着说：“沙海里的那位……会替我讨回这笔账。”'],['你','沙海？看来事情还没有结束。']],
  main:[
-  {k:'talk',npc:'elder',t:'拜访村长',d:'到城堡南边的村庄，与村长奥伦交谈。',done:[['村长奥伦','领主大人！哥布林和狼群天天来抢粮食，求您赶走它们！']]},
+  {k:'talk',npc:'elder',t:'拜访村长',d:'到城堡南边的村庄，与村长奥伦交谈。',done:[['村长奥伦','领主大人！黑暗领主的先锋军堵住了山谷口，我们出不去。幸好炎龙骑士薇拉昨晚到了村里，她愿意助您一战。'],['村长奥伦','等打通了山谷，还有哥布林和狼群天天来抢粮食，求您也赶走它们！']]},
   {k:'defeat',targets:['goblins','wolves'],t:'保卫村庄',d:'消灭城堡附近的哥布林营地和狼群。',reward:{gold:150},done:[['村长奥伦','太好了！听说东边山口后面住着一位隐修士，他知道黑暗领主的秘密。山口有兽人把守，您要小心。']]},
   {k:'talk',npc:'hermit',t:'寻找隐修士',d:'击败山口守军，进入中部，找到北边的隐修士。',done:[['隐修士','黑暗领主用结界封住了河上的桥。中部东南角的古墓里有“圣光之杯”，它能打破结界。']]},
   {k:'fetch',items:['relic'],giver:'hermit',t:'取回圣光之杯',d:'到中部东南角取回圣光之杯，交给隐修士。',reward:{maxHp:5,xp:20,relicKey:'seer'},done:[['隐修士','圣杯的光芒驱散了结界，河上的桥已经可以通行。'],['隐修士','再带上这只先知之眼吧。有了它，你能看清每个敌人下回合会造成多少伤害，以及敌方援军会从哪里进场。'],['旁白','你感到一股暖流，生命上限 +5。']]},
@@ -695,7 +696,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 function dialogHTML(d){
  return `<h3 class="brush" style="font-size:26px">${esc(d.t)}</h3><div class="story" style="margin:10px 0">${(d.lines||[]).map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div>
  ${d.extra?`<p class="quest side"><b>任务目标</b>${esc(d.extra)}</p>`:''}${d.reward?`<p class="quest"><b>获得奖励</b>${esc(d.reward)}</p>`:''}
- <div class="row"><button class="pri" data-a="closeModal">${d.then==='final'?'迎战':'继续'}</button></div>`}
+ <div class="row"><button class="pri" data-a="closeModal">${d.then?'迎战':'继续'}</button></div>`}
 function showDialog(d){if(S&&S.screen!=='battle'){const l=d.lines||[];mlog(l.length===1&&l[0][0]==='旁白'?`${d.t}：${l[0][1]}`:d.t)}modal=()=>dialogHTML(d);modal.dlg=d;render()}
 
 function armyOf(o){{const en=encOf(o);if(en)return en.seq.filter(x=>x[0]!=='!')}const extra=o.boss?0:CH().growth(week())+(S.ch>0?1:0);const a=[...o.army];for(let i=0;i<extra;i++)a.push(o.army[i%o.army.length]);return a}
@@ -933,7 +934,8 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  Every fight opens with a few lines that give the reason to fight and introduce an ally.
  The ally's cards join this battle's draw pile only; each ally deck shows one way to combine existing cards. */
 const STORY={
- '哥布林营地':{ally:'游侠队长琳',cards:['arrow','arrow','flare','scout','scout','elfarch','elfarch','elfarch'],lines:[['村长奥伦','哥布林就在村子东边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我带猎手们跟你去。先用魔法箭或照明弹给目标打上标记，精灵弓手射带标记的目标会更痛，射中后还会觉醒、继续补标记。']]},
+ '黑暗领主的先锋':{ally:'炎龙骑士薇拉',cards:['oilpot+','oilpot+','ngob+','ngob+','fire+','fire+','firedrake+','firedrake+','breath+','magma+','ancientred+'],en:5,top:1,lines:[['炎龙骑士薇拉','黑暗领主派来了他的先锋：黑龙、巫妖、巨魔和食人魔。我追了它们三天三夜。'],['炎龙骑士薇拉','跟着我打。先用油罐和哥布林把它们脚下泼满油，再一个火球，整片油都会烧成火海；熔岩巨人在场时火不会熄，远古红龙每咬一口燃烧的敌人，首领就跟着挨烧。我的龙给你提供额外的法力。']]},
+ '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
  '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手和战吼能鼓舞士气，就看你的人会不会借这股劲。']]},
  '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
  '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
@@ -973,7 +975,7 @@ const STORY={
 const storyOf=o=>o&&STORY[o.name]||null;
 function preBattle(o){const st=storyOf(o);if(!st||o.storySeen||G.sim){startBattle(o);return}
 const names=st.cards.map(c=>CARDS[c].n).join('、');
- modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3><div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，${st.cards.length} 张盟友卡会洗进你的牌库：${names}。战斗结束后它们会离开。</p><div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button></div>`;
+ modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3><div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，${st.cards.length} 张盟友卡会洗进你的牌库：${names}${st.en?`；每回合能量 +${st.en}`:''}。战斗结束后它们会离开。</p><div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button></div>`;
  modal.dlg={t:o.name};render()}
 
 function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n))};
@@ -996,6 +998,7 @@ const ESP={
  smite:{n:'重击',ch:'🔨',d:'你的英雄受到 6 点伤害'},
 };
 const ENC={
+ '黑暗领主的先锋':{cmd:100,armor:2,open:2,seq:['troll','ogre','lich','!ward','dragon','!howl','ogre'],loop:2},
  '哥布林营地':{cmd:40,armor:1,seq:['goblin','goblin','goblin','!howl','goblin','darch'],loop:2},
  '狼群':{cmd:50,armor:1,seq:['wolf','goblin','wolf','!howl','goblin','wolf'],loop:2},
  '荒坟':{cmd:45,armor:0,seq:['skel','skel','!bolt','skel','goblin','!ward'],loop:2},
@@ -1031,7 +1034,7 @@ function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');
 function startBattle(o){
  plan=null;const army=armyOf(o);const hp=cmdHp(o);const bd=o.boss?CH().boss:null;
  const B={obj:o.id,name:o.name,boss:!!o.boss,cmd:{n:bd?bd.n:'敌方首领',hp,max:hp,armor:bd?bd.armor:0,immune:bd?bd.immune:(o.immune||[]),st:{},isCmd:true,fx:0},reserve:(encOf(o)?encOf(o).seq.map(seqItem):army.map(u=>mkUnit(u,1))),
-  e:Array(10).fill(null),p:Array(10).fill(null),draw:shuffle([...S.deck,...((storyOf(o)||{}).cards||[])]),allyCards:[...((storyOf(o)||{}).cards||[])],hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,raised:false,
+  e:Array(10).fill(null),p:Array(10).fill(null),draw:((st0=>st0&&st0.top?[...shuffle([...S.deck]),...shuffle([...st0.cards])]:shuffle([...S.deck,...((st0||{}).cards||[])]))(storyOf(o))),allyCards:[...((storyOf(o)||{}).cards||[])],allyEn:((storyOf(o)||{}).en||0),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,raised:false,
   tactic:null,tacOpts:(()=>{const o=[],seen=new Set();const want=[...deckPays()];const fit=shuffle(Object.keys(TACTICS).filter(t=>TACTICS[t].fav.some(f=>want.includes(f)||(f==='debuff'&&want.some(w=>DEBUFFS.includes(w)))||(want.includes('debuff')&&DEBUFFS.includes(f)))));if(fit.length){o.push(fit[0]);seen.add(TACTICS[fit[0]].fav[0])}for(const t of shuffle(Object.keys(TACTICS))){if(o.includes(t))continue;const f=TACTICS[t].fav[0];if(seen.has(f))continue;seen.add(f);o.push(t);if(o.length===3)break}return o})(),fat:0,played:0,spells:0,units:0,burns:0,burnt:[],sig:{unit:0,spell:0},fireTurn:false};
  B.etac=o.etac||null;{const en=encOf(o);if(en){B.cmd.armor=Math.max(B.cmd.armor,en.armor||0);if(en.loop!=null)B.loopSeq=en.seq.slice(en.loop)}else if(!o.boss){B.cmd.armor+=1}}if(B.etac==='fortify')B.cmd.armor+=2;if(B.etac==='reinforce'&&!encOf(o)){for(let k=0;k<3;k++)B.reserve.push(mkUnit(army[k%army.length],1))}
  S.battle=B;S.screen='battle';sel=null;
@@ -1110,7 +1113,7 @@ function surfStand(side){const row=side==='e'?S.battle.e:S.battle.p;for(let i=0;
 function surfTick(){const B=S.battle;if(!B.sf)return;['e','p'].forEach(sd=>B.sf[sd].forEach((f,i)=>{if(f&&f.k==='fire'){f.t--;if(f.t<=0)B.sf[sd][i]=null}}));B._zap=null}
 function startTurn(){
  const B=S.battle;B.turn++;const T=B.tactic;
- B.en=Math.max(0,S.hero.energy+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
+ B.en=Math.max(0,S.hero.energy+(B.allyEn||0)+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
  B.selCard=null;B.played=0;B.spells=0;B.units=0;B.burns=0;B.fireTurn=false;if(B.turn>1)surfTick();surfStand('p');
  if(T==='blood'){S.hero.hp-=2;B.heroFx=2;B.p.forEach(u=>{if(u){addSt(u,'str',1);addSt(u,'rage',1)}});log('血誓：英雄失去 2 点生命，场上友军获得力量和狂怒。')}
  if(T==='terror'&&B.turn>1){S.hero.hp-=1;B.heroFx=(B.heroFx||0)+1}
@@ -1560,7 +1563,9 @@ function queueEstimates(){if(G.fast||G.noEst||estTimer)return;estTimer=setTimeou
 /* ================= SAVE ================= */
 const KEY='throne-cards-save-v6';
 function save(){if(!S||G.sim)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(peek){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.screen){if(!peek)S=s;return s}}catch(e){}return null}
+function load(peek){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.screen){if(!peek){migrate(s);S=s}return s}}catch(e){}return null}
+// v4.17: chapter 1's starting valley is walled by mountains on row 3; older saves keep their own objects, so move anything standing on the new wall.
+function migrate(s){if(s.ch!==0||!s.objs)return;const T=CHAPTERS[0].terrain;[...s.objs,s.hero].forEach(o=>{if(o&&T[o.y]&&T[o.y][o.x]==='m'&&o.y===3){o.y=2}})}
 
 /* ================= EVENTS ================= */
 const ACT={
