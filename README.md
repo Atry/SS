@@ -1,4 +1,4 @@
-# 逐鹿：魔法三国 (formerly 王座与卡牌 / Throne & Cards)
+# 三国&沙场 (Sanguo & Shachang, SS; formerly 王座与卡牌 / Throne & Cards)
 
 A Heroes-of-Might-and-Magic-style strategy game where battles are played with cards, set in a magic Three Kingdoms world. Everything ships as one HTML file.
 
