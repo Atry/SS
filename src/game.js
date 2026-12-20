@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.13.1';
+const VERSION='v4.13.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -748,7 +748,7 @@ function mapHTML(){
  const pathSet={};let destKey='';
  if(plan){plan.path.forEach(p=>{pathSet[p.x+','+p.y]='path'});const l=plan.path[plan.path.length-1];destKey=l.x+','+l.y}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y,t=tAt(x,y);const seen=S.seen[k];const o=objAt(x,y);
-  let cls='t '+(t==='.'?'':t)+(seen?'':' fog')+(pathSet[k]&&!o&&!(h.x===x&&h.y===y)?' '+pathSet[k]:'')+(k===destKey?' dest':'')+(seen&&!o&&passable(x,y)&&guardOf(x,y)?' zone':'');
+  let cls='t '+(t==='.'?'':t)+(seen?'':' fog')+(pathSet[k]&&!o&&!(h.x===x&&h.y===y)?' '+pathSet[k]:'')+(k===destKey?' dest':'')+(seen&&passable(x,y)&&guardOf(x,y)?' zone':'');
   let inner='';if(h.x===x&&h.y===y)inner='<span class="tok hero">🤴</span>';else if(o)inner=tokHTML(o);
   cells+=`<button class="${cls}" data-a="tile" data-x="${x}" data-y="${y}" aria-label="${x},${y}">${inner}</button>`}
  const need=LEVELXP[h.lv]||99999;
