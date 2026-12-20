@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.38.0';
+const VERSION='v4.39.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -248,7 +248,7 @@ const TAGN={mark:'标记',sunder:'破甲',poison:'中毒',insp:'鼓舞',holy:'�
 function ico(x){x=String(x||'');if(!x.includes('|'))return x;const [m,b]=x.split('|');return `<span class="ico">${m}<i class="sub">${b}</i></span>`}
 function tagLine(c){const d=CARDS[c];return d.f?`<b>${FACTIONS[d.f].n}</b>`:'<b>中立</b>'}
 function deckPays(){const p=new Set();S.deck.forEach(c=>{const d=CARDS[c];if(d.f&&d.pay)d.pay.forEach(t=>p.add(t))});if(!p.size)Object.values(CARDS).forEach(d=>{if(d.f===S.faction&&d.pay&&!d.legend)d.pay.forEach(t=>p.add(t))});return p}
-const DEBUFFS=['burn','poison','frozen','sunder','weak','curse','mark','fear'];
+const DEBUFFS=['burn','poison','frozen','numb','sunder','weak','curse','mark','fear'];
 function feeds(give,pay){return (give||[]).some(g=>pay.includes(g)||(pay.includes('debuff')&&DEBUFFS.includes(g)))}
 function synergyNote(cid){const d=CARDS[cid];if(!S||!S.deck)return '';
  if(!d.f){const cores=[...new Set(S.deck.filter(c=>CARDS[c].f&&CARDS[c].pay&&feeds(d.give,CARDS[c].pay)))].map(c=>CARDS[c].n);if(!(d.give||[]).length)return '<span class="syn">通用</span>';return cores.length?`<span class="syn">可配合：${cores.slice(0,4).join('、')}</span>`:'<span class="syn none">牌组里暂时没有受益于它的牌</span>'}
@@ -274,7 +274,8 @@ const ST={
  swift:{n:'疾风',s:'疾',g:1,mode:'turns',d:'本回合攻击两次'},
  burn:{n:'燃烧',s:'燃',g:0,mode:'decay',el:'火',d:'回合开始受到等于层数的伤害（无视格挡），然后减少 1 层；同时中毒时引发毒火'},
  poison:{n:'中毒',s:'毒',g:0,mode:'stack',el:'毒',d:'回合开始受到等于层数的伤害（无视格挡）；无法被治疗；同时燃烧时引发毒火'},
- frozen:{n:'冰冻',s:'冰',g:0,mode:'consume',el:'冰',d:'可以叠加（最多 3 层），不会随回合消失。被冰冻的单位不能反击；它每次该攻击时改为跳过并消耗 1 层。敌方首领被冰冻时，每次该施法时改为跳过并消耗 1 层'},
+ frozen:{n:'冰冻',s:'冰',g:0,mode:'stack',el:'冰',d:'可以叠加，不会随回合消失；本身不影响行动。达到 3 层时冻僵'},
+ numb:{n:'冻僵',s:'僵',g:0,mode:'flag',el:'冰',d:'冰冻达到 3 层时触发：跳过下一次行动（单位跳过攻击，敌方首领跳过施法），也不能反击。跳过后解除冻僵，并消耗 3 层冰冻'},
  sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1（首领最多 6 层）'},
  weak:{n:'虚弱',s:'虚',g:0,mode:'turns',d:'攻击 -2（最低 1），持续数回合'},
  curse:{n:'诅咒',s:'咒',g:0,mode:'stack',el:'暗',d:'阵亡时同排相邻单位获得等量诅咒并受到 2 点伤害；首领每层诅咒使其技能伤害 -1（最多减半）'},
@@ -710,7 +711,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -945,7 +946,7 @@ function addSt0(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.is
  }else if(k==='regen'&&B&&B.tactic==='plagueo'&&!e.mon&&!e.isCmd)return;
  if(ST[k].mode==='turns')e.st[k]=Math.max(e.st[k]||0,n);else e.st[k]=(e.st[k]||0)+n;
  if(e.isCmd&&k==='sunder'&&e.st.sunder>6){e.st.sunder=6}
- if(k==='frozen'&&e.st.frozen>3)e.st.frozen=3;
+ if(k==='frozen'&&e.st.frozen>=3&&!e.st.numb){e.st.numb=1;if(B&&B.turn)log(`${e.isCmd?'':(e.mon?'敌方 ':'')}${e.n} 冻僵了！`)}
  if(B&&B.etac==='shieldwall'&&k==='frozen'&&e.mon&&e.st.shield){delete e.st.shield;log(`冰冻让 ${e.n} 的护盾碎裂了（盾墙的弱点）。`)}
  if(B&&!G.sim){(e.pops=e.pops||[]).push({t:`${ST[k].mode==='turns'?'':'+'+n+' '}${ST[k].n}`,k,at:Date.now()})}
  if(B&&B.turn&&!stQuiet)log(`${e.isCmd?'':(e.mon?'敌方 ':'')}${e.n} 获得${ST[k].mode==='turns'?ST[k].n+(n>1&&k==='weak'?`（${n} 回合）`:''):` ${n} 层${ST[k].n}（现在 ${e.st[k]} 层）`}。`);
@@ -964,7 +965,7 @@ function addSt0(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.is
 function awaken(u,why){if(!u||u.awoke||u.hp<=0)return;u.awoke=1;u.st.awake=1;u.atk+=2;u.maxHp+=3;u.hp+=3;sfx('heal');log(`${u.n} 觉醒了（${why}）：攻击 +2，生命 +3。`);if(!G.sim)(u.pops=u.pops||[]).push({t:'觉醒',k:'awake',at:Date.now()})}
 function onBoard(ab){const B=S.battle;return !!(B&&B.p.some(x=>x&&x.hp>0&&x.ab===ab))}
 function react(e,k){
- if((k==='frozen'||k==='burn')&&e.st.frozen&&e.st.burn&&onBoard('roc')){const b=e.st.burn;delete e.st.frozen;delete e.st.burn;const d=hurt(e,(5+b)*(hasR('crown')?2:1),{pierce:true,kind:'spell'});log(`蒸汽爆裂！雷鸟引动冰与火在 ${e.n} 身上相撞，造成 ${d} 点伤害。`);sfx('fire')}
+ if((k==='frozen'||k==='burn')&&e.st.frozen&&e.st.burn&&onBoard('roc')){const b=e.st.burn;delete e.st.frozen;delete e.st.numb;delete e.st.burn;const d=hurt(e,(5+b)*(hasR('crown')?2:1),{pierce:true,kind:'spell'});log(`蒸汽爆裂！雷鸟引动冰与火在 ${e.n} 身上相撞，造成 ${d} 点伤害。`);sfx('fire')}
  if((k==='fear'||k==='curse')&&e.st.fear&&e.st.curse&&onBoard('ghost')&&!(e._fr===S.battle.turn&&k==='curse')){e._fr=S.battle.turn;const d=hurt(e,e.st.curse*2,{pierce:true,kind:'spell'});log(`惊魂！幽灵让恐惧引动 ${e.n} 身上的诅咒，造成 ${d} 点伤害。`)}
 }
 function atkParts(u){const p=[`攻击 ${u.atk}`];if(u.ab==='dryad'&&stN(u,'regen'))p.push(`+ 树精再生 ${Math.min(4,stN(u,'regen'))}`);const sr=stN(u,'str');if(sr)p.push(`+ 力量 ${sr}`);if(stN(u,'insp'))p.push(`+ 鼓舞 ${hasR('banner')&&!u.mon?3:2}`);const rg=stN(u,'rage');if(rg)p.push(`+ 狂怒 ${rg}`);if(rg&&stN(u,'guard'))p.push(`+ 铁血 ${Math.min(6,stN(u,'guard'))}`);if(stN(u,'weak'))p.push('− 虚弱 2');return p}
@@ -1052,7 +1053,7 @@ const ESP={
  ward:{n:'护体',ch:'🛡️',d:'敌方首领获得 8 层护盾'},
  dispel:{n:'驱散',ch:'✨',d:'敌方首领清除身上所有减益'},
  hex:{n:'衰弱咒',ch:'🥀',d:'你攻击最高的单位获得 3 层虚弱',tg:'top'},
- chill:{n:'寒风',ch:'🌬️',d:'冰冻你生命最高的单位',tg:'tough'},
+ chill:{n:'寒风',ch:'🌬️',d:'你生命最高的单位获得 3 层冰冻（冻僵）',tg:'tough'},
  smite:{n:'重击',ch:'🔨',d:'你的英雄受到 6 点伤害'},
  horde:{n:'狗头人突袭',ch:'👥',d:'敌方空着的前排全部站上狗头人（攻击 2，生命 3），不占单位上限'},
 };
@@ -1081,9 +1082,11 @@ function espTarget(B,k){const us=B.p.filter(u=>u&&u.hp>0);if(!us.length)return n
 // A visible banner over the battlefield whenever the enemy commander casts, so its spells are not just a log line.
 function castBanner(B,ic,n){B.castFx={ic,n,at:Date.now()}}
 function castFxHTML(B){const f=B.castFx;if(!f)return '';const el=Date.now()-f.at;if(el>1800)return '';return `<div class="castfx" style="animation-delay:-${el}ms"><span class="ic">${f.ic}</span>${esc(f.n)}</div>`}
-function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear')&&!stN(cmd,'frozen'))castBanner(B,ESP[k].ch,`${cmd.n}施放「${ESP[k].n}」`);
+// Skipping an action because of numbness ends the numbness and uses up 3 frozen stacks.
+function thaw(u){delete u.st.numb;u.st.frozen=Math.max(0,(u.st.frozen||0)-3);if(!u.st.frozen)delete u.st.frozen}
+function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear')&&!stN(cmd,'numb'))castBanner(B,ESP[k].ch,`${cmd.n}施放「${ESP[k].n}」`);
  if(stN(cmd,'fear')){log(`${cmd.n}陷入恐惧，没能施放「${ESP[k].n}」。`);return}
- if(stN(cmd,'frozen')){cmd.st.frozen--;if(cmd.st.frozen<=0)delete cmd.st.frozen;log(`${cmd.n}被冰冻，没能施放「${ESP[k].n}」。`);return}
+ if(stN(cmd,'numb')){thaw(cmd);log(`${cmd.n}冻僵了，没能施放「${ESP[k].n}」。`);return}
  const t=it.tgt&&it.tgt.hp>0&&B.p.includes(it.tgt)?it.tgt:espTarget(B,k);
  if(k==='bolt'){if(t){const d=hurt(t,5,{kind:'power'});log(`敌方施放暗影箭，${t.n} 受到 ${d} 点伤害。`)}}
  else if(k==='volley'){B.p.slice(0,5).forEach(u=>u&&hurt(u,2,{kind:'power'}));log('敌方施放箭雨，你前排的每个单位受到 2 点伤害。')}
@@ -1091,7 +1094,7 @@ function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear')
  else if(k==='ward'){addSt(cmd,'shield',8);log(`${cmd.n}施放护体，获得 8 层护盾。`)}
  else if(k==='dispel'){const gone=DEBUFFS.filter(d=>cmd.st[d]);gone.forEach(d=>delete cmd.st[d]);log(`${cmd.n}施放驱散${gone.length?`，清除了${gone.map(d=>ST[d].n).join('、')}`:'，但身上没有减益'}。`)}
  else if(k==='hex'){if(t){addSt(t,'weak',3);log(`敌方施放衰弱咒，${t.n} 获得 3 层虚弱。`)}}
- else if(k==='chill'){if(t){addSt(t,'frozen',1);log(`敌方施放寒风，${t.n} 被冰冻。`)}}
+ else if(k==='chill'){if(t){addSt(t,'frozen',3);log(`敌方施放寒风，${t.n} 被冻僵。`)}}
  else if(k==='horde'){let c=0;for(let i=0;i<5;i++){if(canPlace(B.e,i,false)){const u=mkUnit('rabble',1);B.e[i]=u;eSpawn(B,u);c++}}log(`狗头人突袭：${c} 个狗头人从地洞里钻出来，涌上敌方前排。`)}
  else if(k==='smite'){S.hero.hp-=6;B.heroFx=(B.heroFx||0)+6;log('敌方施放重击，你的英雄受到 6 点伤害。')}
  cleanup(true)}
@@ -1240,7 +1243,7 @@ function predDmg(u,t){const B=S.battle;let a=effAtk(u);if(!t)return B.etac==='fl
 function intentOf(u){const B=S.battle;if(!B||!u.mon||!hasR('seer'))return '';const i=B.e.indexOf(u);if(i<0)return '';
  if(i>=5&&!u.ranged&&!u.flying){if(u.sick)return '<span class="intent">💤 刚上场，下回合不动</span>';return occ(B.e,i-5,0)?'<span class="intent">待命（前排空出就顶上）</span>':'<span class="intent">下回合走上前排，不攻击</span>'}
  if(u.sick&&!u.charge)return '<span class="intent">💤 刚上场，下回合不攻击</span>';
- if(stN(u,'frozen'))return `<span class="intent">冰冻 ${stN(u,'frozen')} 层，下回合不攻击</span>`;
+ if(stN(u,'numb'))return '<span class="intent">冻僵，下回合不攻击</span>';
  let a=effAtk(u);if(a<=0)return '';const out=[];
  for(const l of lanesOf(u,i)){const t=u.flying?occ(B.p,l,1):(occ(B.p,l,0)||occ(B.p,l,1));
   out.push(`${t?t.n:'英雄'} ${predDmg(u,t)} 点`)}
@@ -1378,7 +1381,7 @@ function playSpell(i,t){
   case 'thunder':{sfx('boss');let n=0;[...B.e,...B.p].forEach(u=>{if(!u||u.hp<=0)return;if(u.ab==='roc'){log('雷鸟在雷暴中安然无恙。');return}hurt(u,6,{pierce:true,kind:'spell'});n++});log(`雷暴劈向整个战场，${n} 个单位各受到 6 点伤害。`);break}
   case 'shatter':{sfx('spell');addSt(T,'sunder',3,true);log(`碎甲术让 ${T.n} 获得破甲。`);break}
   case 'icebreak':case 'volleyp':case 'miasma':case 'doom':{sfx('spell');const id=baseOf(cid);const us=[...new Set(B.e.filter(Boolean))];let n=0;
-   us.forEach(u=>{if(id==='icebreak'&&stN(u,'frozen')){const z=stN(u,'frozen');delete u.st.frozen;hurt(u,4*z,{kind:'spell'});n++}else if(id==='volleyp'&&stN(u,'mark')){hurt(u,4,{kind:'spell'});n++}
+   us.forEach(u=>{if(id==='icebreak'&&stN(u,'frozen')){const z=stN(u,'frozen');delete u.st.frozen;delete u.st.numb;hurt(u,4*z,{kind:'spell'});n++}else if(id==='volleyp'&&stN(u,'mark')){hurt(u,4,{kind:'spell'});n++}
     else if(id==='miasma'&&stN(u,'poison')){hurt(u,stN(u,'poison'),{kind:'dot'});n++}else if(id==='doom'&&stN(u,'curse')){hurt(u,stN(u,'curse')*2,{kind:'dot'});n++}});
    log(`${CARDS[id].n}：命中 ${n} 个敌方单位。`);break}
   case 'shieldbash':case 'bloom':case 'sweep':{sfx('battle');const id=baseOf(cid);let n=0;for(let l=0;l<5;l++){const a=occ(B.p,l,0)||occ(B.p,l,1),t=occ(B.e,l,0)||occ(B.e,l,1)||B.cmd;if(!a||!t)continue;
@@ -1494,7 +1497,7 @@ function onHit(a,t,side,i){const B=S.battle;
  if(a.fireBurn)addSt(t,'burn',1,true);
 }
 async function attackWith(a,side,i){const B=S.battle;
- if(stN(a,'frozen')){a.st.frozen--;if(a.st.frozen<=0)delete a.st.frozen;log(`${a.n} 被冰冻，这回合无法攻击${stN(a,'frozen')?`（还剩 ${stN(a,'frozen')} 层冰冻）`:''}。`);render();await sleep(200);return}
+ if(stN(a,'numb')){thaw(a);log(`${a.n} 冻僵了，这回合无法攻击。`);render();await sleep(200);return}
  const n=stN(a,'swift')||(a.ab==='griffin'&&stN(a,'insp'))?2:1;
  for(const l of lanesOf(a,i))for(let k=0;k<n;k++){const row=side==='p'?B.p:B.e;if(row[i]!==a||a.hp<=0||B.over)break;await strike(a,side,i,l)}
 }
@@ -1515,7 +1518,7 @@ async function strike(a,side,i,lane){
   if(side==='p'&&a.ab==='fwolf'&&t.hp<=0&&!t.isCmd)awaken(a,'击杀敌人');
   surfHit(a,t,side);
   onHit(a,t,side,i);
-  const tFront=foes.indexOf(t)>-1&&foes.indexOf(t)<5;if(!a.ranged&&t.hp>0&&tFront){const why=stN(t,'fear')?'恐惧':stN(t,'frozen')?'冰冻':(side==='e'&&B.tactic==='wall')?'铁壁阵':(side==='p'&&B.etac==='fortify')?'坚守（只顾防守）':'';
+  const tFront=foes.indexOf(t)>-1&&foes.indexOf(t)<5;if(!a.ranged&&t.hp>0&&tFront){const why=stN(t,'fear')?'恐惧':stN(t,'numb')?'冻僵':(side==='e'&&B.tactic==='wall')?'铁壁阵':(side==='p'&&B.etac==='fortify')?'坚守（只顾防守）':'';
    if(why)log(`${t.n} 因${why}没有反击。`);
    else{const ra=effAtk(t)+(t.ab==='pike'?stN(t,'shield'):0)+(t.ab==='irong'?stN(t,'shield')+stN(t,'guard'):0)+(t.ab==='treant'&&t.awoke?stN(t,'guard'):0);if(ra>0){const rp=atkParts(t);if(t.ab==='pike'&&stN(t,'shield'))rp.push(`+ 枪兵护盾 ${stN(t,'shield')}`);if(t.ab==='irong'&&(stN(t,'shield')+stN(t,'guard')))rp.push(`+ 铁炉卫士甲盾 ${stN(t,'shield')+stN(t,'guard')}`);const rd=hurt(a,ra,{src:t});if(t.ab==='pike'&&stN(t,'shield')&&a.hp>0){addSt(a,'frozen',1,true);log(`枪兵的盾面结霜，${a.n} 被冻住。`)}log(`${t.n} 反击 ${a.n}：${[...rp,...HD].join(' ').replace(/ ，/g,'，')}，造成 ${rd} 点伤害${a.hp<=0?'，击杀':''}。`);if(t.drain&&rd>0)healU(t,rd)}}}
  }
@@ -1528,7 +1531,7 @@ function bossDmg(B){const bp=CH().boss;const base=bp.dmg+Math.floor(B.turn/3);re
 async function bossPower(B){
  const bp=CH().boss;const c=B.cmd;
  if(stN(c,'fear')){log(`${bp.n}陷入恐惧，这回合没有施放技能。`);return}
- if(stN(c,'frozen')){c.st.frozen--;if(c.st.frozen<=0)delete c.st.frozen;log(`${bp.n}被冰冻，这回合没有施放技能。`);return}
+ if(stN(c,'numb')){thaw(c);log(`${bp.n}冻僵了，这回合没有施放技能。`);return}
  castBanner(B,{bolt:'🌑',raise:'💀',inferno:'🔥'}[bp.power]||'✨',`${bp.n}施放「${{bolt:'暗影箭',raise:'死亡之触',inferno:'炼狱之火'}[bp.power]||'技能'}」`);render();await sleep(900);
  const dmg=bossDmg(B);const bb=CH().boss.dmg+Math.floor(B.turn/3);const cr=Math.min(stN(c,'curse'),Math.floor(bb/2));
  if(bp.power==='bolt'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}施放暗影箭，你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
