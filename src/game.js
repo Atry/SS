@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.21.0';
+const VERSION='v4.22.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -270,7 +270,7 @@ const TACTICS={
  plagueo:{n:'瘟疫誓约',d:'你施加中毒和诅咒时各多 1 层。代价：你的单位无法被治疗或再生。',fav:['poison','curse']},
  frostp:{n:'寒霜誓约',d:'你冰冻敌人时，它再受到 2 点伤害并获得 1 层破甲。代价：第一回合能量 -1。',fav:['frozen','sunder']},
  hunt:{n:'猎杀',d:'每回合开始，攻击力最高的敌人获得标记；你施加标记时附带 1 层破甲。代价：敌方单位攻击 +1。',fav:['mark','sunder']},
- terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；你施加虚弱时附带 1 层中毒。代价：没用完的能量不会留到下回合。',fav:['fear','curse','weak','poison']},
+ terror:{n:'恐怖统治',d:'你施加恐惧时附带 1 层诅咒和 2 回合虚弱；你施加虚弱时附带 1 层中毒。代价：每回合第一张法术费用 +1。',fav:['fear','curse','weak','poison']},
  wall:{n:'铁壁阵',d:'你的单位上场获得 1 层格挡。代价：你的单位攻击 -1（最低 1），也不会反击。',fav:['shield','guard']},
  holy:{n:'圣誓',d:'每回合开始所有友军获得 1 层护盾，生命最低的友军获得圣佑。代价：不能献祭。',fav:['shield','holy']},
  drums:{n:'战鼓',d:'每回合第一个上场的兵种和它同排相邻的友军获得鼓舞。代价：每回合少抽 1 张。',fav:['insp','str']},
@@ -364,6 +364,10 @@ const MON={
 const MANA={militia:1,archer:1,monk:1,angel:2,nskel:1,ghost:1,vamp:1,nlich:1,whelp:1,frostw:1,bronzed:1,golddr:2,dwarfw:1,xbow:1,smith:1,runep:1,
  dryad:1,druid:1,unicorn:1,ngob:1,orcth:1,nogre:1,roc:1,drummer:1,acolyte:1,sprite:1,hexer:1,chaplain:1,herbal:1,archmage:1};
 Object.entries(MANA).forEach(([k,n])=>{if(CARDS[k])CARDS[k].mana=n});
+// Carrying energy over is an ability, not a default: only while one of these units is on your battlefield does half your unspent energy (at most 3) carry to the next turn.
+const STORE_TXT='储能：在场时，回合结束没用完的能量留一半到下回合（最多 3）';
+['monk','nlich','bronzed','smith','druid','drummer','archmage'].forEach(k=>{const c=CARDS[k];if(c){c.store=1;c.ef=(c.ef?c.ef+'；':'')+STORE_TXT}});
+function canStore(B){return B.p.some(u=>u&&u.hp>0&&CARDS[u.id]&&CARDS[u.id].store)}
 function manaOf(u){const d=CARDS[u.id];return d&&d.mana&&u.hp>0?d.mana:0}
 function fieldMana(B){let t=0;B.p.forEach((u,i)=>{if(u&&B.p.indexOf(u)===i)t+=manaOf(u)});return t}
 // Enemy units are built to last: each one is a problem to solve, not a speed bump.
@@ -703,8 +707,8 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
-<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是 3 加上你场上单位的 ⚡，最多 10 点。⚡ 是兵种的基本属性，和攻击、生命并列，大约一半兵种有。回合结束时没用完的能量，一半（向下取整，最多 3 点）留到下回合。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
-<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，敌人也有能量，规则和你一样：每回合收入 3 加上它场上单位的 ⚡，最多 10 点，没用完的一半留到下回合。敌人按顺序出牌，下一张付不起就停下攒能量。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 4 个单位（炮灰不算）；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
+<p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是 3 加上你场上单位的 ⚡，最多 10 点。⚡ 是兵种的基本属性，和攻击、生命并列，大约一半兵种有。没用完的能量默认作废；场上有带“储能”的兵种时，留一半到下回合（最多 3）。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
+<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，敌人也有能量，规则和你一样：每回合收入 3 加上它场上单位的 ⚡，最多 10 点。敌方首领会攒能量：没用完的全部留到下回合。敌人按顺序出牌，下一张付不起就停下攒能量。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 4 个单位（炮灰不算）；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 function dialogHTML(d){
@@ -953,46 +957,46 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  The ally's cards join this battle's draw pile only; each ally deck shows one way to combine existing cards. */
 const STORY={
  '黑暗领主的先锋':{ally:'炎龙骑士薇拉',cards:['oilpot+','oilpot+','ngob+','ngob+','fire+','fire+','firedrake+','firedrake+','breath+','magma+','ancientred+'],en:5,top:1,lines:[['炎龙骑士薇拉','黑暗领主派来了他的先锋：黑龙、巫妖、巨魔和食人魔。我追了它们三天三夜。'],['炎龙骑士薇拉','跟着我打。先用油罐和哥布林把它们脚下泼满油，再一个火球，整片油都会烧成火海；熔岩巨人在场时火不会熄，远古红龙每咬一口燃烧的敌人，首领就跟着挨烧。我的龙给你提供额外的法力。']]},
- '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
- '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
- '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
- '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
- '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','plague','hexer','hexer'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
- '女妖巢穴':{ally:'游侠队长琳',cards:['flare','flare','dread','hex'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
- '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
- '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','viper'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
- '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','forge'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
- '食人魔部落':{ally:'隐修士',cards:['sword','sword','rain','shieldb'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
- '巫妖墓穴':{ally:'流亡巫医',cards:['dryad','dryad','herbal','herbal'],lines:[['流亡巫医','巫妖在墓穴里布下了法术屏障，咒语在那里会变得很费力。'],['流亡巫医','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
- '黑龙':{ally:'屠龙老兵',cards:['shieldb','shieldb','monk','sanct'],lines:[['屠龙老兵','二十年前我没能杀死它，这次我跟你一起上。'],['屠龙老兵','二十年前我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
- '黑暗领主的要塞':{ally:'村长奥伦',cards:['drummer','drummer','bless','rally','sanct'],lines:[['村长奥伦','全村能拿起武器的人都来了！'],['村长奥伦','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
- '毒蝎窝':{ally:'商队首领萨米尔',cards:['fwolf','fwolf','brazier','brazier'],lines:[['商队首领萨米尔','毒蝎窝就在商路边上，已经毒死了好几匹骆驼。'],['商队首领萨米尔','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
- '流沙墓':{ally:'占星师',cards:['rain','rain','knight'],lines:[['占星师','流沙墓里的木乃伊在等月亮升起。'],['占星师','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
- '沙虫巢穴':{ally:'商队首领萨米尔',cards:['cyclops','wolfr','wolfr','ghost'],lines:[['商队首领萨米尔','沙虫堵住了山脊唯一的缺口。'],['商队首领萨米尔','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
- '怨灵废墟':{ally:'占星师',cards:['ghost','ghost','dknight','flare'],lines:[['占星师','废墟里的怨灵在哭。'],['占星师','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
- '游骑兵营地':{ally:'绿洲德鲁伊',cards:['dryad','dryad','pike','pike'],lines:[['绿洲德鲁伊','游骑兵抢了绿洲的水源。'],['绿洲德鲁伊','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
- '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
- '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','oilpot','shieldb','shieldb'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
- '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','dwarfw','dwarfw'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
- '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
- '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','berserk'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
- '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','sanct','stone'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
- '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
- '地狱犬群':{ally:'逃兵',cards:['pike','pike','paladin','irong'],lines:[['逃兵','地狱犬跑得比马还快，我们的人就是这么被追上的。'],['逃兵','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
- '恶魔斥候':{ally:'猎魔人',cards:['xbow','xbow','mking'],lines:[['猎魔人','斥候守着去西边的路。'],['猎魔人','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
- '恶魔牢营':{ally:'逃兵',cards:['knight','knight','vamp'],lines:[['逃兵','我的骑士团长就关在里面！'],['逃兵','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
- '熔岩祭坛':{ally:'老祭司',cards:['rain','mking','sword'],lines:[['老祭司','熔岩祭坛在给魔王输送火焰。'],['老祭司','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
- '火元素裂隙':{ally:'老祭司',cards:['rain','rain','druid','druid'],lines:[['老祭司','裂隙里的火元素会烧干一切。'],['老祭司','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
- '恶魔营地':{ally:'流亡巫医',cards:['plaguelord','nlich','harvest'],lines:[['流亡巫医','我又来了，这次带着我的老朋友。'],['流亡巫医','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
- '深渊裂口':{ally:'占星师',cards:['dreadking','dread','hex'],lines:[['占星师','裂口里爬出来的东西不该存在于世上。'],['占星师','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
- '魔王卫队':{ally:'矮人工匠',cards:['nogre','nogre','behemoth'],lines:[['矮人工匠','魔王的卫队守着大门的西侧。'],['矮人工匠','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
- '炼狱守卫':{ally:'矮人工匠',cards:['runep','runep','cyclops'],lines:[['矮人工匠','守卫的甲是炼狱里打的。'],['矮人工匠','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
- '深渊领主':{ally:'猎魔人',cards:['oilpot','oilpot','magma'],lines:[['猎魔人','深渊领主守着东南的宝藏。'],['猎魔人','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
- '炼狱之门':{ally:'老祭司',cards:['angel','judge','paladin'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
+ '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','elfarch','elfarch','wolfr','wolfr','oilpot','oilpot','chain'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
+ '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','drummer','drummer','rally','wolfr','wolfr','plague','plague','chain'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
+ '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','shieldb','shieldb','herbal','acolyte','acolyte','rain','rain','chain'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
+ '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','axeman','axeman','xbow','xbow','oilpot','oilpot','chain'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
+ '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','plague','hexer','hexer','viper','viper','plague','hexer','hexer','viper','viper','plague','plague','chain'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
+ '女妖巢穴':{ally:'游侠队长琳',cards:['flare','flare','dread','hex','flare','flare','dread','hex','flare','flare','dread','hex','oilpot','oilpot','chain'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
+ '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','brazier','shieldb','shieldb','oilpot','oilpot','rain','rain','chain'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
+ '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','ngob','ngob','toxfire','viper','plague','plague','chain'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
+ '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','dwarfw','dwarfw','stone','forge','rain','rain','chain'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
+ '食人魔部落':{ally:'隐修士',cards:['sword','sword','rain','shieldb','sword','sword','rain','shieldb','sword','sword','rain','shieldb','flare','flare','chain'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
+ '巫妖墓穴':{ally:'流亡巫医',cards:['dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','dryad','dryad','herbal','herbal','plague','plague','chain'],lines:[['流亡巫医','巫妖在墓穴里布下了法术屏障，咒语在那里会变得很费力。'],['流亡巫医','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
+ '黑龙':{ally:'屠龙老兵',cards:['shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','shieldb','shieldb','monk','sanct','rain','rain','chain'],lines:[['屠龙老兵','二十年前我没能杀死它，这次我跟你一起上。'],['屠龙老兵','二十年前我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
+ '黑暗领主的要塞':{ally:'村长奥伦',cards:['drummer','drummer','bless','rally','sanct','drummer','drummer','bless','rally','sanct','drummer','drummer','oilpot','oilpot','chain'],lines:[['村长奥伦','全村能拿起武器的人都来了！'],['村长奥伦','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
+ '毒蝎窝':{ally:'商队首领萨米尔',cards:['fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','fwolf','fwolf','brazier','brazier','oilpot','oilpot'],lines:[['商队首领萨米尔','毒蝎窝就在商路边上，已经毒死了好几匹骆驼。'],['商队首领萨米尔','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
+ '流沙墓':{ally:'占星师',cards:['rain','rain','knight','rain','rain','knight','rain','rain','flare','flare'],lines:[['占星师','流沙墓里的木乃伊在等月亮升起。'],['占星师','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
+ '沙虫巢穴':{ally:'商队首领萨米尔',cards:['cyclops','wolfr','wolfr','ghost','cyclops','wolfr','wolfr','ghost','wolfr','wolfr','ghost','oilpot','oilpot'],lines:[['商队首领萨米尔','沙虫堵住了山脊唯一的缺口。'],['商队首领萨米尔','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
+ '怨灵废墟':{ally:'占星师',cards:['ghost','ghost','dknight','flare','ghost','ghost','dknight','flare','ghost','ghost','flare','flare','flare'],lines:[['占星师','废墟里的怨灵在哭。'],['占星师','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
+ '游骑兵营地':{ally:'绿洲德鲁伊',cards:['dryad','dryad','pike','pike','dryad','dryad','pike','pike','dryad','dryad','pike','pike','rain','rain'],lines:[['绿洲德鲁伊','游骑兵抢了绿洲的水源。'],['绿洲德鲁伊','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
+ '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','thorns','thorns','fwolf','fwolf','rain','rain'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
+ '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','shieldb','shieldb','ngob','ngob','oilpot','oilpot'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
+ '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','dwarfw','dwarfw','breath','breath','forge','dwarfw','dwarfw','breath','breath','flare','flare'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
+ '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain','axeman','axeman','rain','rain'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
+ '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','dwarfw','dwarfw','smith','berserk','oilpot','oilpot'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
+ '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','sanct','stone','monk','monk','shieldb','sanct','stone','monk','monk','flare','flare'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
+ '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch','elfarch','elfarch','elfarch','elfarch','flare','flare'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
+ '地狱犬群':{ally:'逃兵',cards:['pike','pike','paladin','irong','pike','pike','irong','pike','pike','plague','plague'],lines:[['逃兵','地狱犬跑得比马还快，我们的人就是这么被追上的。'],['逃兵','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
+ '恶魔斥候':{ally:'猎魔人',cards:['xbow','xbow','mking','xbow','xbow','xbow','xbow','flare','flare'],lines:[['猎魔人','斥候守着去西边的路。'],['猎魔人','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
+ '恶魔牢营':{ally:'逃兵',cards:['knight','knight','vamp','vamp','vamp','plague','plague'],lines:[['逃兵','我的骑士团长就关在里面！'],['逃兵','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
+ '熔岩祭坛':{ally:'老祭司',cards:['rain','mking','sword','rain','sword','rain','sword','rain','rain'],lines:[['老祭司','熔岩祭坛在给魔王输送火焰。'],['老祭司','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
+ '火元素裂隙':{ally:'老祭司',cards:['rain','rain','druid','druid','rain','rain','druid','druid','rain','rain','druid','druid','rain','rain'],lines:[['老祭司','裂隙里的火元素会烧干一切。'],['老祭司','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
+ '恶魔营地':{ally:'流亡巫医',cards:['plaguelord','nlich','harvest','nlich','harvest','nlich','harvest','plague','plague'],lines:[['流亡巫医','我又来了，这次带着我的老朋友。'],['流亡巫医','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
+ '深渊裂口':{ally:'占星师',cards:['dreadking','dread','hex','dread','hex','dread','hex','flare','flare'],lines:[['占星师','裂口里爬出来的东西不该存在于世上。'],['占星师','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
+ '魔王卫队':{ally:'矮人工匠',cards:['nogre','nogre','behemoth','nogre','nogre','behemoth','nogre','nogre','oilpot','oilpot'],lines:[['矮人工匠','魔王的卫队守着大门的西侧。'],['矮人工匠','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
+ '炼狱守卫':{ally:'矮人工匠',cards:['runep','runep','cyclops','runep','runep','cyclops','runep','runep','oilpot','oilpot'],lines:[['矮人工匠','守卫的甲是炼狱里打的。'],['矮人工匠','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
+ '深渊领主':{ally:'猎魔人',cards:['oilpot','oilpot','magma','oilpot','oilpot','oilpot','oilpot','flare','flare'],lines:[['猎魔人','深渊领主守着东南的宝藏。'],['猎魔人','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
+ '炼狱之门':{ally:'老祭司',cards:['angel','judge','paladin','angel','judge','rain','rain'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
 function preBattle(o){const st=storyOf(o);if(!st||o.storySeen||G.sim){startBattle(o);return}
-const names=st.cards.map(c=>CARDS[c].n).join('、');
+const names=(()=>{const c={};st.cards.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).map(([k,n])=>CARDS[k].n+(n>1?'×'+n:'')).join('、')})();
  modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3><div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，${st.cards.length} 张盟友卡会洗进你的牌库：${names}${st.en?`；每回合能量 +${st.en}`:''}。战斗结束后它们会离开。</p><div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button></div>`;
  modal.dlg={t:o.name};render()}
 
@@ -1080,7 +1084,7 @@ function autoSlot(row,u,prefLanes){const want=u.wide||!(u.ranged)?0:1;const orde
 function advance(row,side){for(let l=0;l<5;l++){if(occ(row,l,0))continue;const u=row[5+l];if(u&&!u.ranged&&!u.flying&&u.hp>0){row[l]=u;row[5+l]=null;log(`${side==='e'?'敌方 ':''}${u.n} 从后排顶到第 ${l+1} 战线前排。`)}}}
 const ECAP=4; // the enemy never fields more than four units, so each one stays a problem you can read
 const ESPC={horde:4,bolt:3,volley:3,howl:3,ward:3,dispel:2,hex:2,chill:2,smite:3};
-// The enemy grows inside a battle by the same rules as you: income 3 plus what its units on the battlefield produce, at most 10; half the unspent energy carries over (at most 3).
+// The enemy grows inside a battle by the same rules as you: income 3 plus what its units on the battlefield produce, at most 10. Its commander saves up: unspent energy carries over in full (at most 10), so it can reach the expensive card it has shown.
 function itemCost(u){return isSpellItem(u)?ESPC[u.esp]||3:(MON[u.id]||{}).cost||3}
 function eMana(arr){let t=0;arr.forEach((u,i)=>{if(u&&u.hp>0&&arr.indexOf(u)===i)t+=(MON[u.id]||{}).mana||0});return t}
 function eIncome(B,arr){return Math.min(EN_CAP,EN_BASE+eMana(arr||B.e)+(B.etac==='reinforce'?2:0))}
@@ -1094,7 +1098,7 @@ function deploy(B,n,opening){
   if(B.e.filter(u=>u&&!u.fodder).length>=ECAP)break;let i=-1;for(const k in plan){if(plan[k]===u&&canPlace(B.e,+k,u.wide)){i=+k;break}}if(i<0)i=autoSlot(B.e,u,order);if(i<0)break;
   B.reserve.shift();if(!opening)B.een-=itemCost(u);B.e[i]=u;eSpawn(B,u);c++;log(`敌方 ${u.n} 进入第 ${LN(i)+1}${u.wide?'、'+(LN(i)+2):''} 战线${RW(i)?'后排':'前排'}。`)}
  if(!B.reserve.length&&B.loopSeq)B.reserve=B.loopSeq.map(seqItem);
- if(!opening){B.ecarry=Math.min(CARRY_MAX,Math.floor((B.een||0)/2));B.een=0}
+ if(!opening){B.ecarry=Math.min(EN_CAP,B.een||0);B.een=0}
  B.nextPlan=planDeploy(B);
 }
 function drawCards(n){const B=S.battle;for(let k=0;k<n;k++){if(!B.draw.length){if(!B.disc.length)return;B.draw=shuffle(B.disc);B.disc=[];B.fat++;const fd=4*B.fat*B.fat;S.hero.hp-=fd;B.heroFx=(B.heroFx||0)+fd;log(`牌库耗尽，重新洗牌。疲惫：英雄受到 ${fd} 点伤害。`)}if(B.hand.length>=10){B.disc.push(B.draw.pop());continue}B.hand.push(B.draw.pop())}}
@@ -1175,7 +1179,7 @@ function startTurn(){
  log(`—— 第 ${B.turn} 回合 ——`);if(B.kept&&B.kept.length){B.hand.push(...B.kept);B.kept=[]}drawCards(drawN());if(checkEnd()){render();return}render();
 }
 function drawN(){const B=S.battle,T=B.tactic;return Math.max(3,BASE_DRAW+deckBonus(pileN())+(T==='horde'?1:0)-(T==='drums'||T==='pyre'?1:0))}
-function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic==='arcane'&&c.t==='spell'&&B.spells===0)k--;if(B.tactic==='horde'&&c.cost>=4)k++;if(B.etac==='ward'&&c.t==='spell')k++;if(B.tactic==='arcane'&&c.t==='unit'&&B.units===0)k++;return Math.max(0,k)}
+function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic==='arcane'&&c.t==='spell'&&B.spells===0)k--;if(B.tactic==='horde'&&c.cost>=4)k++;if(B.etac==='ward'&&c.t==='spell')k++;if(B.tactic==='arcane'&&c.t==='unit'&&B.units===0)k++;if(B.tactic==='terror'&&c.t==='spell'&&B.spells===0)k++;return Math.max(0,k)}
 function targets(){const B=S.battle;if(B.selCard===null||B.burnOnly)return null;const c=CARDS[B.hand[B.selCard]];
  if(c.t==='unit')return {pSlots:B.p.map((x,i)=>canPlace(B.p,i,c.wide))};
  if(c.tgt==='enemy')return {eSlots:B.e.map(x=>!!x),cmd:true};
@@ -1232,7 +1236,7 @@ function battleHTML(){
 </div></div>
  ${inspHTML()}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side">${B.etac?`<div class="etac eside"><b>敌方战术：${ETAC[B.etac].n}</b><br>${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}<div class="box"><div class="row" style="justify-content:space-between"><span>能量 <b>${B.en}</b></span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button>${B.burnt.length?` · 已献祭 ${B.burnt.length}`:''}</span></div>
-  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}${(()=>{const p=energyParts(B),inc=energyIncome(B);return `下回合能量：3 + 场上单位的 ⚡ ${p.field}${inc<p.base+p.field?`（最多 ${p.cap}）`:''} = ${inc}${B.tactic&&B.tactic!=='terror'&&B.en>1?`，留存 ${Math.min(CARRY_MAX,Math.floor(B.en/2))}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}。<br>敌方下回合能量 ${B.eNextEn||0}（3 + 敌方单位的 ⚡${B.ecarry?` + 留存 ${B.ecarry}`:''}${B.etac==='reinforce'?' + 增援 2':''}）。<br>`})()}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
+  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}${(()=>{const p=energyParts(B),inc=energyIncome(B);return `下回合能量：3 + 场上单位的 ⚡ ${p.field}${inc<p.base+p.field?`（最多 ${p.cap}）`:''} = ${inc}${canStore(B)&&B.en>1?`，储能留存 ${Math.min(CARRY_MAX,Math.floor(B.en/2))}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}。<br>敌方下回合能量 ${B.eNextEn||0}（3 + 敌方单位的 ⚡${B.ecarry?` + 留存 ${B.ecarry}`:''}${B.etac==='reinforce'?' + 增援 2':''}）。<br>`})()}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
   <p class="small mute" style="margin:6px 0 0">${FAC().trait}${(S.relics||[]).length?`<br>宝物：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}`:''}</p>
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
@@ -1466,7 +1470,7 @@ async function bossPower(B){
  sfx('fire');render();await sleep(400);B.p.forEach(u=>u&&(u.fx=0));cleanup();
 }
 async function endTurn(){
- const B=S.battle;if(busy||B.over||!B.tactic)return;busy=true;B.carry=B.tactic==='terror'?0:Math.min(CARRY_MAX,Math.floor(B.en/2));if(B.carry)log(`留下 ${B.carry} 点能量到下回合。`);B.selCard=null;B.burnOnly=false;clearFx();
+ const B=S.battle;if(busy||B.over||!B.tactic)return;busy=true;B.carry=canStore(B)?Math.min(CARRY_MAX,Math.floor(B.en/2)):0;if(B.carry)log(`留下 ${B.carry} 点能量到下回合。`);B.selCard=null;B.burnOnly=false;clearFx();
  {const keep=[];if(B.keep){const idx=B.hand.map((c,k)=>k).sort((a,b)=>CARDS[B.hand[b]].cost-CARDS[B.hand[a]].cost).slice(0,B.keep);idx.forEach(k=>keep.push(B.hand[k]));B.disc.push(...B.hand.filter((c,k)=>!idx.includes(k)));B.keep=0;if(keep.length)log(`伏兵计：保留了 ${keep.map(c=>CARDS[c].n).join('、')}。`)}else B.disc.push(...B.hand);B.hand=[];B.kept=keep}render();await sleep(150);
  for(let i=0;i<10;i++){const u=B.p[i];if(u&&!u.sick&&effAtk(u)>0&&(i<5||u.ranged||u.flying)){await attackWith(u,'p',i);if(B.over)return}}
  tickTurns(B.p);
