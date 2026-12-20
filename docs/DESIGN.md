@@ -16,6 +16,7 @@ Single-file HTML strategy card game (map exploration, town building, card battle
 - **Damage comes from statuses.** Commanders have more HP and armor so plain attacks barely scratch them; every battle should allow at least one turn that deals several times base damage before the commander falls.
 - **Design by plan, not by card.** Each status needs several ways to trigger and several payoffs so its complexity emerges from interactions. A single plan with high base numbers or a high multiplier is not the goal; higher-tier cards earn their place by linking two or more plans so they reinforce each other.
 - **Large decks, many plans.** Decks stay big and support several plans at once. A single-plan deck exists only as the first battle's ally hook; every later ally shows how two plans link.
+- **Several answers per battle.** Each encounter is designed with at least three distinct solutions (different routes). A given deck usually supports only some of them, so a broad deck finds an answer more often; the ally deck supplies one answer the player may lack.
 - **Allies teach and hook.** Each battle opens with a few lines of dialogue giving the reason to fight and introducing an ally whose cards (existing cards) join that battle's draw pile and demonstrate one combination. The first battle's ally carries a complete combo so the player's small starting deck still feels strong.
 - **Touch first.** No hover-only information; tap to inspect.
 - **Readable contrast.** Light text on dark backgrounds or dark text on light backgrounds, checked with `tools/contrast.js`.
