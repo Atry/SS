@@ -1,0 +1,16 @@
+{
+  "name": "throne-and-cards",
+  "private": true,
+  "description": "Throne & Cards: single-file HTML card strategy game prototype",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "sim": "node tools/sim2.js 6",
+    "matrix": "node tools/matrix.js castle 30",
+    "play": "node play/server.js 8401 12345"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0",
+    "playwright-core": "^1.48.0",
+    "@sparticuz/chromium": "^143.0.0"
+  }
+}
