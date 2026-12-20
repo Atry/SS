@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.23.1';
+const VERSION='v4.23.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -201,7 +201,7 @@ defC('chaosd','L',{n:'混沌龙',ch:'混',t:'unit',cost:6,atk:5,hp:11,flying:1,w
 defC('archmage','L',{n:'大贤者',ch:'贤',t:'unit',cost:3,atk:2,hp:6,ranged:1,ef:'在场时，你施加的叠层减益每次额外 +1 层；攻击施加标记',give:['mark'],legend:1});
 defC('regroup','C',{n:'重整',ch:'整',t:'spell',cost:0,tgt:'none',txt:'把其余手牌洗回牌库，然后抽同样数量的牌',give:[]});
 defC('ambush','C',{n:'伏兵计',ch:'伏',t:'spell',cost:0,tgt:'none',txt:'本回合结束时，手牌中费用最高的 2 张保留到下回合',give:[]});
-defC('redeploy','C',{n:'调度',ch:'调',t:'spell',cost:1,tgt:'allyUnit',txt:'目标友军与同一战线另一排互换位置（另一排可以是空的），然后在新位置再触发一次它的上场效果（天使除外）'});
+defC('redeploy','C',{n:'调度',ch:'调',t:'spell',cost:-1,tgt:'allyUnit',txt:'目标友军与同一战线另一排互换位置（另一排可以是空的），然后在新位置再触发一次它的上场效果（天使除外）'});
 defC('arrow','C',{n:'魔法箭',ch:'箭',t:'spell',cost:1,tgt:'enemy',txt:'造成 3 点伤害并施加标记',give:['mark']});
 defC('heal','C',{n:'治疗术',ch:'愈',t:'spell',cost:1,tgt:'ally',txt:'英雄回复 6 点；或友军回复 6 点并获得 2 层再生（中毒时无法治疗）',give:['regen']});
 defC('herbal','C',{n:'草药师',ch:'药',t:'unit',cost:2,atk:1,hp:4,ranged:1,ef:'回合开始：生命最低的友军获得 2 层再生',give:['regen']});
