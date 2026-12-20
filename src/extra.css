@@ -60,8 +60,8 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .ratio{margin:6px 0 10px}.ratio table{border-collapse:collapse;margin-top:4px;font-size:13px}.ratio td{padding:2px 8px;border-bottom:1px solid #0002}.ratio tr.bad td:last-child{color:#a0301f}.ratio tr.ok td:last-child{color:#2f6a2a}
 .cr.lunge-up{animation:lungeUp .45s ease-out;z-index:3;position:relative;box-shadow:0 0 0 3px #ffd75e}
 .cr.lunge-down{animation:lungeDown .45s ease-out;z-index:3;position:relative;box-shadow:0 0 0 3px #ff7a5e}
-@keyframes lungeUp{0%{transform:none}40%{transform:translateY(-38px) scale(1.08)}100%{transform:none}}
-@keyframes lungeDown{0%{transform:none}40%{transform:translateY(38px) scale(1.08)}100%{transform:none}}
+@keyframes lungeUp{0%{transform:none}40%{transform:translate(var(--lx,0px),var(--ly,-38px)) scale(1.08)}100%{transform:none}}
+@keyframes lungeDown{0%{transform:none}40%{transform:translate(var(--lx,0px),var(--ly,38px)) scale(1.08)}100%{transform:none}}
 .cr.tgtd,.cmd.tgtd{box-shadow:0 0 0 3px #ff4a3a,0 0 14px #ff4a3a}
 .cmd.hit{animation:hit .35s}
 .dmg{font-size:22px!important;font-weight:900;animation:rise .9s ease-out forwards}
@@ -116,3 +116,4 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .stat b,.speaker{color:var(--redt)}
 .ratio tr.bad td:last-child{color:var(--redt)}.ratio tr.ok td:last-child{color:var(--greent)}
 .okt{color:var(--greent)}
+.cr.lunge-up,.cr.lunge-down{z-index:20}

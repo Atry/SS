@@ -1106,7 +1106,7 @@ async function strike(a,side,i,lane){
  let t=a.flying?occ(foes,lane,1):(occ(foes,lane,0)||occ(foes,lane,1));
  if(a.flying&&t&&occ(foes,lane,0))log(`${a.n} 飞越前排，直扑后排的 ${t.n}。`);
  if(side==='p'&&!t&&!a.flying&&!a.ranged&&foes.some(Boolean)){let best=null;for(let dd=1;dd<5&&!best;dd++){for(const j of [lane-dd,lane+dd])if(!best)best=occ(foes,j,0)||occ(foes,j,1)}t=best;if(t)log(`${B.cmd.n}被护卫挡住，${a.n} 转而攻击 ${t.n}。`)}
- const rageUsed=stN(a,'rage');let atk=effAtk(a);a.lunge=side==='p'?'up':'down';if(t)t.tgt=1;else if(side==='e')B.heroTgt=1;else B.cmd.tgt=1;render();await sleep(220);
+ const rageUsed=stN(a,'rage');let atk=effAtk(a);a.lunge=side==='p'?'up':'down';B.lungeAt=Date.now();if(t)t.tgt=1;else if(side==='e')B.heroTgt=1;else B.cmd.tgt=1;render();await sleep(220);
  if(!t){
   if(side==='p'){const ap=atkParts(a);atk+=bonusVs(a,B.cmd);const bx=BX;const d=hurt(B.cmd,atk,{pierce:a.ab==='behemoth',src:a});log(`${a.n} 攻击${B.cmd.n}：${[...ap,...bx,...HD].join(' ').replace(/ ，/g,'，')}，造成 ${d} 点伤害。`);onHit(a,B.cmd,side,i);if(a.drain&&d>0){const v=healU(a,d);if(v)log(`${a.n} 吸血回复 ${v} 点。`)}}
   else{const ap=atkParts(a);if(B.etac==='flank'){atk=Math.ceil(atk*1.5);ap.push('× 1.5 包抄')}S.hero.hp-=atk;B.heroFx=(B.heroFx||0)+atk;log(`敌方 ${a.n} ${a.flying?'飞越战线':'面前的战线是空的'}，直接攻击你的英雄：${ap.join(' ')}，造成 ${atk} 点伤害。`);if(B.etac==='flank'){addSt(a,'mark',1,false);log(`${a.n} 包抄时露出破绽（包抄的弱点）。`)}if(a.drain)healU(a,atk)}
@@ -1122,7 +1122,7 @@ async function strike(a,side,i,lane){
  }
  if(rageUsed&&a.st.rage){a.st.rage-=rageUsed;if(a.st.rage<=0)delete a.st.rage}
  sfx('hit');render();await sleep(480);
- [...B.e,...B.p].forEach(u=>u&&(u.fx=0,u.lunge=null,u.tgt=0));B.cmd.fx=0;B.cmd.tgt=0;B.heroTgt=0;
+ [...B.e,...B.p].forEach(u=>u&&(u.fx=0,u.lunge=null,u.tgt=0));B.cmd.fx=0;B.cmd.tgt=0;B.heroTgt=0;B.heroFx=0;
  cleanup();
 }
 function bossDmg(B){const bp=CH().boss;const base=bp.dmg+Math.floor(B.turn/3);return Math.max(0,base-Math.min(stN(B.cmd,'curse'),Math.floor(base/2)))}
@@ -1326,5 +1326,13 @@ G.act=(name,data={})=>{const el={dataset:data};return ACT[name](el,{target:null}
 G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
 app.addEventListener('click',e=>{if(!G.fast){ac();syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
+function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)return;const B=S.battle;
+ const a=document.querySelector('.cr.lunge-up,.cr.lunge-down');if(!a)return;const t=document.querySelector('.cr.tgtd,.cmd.tgtd');
+ const el=Date.now()-(B.lungeAt||0);a.style.animationDelay=`-${Math.min(el,450)}ms`;if(!t)return;
+ const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();let dx=(rt.left+rt.width/2)-(ra.left+ra.width/2),dy=(rt.top+rt.height/2)-(ra.top+ra.height/2);
+ const L=Math.hypot(dx,dy)||1,m=Math.min(L-Math.min(ra.height,rt.height)*0.5,L*0.75);const k=Math.max(20,m)/L;
+ a.style.setProperty('--lx',`${Math.round(dx*k)}px`);a.style.setProperty('--ly',`${Math.round(dy*k)}px`)}
+{const r0=render;render=function(){r0();aimLunge()}}
 render();
 }
+
