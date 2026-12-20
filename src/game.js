@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.16.0';
+const VERSION='v4.16.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -113,7 +113,7 @@ function defC(k,r,o){o.cost=(o.cost||0)+1;CARDS[k]=o;RARITY[k]=r} // every card 
 // ---------- faction cores (town recruits) ----------
 defC('militia','C',{n:'民兵',ch:'兵',t:'unit',f:'castle',cost:1,atk:2,hp:3,price:30,b:'c0',st:3,ef:'上场时，每有一个带鼓舞的同排相邻友军，获得 1 层力量',pay:['insp']});
 defC('pike','C',{n:'枪兵',ch:'枪',t:'unit',f:'castle',cost:2,atk:2,hp:6,armor:1,price:60,b:'c0',st:2,ef:'反击伤害 + 自身护盾层数；带护盾反击时冰冻攻击者',pay:['shield'],give:['frozen']});
-defC('archer','C',{n:'弓手',ch:'弓',t:'unit',f:'castle',cost:2,atk:2,hp:3,ranged:1,price:55,b:'c1',st:2,ef:'攻击施加标记；攻击带标记的目标后，再给它施加标记',pay:['mark'],give:['mark']});
+defC('archer','C',{n:'弓手',ch:'弓',t:'unit',f:'castle',cost:2,atk:2,hp:3,ranged:1,price:55,b:'c1',st:2,ef:'攻击施加标记',pay:['mark'],give:['mark']});
 defC('sword','R',{n:'剑士',ch:'剑',t:'unit',f:'castle',cost:3,atk:4,hp:6,armor:1,price:110,b:'c2',st:2,ef:'攻击冰冻的目标伤害翻倍；攻击 + 自身格挡层数',pay:['frozen','guard']});
 defC('monk','R',{n:'僧侣',ch:'僧',t:'unit',f:'castle',cost:3,atk:2,hp:5,ranged:1,price:110,b:'c3',st:2,ef:'回合开始：同排相邻的友军获得 1 层护盾；带圣佑的友军获得 2 层再生和 1 层护盾',give:['shield','regen'],pay:['holy','regen']});
 defC('judge','E',{n:'审判',ch:'判',t:'spell',f:'castle',cost:3,tgt:'enemy',price:180,b:'c3',txt:'造成 2 点伤害；你场上友军身上的护盾、格挡、力量每有 1 层，鼓舞每有 1 个，再 +1（最多 +14，无视格挡；目标的破甲、标记另外加伤）',pay:['shield','guard','str','insp']});
@@ -168,7 +168,7 @@ defC('runestorm','L',{n:'符文风暴',ch:'暴',t:'spell',f:'dwarf',cost:3,tgt:'
 defC('elfarch','C',{n:'精灵弓手',ch:'精',t:'unit',f:'sylvan',cost:1,atk:1,hp:2,ranged:1,price:30,b:'w0',st:3,ef:'攻击带标记的目标伤害 +2。觉醒（射中带标记的目标）：攻击都会施加标记',give:['mark'],pay:['mark']});
 defC('dryad','C',{n:'树精',ch:'藤',t:'unit',f:'sylvan',cost:2,atk:1,hp:5,price:55,b:'w0',st:2,ef:'回合开始：同排相邻友军获得 1 层再生。攻击 + 自身再生层数（最多 +4）。觉醒（自身再生达到 4 层）：改为给 2 层。攻击让目标所在格变成水',give:['regen'],pay:['regen','shield'],lay:'water'});
 defC('fwolf','C',{n:'林狼',ch:'狼',t:'unit',f:'sylvan',cost:2,atk:3,hp:3,charge:1,price:60,b:'w1',st:2,ef:'攻击中毒的目标伤害 +2。觉醒（击杀一个敌人）：攻击施加 1 层中毒',pay:['poison'],give:['poison']});
-defC('druid','R',{n:'德鲁伊',ch:'德',t:'unit',f:'sylvan',cost:3,atk:2,hp:5,ranged:1,price:120,b:'w2',st:2,ef:'回合开始：每个带再生的其他友军获得 1 层力量（力量已有 2 层的不再增加），站在水上的友军再获得 1 层再生。觉醒（另有 4 个带再生的友军）：改为 3 层。攻击让目标所在格变成水',pay:['regen','water'],lay:'water'});
+defC('druid','R',{n:'德鲁伊',ch:'德',t:'unit',f:'sylvan',cost:3,atk:2,hp:5,ranged:1,price:120,b:'w2',st:2,ef:'回合开始：同排相邻、带再生的友军获得 1 层力量（已有 2 层力量的不再增加）；站在水上的友军再获得 1 层再生。觉醒（另有 4 个带再生的友军）：力量上限改为 3 层。攻击让目标所在格变成水',pay:['regen','water'],lay:'water'});
 defC('unicorn','R',{n:'独角兽',ch:'角',t:'unit',f:'sylvan',cost:3,atk:3,hp:7,charge:1,price:130,b:'w3',st:2,ef:'攻击带标记的目标后，所有友军获得 1 层再生。觉醒（带鼓舞时攻击）：同时给 1 层护盾',pay:['mark','insp']});
 defC('thorns','R',{n:'荆棘缠绕',ch:'荆',t:'spell',f:'sylvan',cost:2,tgt:'enemy',price:140,b:'w3',txt:'目标的中毒翻倍（最多 +6 层），并施加标记',pay:['poison']});
 defC('treant','E',{n:'树人',ch:'树',t:'unit',f:'sylvan',cost:5,atk:4,hp:12,price:250,b:'w4',st:1,ef:'回合开始：若带再生，获得 1 层格挡（最多 4 层）。觉醒（格挡达到 4 层）：反击伤害 + 格挡层数',pay:['regen','guard'],give:['guard']});
@@ -616,6 +616,7 @@ function completeMain(){const st=curStep();S.mainIdx++;
  const lines=[...(st.done||[])];
  if(curStep()&&curStep().k==='boss')lines.push(['旁白',`主线目标更新：${curStep().d}`]);
  rewardAndXp(st.reward,'主线完成：'+st.t,lines);
+ {const nx=curStep();if(nx&&nx.k==='fetch'&&st.k==='talk'&&nx.giver===st.npc&&nx.items.every(k=>S.items[k])){completeMain();return}}
  checkQuests(true)}
 function completeSide(q){S.side[q.id]='done';rewardAndXp(q.reward,'支线完成：'+q.t,q.done)}
 function checkQuests(inner){
@@ -686,9 +687,9 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
-<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
+<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
 <p><b>战斗</b>：每回合抽牌（牌组越大抽得越多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
-<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，每回合只出一张：派一个单位上场，或者施放一个法术。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 3 个单位；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5，所以刚洗完牌时抽得最多。</p>
+<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，每回合只出一张：派一个单位上场，或者施放一个法术。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 3 个单位；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 function dialogHTML(d){
@@ -797,7 +798,7 @@ function townHTML(){
  const spells=Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&S.built[CARDS[c].b]);
  const cnt=countDeck();
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">你的城堡 · ${FAC().n}</h3><span class="stat">金币 <b>${S.gold}</b></span></div>
- <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张（抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，否则抽 4）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
+ <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张（抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>传送：</span>${ps.map(o=>{const g=guardOf(o.x,o.y);return g?`<button disabled>到 ${dirName(o)}的传送门（${o.x},${o.y}）：被「${esc(g.name)}」控制</button>`:`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的传送门（${o.x},${o.y}）</button>`}).join('')}</div>`:''})()}<h3>招募兵种</h3><div class="cards">${units.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price||!S.stock[c],extra:synergyNote(c)+`<span class="price">${CARDS[c].price} 金 · 剩 ${S.stock[c]||0} · 已有 ${cnt[c]||0}</span>`})).join('')}</div>
  ${spells.length?`<h3 style="margin-top:12px">阵营法术</h3><div class="cards">${spells.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price,extra:`<span class="price">${CARDS[c].price} 金 · 已有 ${cnt[c]||0}</span>`})).join('')}</div>`:''}
  <h3 style="margin-top:12px">建筑</h3><div class="blds">${blds}</div>
@@ -891,7 +892,7 @@ let stQuiet=false;
 function addSt(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.isCmd))return;const B=S.battle;e.st=e.st||{};
  if(isDebuff(k)){
   if(e.immune&&e.immune.includes(k)){log(`${e.n} 免疫${ST[k].n}。`);return}
-  if(e.st.holy){e.st.holy--;if(!e.st.holy)delete e.st.holy;e.st.shield=(e.st.shield||0)+1;log(`圣佑为 ${e.n} 抵挡了${ST[k].n}，化作 1 层护盾。`);if(B&&B.etac==='holyward'&&e.mon&&!e.isCmd){const d=hurt(B.cmd,3,{pierce:true,kind:'spell'});log(`圣佑破碎的反噬：${B.cmd.n} 受到 ${d} 点伤害（圣佑的弱点）。`)}return}
+  if(e.st.holy){e.st.holy--;if(!e.st.holy)delete e.st.holy;e.st.shield=(e.st.shield||0)+1;log(`圣佑为 ${e.n} 抵挡了${ST[k].n}，化作 1 层护盾。`);if(B&&B.etac==='holyward'&&e.mon&&!e.isCmd){const d=hurt(B.cmd,3,{pierce:true,kind:'spell'});log(`圣佑破碎的反噬：${d?`${B.cmd.n} 受到 ${d} 点伤害`:`${B.cmd.n} 的护盾挡下了反噬`}（圣佑的弱点）。`)}return}
   if(fromPlayer&&B){if(ST[k].mode==='stack'||ST[k].mode==='decay'||(ST[k].mode==='consume'&&!ST[k].g)){n+=B.sig.spell;if(B.p.some(x=>x&&x.hp>0&&x.ab==='archmage'))n++}const T=B.tactic;if((T==='plagueo'&&(k==='poison'||k==='curse'))||(T==='scorch'&&(k==='burn'||k==='sunder')))n++;if(k==='poison'&&hasR('vial'))n++;if(n<=0)return}
  }else if(k==='regen'&&B&&B.tactic==='plagueo'&&!e.mon&&!e.isCmd)return;
  if(ST[k].mode==='turns')e.st[k]=Math.max(e.st[k]||0,n);else e.st[k]=(e.st[k]||0)+n;
@@ -935,10 +936,10 @@ const STORY={
  '哥布林营地':{ally:'游侠队长琳',cards:['arrow','arrow','flare','scout','scout','elfarch','elfarch','elfarch'],lines:[['村长奥伦','哥布林就在村子东边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我带猎手们跟你去。先用魔法箭或照明弹给目标打上标记，精灵弓手射带标记的目标会更痛，射中后还会觉醒、继续补标记。']]},
  '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手和战吼能鼓舞士气，就看你的人会不会借这股劲。']]},
  '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
- '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍开破了的甲最顺手，弩手射冻住的东西最准。可破甲和冰冻我们都弄不出来，得你来。']]},
+ '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
  '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','plague','hexer','hexer'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
- '女妖巢穴':{ally:'隐修士',cards:['flare','flare','dread','hex'],lines:[['隐修士','女妖受了圣佑的庇护，刀剑很难伤到她们。'],['隐修士','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
- '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能点燃它们。可要让整片油烧起来，还缺一把真正的火。']]},
+ '女妖巢穴':{ally:'游侠队长琳',cards:['flare','flare','dread','hex'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
+ '亡者军团':{ally:'侍僧玛丽',cards:['oilpot','oilpot','brazier','shieldb','shieldb'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
  '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','viper'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
  '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','forge'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
  '食人魔部落':{ally:'隐修士',cards:['sword','sword','rain','shieldb'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
@@ -953,7 +954,7 @@ const STORY={
  '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
  '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','oilpot','shieldb','shieldb'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
  '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','dwarfw','dwarfw'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
- '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍破了甲的敌人最顺手。缺的是电，和让他们破甲的手段。']]},
+ '陵墓守卫':{ally:'绿洲德鲁伊',cards:['rain','rain','axeman','axeman'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
  '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','berserk'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
  '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','sanct','stone'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
  '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
@@ -996,18 +997,18 @@ const ESP={
 };
 const ENC={
  '哥布林营地':{cmd:40,armor:1,seq:['goblin','goblin','goblin','!howl','goblin','darch'],loop:2},
- '狼群':{cmd:40,armor:1,seq:['wolf','goblin','wolf','!howl','goblin','wolf'],loop:2},
- '荒坟':{cmd:36,armor:0,seq:['skel','skel','!bolt','skel','goblin','!ward'],loop:2},
- '山口守军':{cmd:45,armor:1,seq:['golem','darch','orc','!volley','goblin','darch'],loop:2},
- '兽人斥候':{cmd:50,armor:1,seq:['orc','darch','wolf','!hex','orc','wolf'],loop:2},
- '女妖巢穴':{cmd:55,armor:1,open:3,seq:['harpy','harpy','goblin','!ward','harpy','goblin','!hex'],loop:3},
- '亡者军团':{cmd:55,armor:1,seq:['skel','skel','skel','darch','!dispel','skel'],loop:2},
- '巨魔桥头':{cmd:55,armor:1,seq:['troll','wolf','goblin','!ward','troll','wolf'],loop:2},
- '兽人哨所':{cmd:60,armor:2,seq:['orc','orc','darch','!howl','orc','!smite'],loop:2},
- '食人魔部落':{cmd:45,armor:1,seq:['ogre','orc','darch','!volley','ogre','orc'],loop:2},
- '巫妖墓穴':{cmd:60,armor:2,seq:['lich','skel','skel','!chill','!bolt','skel'],loop:2},
- '黑龙':{cmd:50,armor:2,open:2,seq:['dragon','harpy','!smite','harpy','!dispel','harpy'],loop:2},
- '黑暗领主的要塞':{cmd:110,armor:1,open:3,seq:['golem','orc','darch','troll','!howl','harpy','ogre','!ward','orc'],loop:3},
+ '狼群':{cmd:50,armor:1,seq:['wolf','goblin','wolf','!howl','goblin','wolf'],loop:2},
+ '荒坟':{cmd:45,armor:0,seq:['skel','skel','!bolt','skel','goblin','!ward'],loop:2},
+ '山口守军':{cmd:56,armor:1,seq:['golem','darch','orc','!volley','goblin','darch'],loop:2},
+ '兽人斥候':{cmd:62,armor:1,seq:['orc','darch','wolf','!hex','orc','wolf'],loop:2},
+ '女妖巢穴':{cmd:69,armor:1,open:3,seq:['harpy','harpy','goblin','!ward','harpy','goblin','!hex'],loop:3},
+ '亡者军团':{cmd:69,armor:1,seq:['skel','skel','skel','darch','!dispel','skel'],loop:2},
+ '巨魔桥头':{cmd:69,armor:1,seq:['troll','wolf','goblin','!ward','troll','wolf'],loop:2},
+ '兽人哨所':{cmd:75,armor:2,seq:['orc','orc','darch','!howl','orc','!smite'],loop:2},
+ '食人魔部落':{cmd:56,armor:1,seq:['ogre','orc','darch','!volley','ogre','orc'],loop:2},
+ '巫妖墓穴':{cmd:75,armor:2,seq:['lich','skel','skel','!chill','!bolt','skel'],loop:2},
+ '黑龙':{cmd:62,armor:2,open:2,seq:['dragon','harpy','!smite','harpy','!dispel','harpy'],loop:2},
+ '黑暗领主的要塞':{cmd:138,armor:1,open:3,seq:['golem','orc','darch','troll','!howl','harpy','ogre','!ward','orc'],loop:3},
 };
 const encOf=o=>o&&ENC[o.name]||null;
 const isSpellItem=x=>x&&x.esp;
@@ -1126,7 +1127,7 @@ function startTurn(){
   if(u.ab==='runep'){let n=0;[...B.e,B.cmd].forEach(x=>{if(x&&stN(x,'sunder')){addSt(x,'sunder',1,true);n++}});if(n)log(`符文祭司加深了 ${n} 个敌人的破甲。`)}
   if(u.ab==='dryad'){adj(B.p,i).forEach(x=>addSt(x,'regen',u.awoke?2:1))}
   if(u.ab==='herbal'){const w=B.p.filter(x=>x&&x.hp>0).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(w){addSt(w,'regen',2);log(`草药师为 ${w.n} 敷药。`)}}
-  if(u.ab==='druid'){B.p.forEach((x,ix)=>{const f=sfAt('p',ix);if(x&&x.hp>0&&f&&f.k==='water')addSt(x,'regen',1)});const cap=u.awoke?3:2;let n=0;B.p.forEach(x=>{if(x&&x!==u&&x.hp>0&&stN(x,'regen')&&stN(x,'str')<cap){addSt(x,'str',1);n++}});if(n)log(`德鲁伊唤起自然之力：${n} 个带再生的友军获得力量。`)}
+  if(u.ab==='druid'){B.p.forEach((x,ix)=>{const f=sfAt('p',ix);if(x&&x.hp>0&&f&&f.k==='water')addSt(x,'regen',1)});const cap=u.awoke?3:2;let n=0;adj(B.p,i).forEach(x=>{if(x&&x!==u&&x.hp>0&&stN(x,'regen')&&stN(x,'str')<cap){addSt(x,'str',1);n++}});if(n)log(`德鲁伊唤起自然之力：${n} 个带再生的友军获得力量。`)}
   if(u.ab==='treant'){if(stN(u,'regen')&&stN(u,'guard')<4)addSt(u,'guard',1)}
  });
  if(S.faction==='dragon'&&B.turn===1){B.e.slice(0,5).forEach(x=>x&&addSt(x,'weak',1));log('龙威：敌方前排陷入虚弱。')}
@@ -1192,7 +1193,7 @@ function battleHTML(){
 </div></div>
  ${inspHTML()}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side">${B.etac?`<div class="etac eside"><b>敌方战术：${ETAC[B.etac].n}</b><br>${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}<div class="box"><div class="row" style="justify-content:space-between"><span>能量 <b>${B.en}</b>/${h.energy}</span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button>${B.burnt.length?` · 已献祭 ${B.burnt.length}`:''}</span></div>
-  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}牌组 ${S.deck.length} 张，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
+  <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
   <p class="small mute" style="margin:6px 0 0">${FAC().trait}${(S.relics||[]).length?`<br>宝物：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}`:''}</p>
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
@@ -1354,7 +1355,7 @@ function onHit(a,t,side,i){const B=S.battle;
  if(side==='e'){const h=MON[a.id]&&MON[a.id].hit;if(h&&!t.isCmd)addSt(t,h[0],h[1],false);return}
  const foes=B.e;
  switch(a.ab){
-  case 'archer':addSt(t,'mark',a._mk?2:1,true);break;
+  case 'archer':addSt(t,'mark',1,true);break;
   case 'nskel':if(stN(t,'curse')){log('骷髅兵攻击被诅咒的目标，诅咒 +1。');addSt(t,'curse',1,true)}break;
   case 'zombie':if(stN(t,'poison')){log('僵尸攻击中毒的目标，中毒 +2。');addSt(t,'poison',2,true)}else addSt(t,'poison',1,true);break;
   case 'nlich':{const p=stN(t,'poison');if(p&&!t.isCmd){adj(foes,foes.indexOf(t)).forEach(x=>addSt(x,'poison',p,true));log(`巫妖让 ${t.n} 的中毒扩散到两侧。`)}break}
