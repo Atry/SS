@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.46.3</title>
+<title>逐鹿：魔法三国 v5.0.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -389,7 +389,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <div id="app">
 <header>
 <div style="min-height:88vh;display:grid;place-items:center;text-align:center;background:linear-gradient(#2a1d10,#15110c);color:#efe4cc;border-radius:16px;padding:32px 16px">
-<div><h1 style="font-size:72px;color:#f2c14e;font-family:'Ma Shan Zheng',serif;font-weight:400">王座与卡牌</h1>
+<div><h1 style="font-size:72px;color:#f2c14e;font-family:'Ma Shan Zheng',serif;font-weight:400">逐鹿：魔法三国</h1>
 <p style="color:#d9c9a8">探索大地图，经营城镇，用卡牌指挥你的军队。</p></div>
 </div>
 </header>
@@ -397,7 +397,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.46.3';
+const VERSION='v5.0.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -479,22 +479,22 @@ G.music=M;G.playStep=playStep;G.TRACKS=TRACKS;
 
 /* ================= DATA ================= */
 const FACTIONS={
- castle:{n:'城堡',d:'骑士、射手与圣职者，靠护盾、鼓舞和圣佑稳住阵线。',trait:'圣光：每场战斗中，你第一个上场的兵种获得圣佑。',
+ castle:{n:'人族',lord:'曹操',d:'骑士、射手与圣职者，靠护盾、鼓舞和圣佑稳住阵线。',trait:'圣光：每场战斗中，你第一个上场的兵种获得圣佑。',
   start:['militia','militia','militia','militia','pike','pike','archer','archer'],
   builds:[{k:'c0',n:'兵营',cost:0},{k:'c1',n:'射手塔',cost:0},{k:'c2',n:'训练场',cost:250},{k:'c3',n:'修道院',cost:300},{k:'c4',n:'狮鹫巢',cost:360},{k:'c5',n:'马厩',cost:450,req:'c2'},{k:'c6',n:'天使圣殿',cost:800,req:'c3'}]},
- necro:{n:'墓园',d:'不死的军团，让敌人在中毒、诅咒和恐惧中慢慢倒下。',trait:'亡者复苏：每场战斗中，第一个阵亡的友军会以骷髅兵在原地复活。',
+ necro:{n:'亡灵族',lord:'袁绍',d:'不死的军团，让敌人在中毒、诅咒和恐惧中慢慢倒下。',trait:'亡者复苏：每场战斗中，第一个阵亡的友军会以骷髅兵在原地复活。',
   start:['nskel','nskel','nskel','nskel','zombie','zombie','ghost','ghost'],
   builds:[{k:'n0',n:'墓穴',cost:0},{k:'n1',n:'幽魂塔',cost:0},{k:'n2',n:'吸血鬼宅邸',cost:300},{k:'n3',n:'巫妖陵墓',cost:330},{k:'n4',n:'死亡骑士堡',cost:450,req:'n2'},{k:'n5',n:'骨龙崖',cost:800,req:'n3'}]},
- dragon:{n:'龙巢',d:'只有龙。兵种少而贵，全都会飞，越过敌方前排直扑后排和首领。',trait:'龙威：每场战斗第一回合，敌方前排单位陷入虚弱。',
+ dragon:{n:'龙族',lord:'刘备',d:'只有龙。兵种少而贵，全都会飞，越过敌方前排直扑后排和首领。',trait:'龙威：每场战斗第一回合，敌方前排单位陷入虚弱。',
   start:['whelp','whelp','whelp','firedrake','wingbuffet','wingbuffet','dragonroar','dragonroar'],
   builds:[{k:'d0',n:'龙蛋窝',cost:0},{k:'d1',n:'火山巢',cost:0},{k:'d2',n:'冰川洞',cost:250},{k:'d3',n:'铜晶窟',cost:300},{k:'d4',n:'毒沼巢',cost:420,req:'d2'},{k:'d5',n:'金龙峰',cost:800,req:'d3'}]},
- dwarf:{n:'矮人要塞',d:'顽强的矮人工匠与战士，层层格挡，用破甲和冰霜撬开敌人的防线。',trait:'富矿：战斗胜利获得的金币 +30%。',
+ dwarf:{n:'矮人族',lord:'孙坚',d:'顽强的马钧与战士，层层格挡，用破甲和冰霜撬开敌人的防线。',trait:'富矿：战斗胜利获得的金币 +30%。',
   start:['dwarfw','dwarfw','dwarfw','dwarfw','axeman','axeman','xbow','xbow'],
   builds:[{k:'r0',n:'战士大厅',cost:0},{k:'r1',n:'弩手工坊',cost:0},{k:'r2',n:'锻造坊',cost:250},{k:'r3',n:'符文殿',cost:300},{k:'r4',n:'铁炉',cost:420,req:'r2'},{k:'r5',n:'巨像熔炉',cost:800,req:'r3'}]},
- sylvan:{n:'树林',d:'精灵、树精与林中野兽。每个兵种都能在战斗中觉醒，变得更强。',trait:'生生不息：你的兵种上场时获得 1 层再生。树林兵种满足各自条件后觉醒，攻击 +2、生命 +3，能力变强。',
+ sylvan:{n:'精灵族',lord:'公孙渊',d:'精灵、树精与林中野兽。每个兵种都能在战斗中觉醒，变得更强。',trait:'生生不息：你的兵种上场时获得 1 层再生。树林兵种满足各自条件后觉醒，攻击 +2、生命 +3，能力变强。',
   start:['elfarch','elfarch','elfarch','elfarch','dryad','dryad','fwolf','fwolf'],
   builds:[{k:'w0',n:'林间空地',cost:0},{k:'w1',n:'狼穴',cost:0},{k:'w2',n:'德鲁伊石阵',cost:250},{k:'w3',n:'独角兽林',cost:300},{k:'w4',n:'树人谷',cost:420,req:'w2'},{k:'w5',n:'古树圣所',cost:800,req:'w3'}]},
- strong:{n:'据点',d:'蛮族与巨兽，烧穿防线，越打越狂。',trait:'战意：每场战斗第一回合能量 +2。',
+ strong:{n:'蛮族',lord:'马腾',d:'蛮族与巨兽，烧穿防线，越打越狂。',trait:'战意：每场战斗第一回合能量 +2。',
   start:['ngob','ngob','ngob','ngob','wolfr','wolfr','orcth','orcth'],
   builds:[{k:'s0',n:'哥布林营',cost:0},{k:'s1',n:'投石场',cost:0},{k:'s2',n:'食人魔堡',cost:300},{k:'s3',n:'雷鸟巢',cost:400},{k:'s4',n:'独眼巨人洞',cost:420,req:'s2'},{k:'s5',n:'比蒙巢穴',cost:800,req:'s3'}]},
 };
@@ -633,8 +633,8 @@ defC('doom','R',{n:'厄运',ch:'厄',t:'spell',cost:2,tgt:'none',txt:'所有带�
 defC('bloom','R',{n:'荆棘绽放',ch:'荆',t:'spell',cost:2,tgt:'none',txt:'每个带再生的友军让同一战线的敌人（战线空着就打敌方首领）受到它再生层数 ×2 的伤害',pay:['regen']});
 defC('sweep','R',{n:'横扫',ch:'扫',t:'spell',cost:2,tgt:'none',txt:'每个带力量或鼓舞的友军对同一战线的敌人（战线空着就打敌方首领）造成等于它攻击力的伤害',pay:['str','insp']});
 // Reward for beating the chapter-1 boss: a neutral unit that carries into the next chapters. Never offered in shops or loot.
-defC('djinn','L',{n:'沙暴巨灵',ch:'灵',t:'unit',cost:6,atk:15,hp:22.5,legend:1,bossOnly:1,ef:'攻击时，目标前后左右的敌方单位也受到同样的伤害。曾被巫妖王封在陵墓里，击败巫妖王后加入你的队伍'});
-defC('titan','L',{n:'觉醒的石巨人',ch:'巨',t:'unit',cost:5,atk:10,hp:25,legend:1,bossOnly:1,ef:'曾被黑暗领主锁在山中，击败黑暗领主后加入你的队伍'});
+defC('djinn','L',{n:'沙暴巨灵',ch:'灵',t:'unit',cost:6,atk:15,hp:22.5,legend:1,bossOnly:1,ef:'攻击时，目标前后左右的敌方单位也受到同样的伤害。曾被张让封在宫中，击败张让王后加入你的队伍'});
+defC('titan','L',{n:'觉醒的石巨人',ch:'巨',t:'unit',cost:5,atk:10,hp:25,legend:1,bossOnly:1,ef:'曾被张角用符咒锁在山中，击败张角后加入你的队伍'});
 // Ground that spreads by itself: each of these covers several enemy cells at once, so a ground combo does not depend on one exact cell.
 defC('mire','C',{n:'沼泽术',ch:'沼',t:'spell',cost:1,tgt:'ecell',txt:'选一个敌方格子（可以是空格），它和相邻的敌方格子变成毒沼',give:['poison']});
 defC('flood','C',{n:'洪流',ch:'洪',t:'spell',cost:1,tgt:'ecell',txt:'选一个敌方格子（可以是空格），它和相邻的敌方格子变成水'});
@@ -713,9 +713,9 @@ const ETAC={
 };
 // hand-designed enemy tactics per encounter: chapter 1 teaches one at a time
 const ETAC_AT={
- '荒坟':'fortify','兽人斥候':'flank','女妖巢穴':'holyward','亡者军团':'reinforce','巨魔桥头':'regen','兽人哨所':'siege','食人魔部落':'shieldwall','巫妖墓穴':'ward','黑龙':'cleanse',
- '毒蝎窝':'frenzy','流沙墓':'regen','怨灵废墟':'holyward','游骑兵营地':'siege','失落神庙':'ward','沙丘伏兵':'flank','巫妖前哨':'cleanse','陵墓守卫':'fortify','沙暴巨虫':'shieldwall',
- '小鬼与地狱犬':'frenzy','地狱犬群':'flank','恶魔牢营':'fortify','熔岩祭坛':'regen','火元素裂隙':'ward','恶魔营地':'siege','深渊裂口':'reinforce','魔王卫队':'holyward','炼狱守卫':'cleanse','深渊领主':'frenzy'};
+ '颍川古冢':'fortify','宛城斥候':'flank','卧牛山':'holyward','下曲阳':'reinforce','曲阳桥头':'regen','汝南营':'siege','西华寨':'shieldwall','地公坛':'ward','黑山':'cleanse',
+ '西园':'frenzy','北邙山陵':'regen','永乐宫':'holyward','上林苑':'siege','白马寺':'ward','平乐观':'flank','北宫':'cleanse','黄门北寺':'fortify','小平津':'shieldwall',
+ '酸枣':'frenzy','陈留':'flank','荥阳':'fortify','洛阳宗庙':'regen','洛阳火海':'ward','渑池':'siege','华阴':'reinforce','长安城门':'holyward','飞熊军大营':'cleanse','虎牢关':'frenzy'};
 const BOSS_ETAC=[null,null,'fortify'];
 function eSpawn(B,u){if(!u||u._sp)return;u._sp=1;const T=B.etac;if(B.tactic==='hunt'&&!B.reserve.includes(u)&&!u._hb){u._hb=1}
  if(T==='shieldwall')u.st.shield=(u.st.shield||0)+2;
@@ -771,11 +771,15 @@ const MON={
  hound:{n:'地狱犬',ch:'犬',atk:5,hp:5,charge:1},
  firelem:{n:'火元素',ch:'焰',atk:4,hp:6,ranged:1,hit:['burn',2],ht:'攻击施加 2 层燃烧'},
  demon:{n:'恶魔',ch:'恶',atk:6,hp:10,armor:1},
- golem:{n:'石像守卫',ch:'石',wide:1,atk:1,hp:40,armor:2,ht:'血极厚，会堵住战线'},
- colossus:{n:'沙之巨像',ch:'像',wide:1,atk:3,hp:60,armor:1,ht:'血极厚，会堵住战线'},
- gatekeeper:{n:'地狱守门者',ch:'门',wide:1,atk:4,hp:90,armor:2,ht:'血极厚，会堵住战线'},
+ golem:{n:'黄巾力士',ch:'石',wide:1,atk:1,hp:40,armor:2,ht:'血极厚，会堵住战线'},
+ colossus:{n:'洛阳铜人',ch:'像',wide:1,atk:3,hp:60,armor:1,ht:'血极厚，会堵住战线'},
+ gatekeeper:{n:'飞熊军',ch:'门',wide:1,atk:4,hp:90,armor:2,ht:'血极厚，会堵住战线'},
+ ytdao:{n:'黄巾道士',ch:'道',atk:3,hp:4,ranged:1,hit:['curse',1],ht:'攻击施加 1 层诅咒'},
+ zhoucang:{n:'周仓',ch:'仓',atk:5,hp:8,charge:1,ht:'冲锋'},
+ xiyuan:{n:'西园禁军',ch:'禁',atk:3,hp:7,armor:1,hit:['sunder',1],ht:'攻击施加破甲'},
+ xianzhen:{n:'陷阵营',ch:'陷',atk:6,hp:10,armor:1,hit:['sunder',1],ht:'攻击施加破甲'},
  rabble:{n:'狗头人',ch:'狗',atk:2,hp:3,ht:'一次来一大群，不占敌方的单位上限'},
- pitlord:{n:'深渊领主',ch:'渊',atk:8,hp:15,armor:2,hit:['sunder',1],ht:'攻击施加破甲'},
+ pitlord:{n:'西凉铁骑',ch:'渊',atk:8,hp:15,armor:2,hit:['sunder',1],ht:'攻击施加破甲'},
 };
 
 // ---- energy output: a basic unit attribute like attack and health ----
@@ -793,12 +797,12 @@ function canStore(B){return B.p.some(u=>u&&u.hp>0&&CARDS[u.id]&&CARDS[u.id].stor
 function manaOf(u){const d=CARDS[u.id];return d&&d.mana&&u.hp>0?d.mana:0}
 function fieldMana(B){let t=0;B.p.forEach((u,i)=>{if(u&&B.p.indexOf(u)===i)t+=manaOf(u)});return t}
 // Enemy units are built to last: each one is a problem to solve, not a speed bump.
-const MCOST={rabble:1,goblin:2,wolf:2,skel:2,harpy:2,darch:2,orc:3,troll:4,ogre:5,lich:4,dragon:7,scorp:2,mummy:3,worm:5,nomad:2,wraith:3,imp:2,hound:3,firelem:4,demon:5,golem:5,colossus:6,gatekeeper:7,pitlord:6};
+const MCOST={ytdao:3,zhoucang:4,xiyuan:3,xianzhen:5,rabble:1,goblin:2,wolf:2,skel:2,harpy:2,darch:2,orc:3,troll:4,ogre:5,lich:4,dragon:7,scorp:2,mummy:3,worm:5,nomad:2,wraith:3,imp:2,hound:3,firelem:4,demon:5,golem:5,colossus:6,gatekeeper:7,pitlord:6};
 const MMANA={goblin:1,skel:1,darch:1,nomad:1,imp:1,mummy:1,wraith:1,lich:2};
 Object.entries(MON).forEach(([k,m])=>{if(MCOST[k]>=3)m.atk+=1;if(k!=='rabble')m.hp=Math.round(m.hp*(m.wide?1.5:2));if(!m.wide&&m.cost>=3)m.armor=(m.armor||0)+1;m.cost=MCOST[k]||3;m.mana=MMANA[k]||0});
 // ---- emoji icons (replace single-character glyphs) ----
 const EMO_C={"militia": "🧑‍🌾", "pike": "🔱", "archer": "🏹", "sword": "⚔️", "monk": "🧘", "judge": "⚖️", "griffin":"🦅|🦁", "knight": "🏇", "angel": "👼", "nskel": "💀", "zombie": "🧟", "ghost": "👻", "vamp": "🧛", "nlich": "🧙‍♂️", "harvest": "🌙", "dknight": "☠️", "bdragon":"🐉|🦴", "ngob": "👺", "wolfr":"🐺|🏇", "orcth": "🪨", "nogre": "👹", "roc":"🦅|⚡", "cyclops": "👁️", "detonate": "💥", "behemoth": "🦏", "paladin": "🛡️", "warbanner": "🚩", "plaguelord": "🦠", "dreadking": "👑", "magma": "🌋", "hunterk": "🎯", "whelp":"🐲|🥚", "firedrake":"🐉|🔥", "frostw":"🐉|❄️", "bronzed":"🐉|🥉", "breath": "🌬️", "greendr":"🐉|🧪", "golddr":"🐲|👑", "ancientred":"🐉|🌋", "dragonrage": "💢", "dwarfw": "⛏️", "axeman": "🪓", "xbow": "🎯", "smith": "🔨", "runep": "🔮", "forge": "⚒️", "irong": "🏰", "rgolem": "🗿", "mking": "⛰️", "runestorm": "🌀", "elfarch": "🧝", "dryad": "🌿", "fwolf":"🐺|🌿", "druid": "🍃", "unicorn": "🦄", "thorns": "🌵", "treant": "🌳", "ancientt": "🌲", "fqueen": "👸", "elfking": "🤴", "warhound": "🐕", "merc": "💰", "viper": "🐍", "drummer": "🥁", "acolyte": "🕯️", "shieldb": "🛡️", "sprite": "🧊", "brazier": "🔥", "hexer": "🪄", "assassin": "🗡️", "alchem": "⚗️", "fgiant": "🥶", "chaplain": "📿", "berserk": "😡", "witch": "🧪", "scout": "🧭", "elemental": "🌪️", "warlord": "🎖️", "nightm": "🐴", "chaosd":"🐉|🌈", "archmage": "🧙", "regroup": "🔄", "ambush": "🌾", "redeploy": "↕️", "arrow": "✨", "heal": "💚", "herbal": "🌱", "haste": "💨", "bless": "🙏", "frost": "🧊", "stone": "🪨", "shatter": "🔨", "flare": "🎆", "dread": "😱", "fire": "☄️", "plague": "☣️", "hex": "🕸️", "toxfire": "🧨", "rally": "📯", "muster": "🎺", "sanct": "✝️", "chain": "⚡", "blizzard": "🌨️", "thunder": "🌩️", "apoc": "☢️"};const EMO_M={"goblin": "👺", "wolf": "🐺", "skel": "💀", "harpy": "🦅", "darch": "🏹", "orc": "👹", "troll": "🧌", "ogre": "👹", "lich": "🧙‍♂️", "dragon":"🐉|🌑", "scorp": "🦂", "mummy": "🧟", "worm": "🪱", "nomad": "🐫", "wraith": "👻", "imp": "😈", "hound": "🐕", "firelem": "🔥", "demon": "👿", "golem": "🗿", "colossus": "🗿", "gatekeeper": "🚪", "pitlord": "😈"};
-Object.assign(EMO_C,{wingbuffet:'🪽',dragonroar:'🗯️',mire:'🫧',flood:'🌊',iceplain:'❄️',ember:'🔥',djinn:'🌪️',titan:'⛰️',icebreak:'🧊',volleyp:'🎯',shieldbash:'🛡️',spark:'🌩️',miasma:'🌫️',doom:'☠️',bloom:'🌹',sweep:'🌀'});EMO_M.rabble='🐕';
+Object.assign(EMO_C,{wingbuffet:'🪽',dragonroar:'🗯️',mire:'🫧',flood:'🌊',iceplain:'❄️',ember:'🔥',djinn:'🌪️',titan:'⛰️',icebreak:'🧊',volleyp:'🎯',shieldbash:'🛡️',spark:'🌩️',miasma:'🌫️',doom:'☠️',bloom:'🌹',sweep:'🌀'});EMO_M.rabble='🐕';Object.assign(EMO_M,{ytdao:'🧙',zhoucang:'🧔',xiyuan:'💂',xianzhen:'🛡️'});
 Object.keys(EMO_C).forEach(k=>{if(CARDS[k])CARDS[k].ch=EMO_C[k]});Object.keys(EMO_M).forEach(k=>{if(MON[k])MON[k].ch=EMO_M[k]});
 const KW=d=>[d.wide?'大型':'',d.armor?'坚韧'+d.armor:'',d.ranged?'远程':'',d.flying?'飞行':'',d.charge?'冲锋':'',d.pray?'祈祷':'',d.drain?'吸血':''].filter(Boolean).join(' · ');
 const KWHELP={'大型':'占据相邻两条战线的前排；同时攻击两条战线，两条战线的敌人也都能打它','坚韧':'单位天生的属性，受到的每次伤害减少该数值，不会消失','远程':'攻击对面单位时不受反击','飞行':'越过前排，直接攻击对面后排；后排空了就打首领或英雄','冲锋':'上场当回合即可攻击','再生':'回合开始回复等于层数的生命','祈祷':'每回合开始时英雄回复 1 点生命','吸血':'造成伤害时为自己回复等量生命'};
@@ -807,7 +811,7 @@ const LEVELXP=[0,12,30,55,85,125,175,240,320,420,540,680,840,1020,1220,1450];
 /* ================= CHAPTERS ================= */
 const mk=list=>{let id=0;return list.map(([x,y,type,extra])=>({id:id++,x,y,type,...(extra||{})}))};
 const CHAPTERS=[
-{name:'第一章 · 边境的阴影',short:'第一章',theme:'th1',limit:60,cmdBase:16,cmdPer:4,growth:w=>Math.min(2,Math.floor((w-1)/2)),start:[1,2],gold:350,
+{name:'第一章 · 黄巾之乱',short:'第一章',theme:'th1',limit:60,cmdBase:16,cmdPer:4,growth:w=>Math.min(2,Math.floor((w-1)/2)),start:[1,2],gold:350,
  terrain:[
  "..f...m....w....",
  "......m.f..w..f.",
@@ -821,48 +825,48 @@ const CHAPTERS=[
  "......m..f.w..f.",
  ".f...fm....w....",
  "......m....w...."],
- boss:{n:'黑暗领主',power:'bolt',dmg:2,armor:1,immune:[],desc:'格挡 1。每回合对你的英雄施放暗影箭，伤害从 2 点起每三回合 +1。首领身上每层诅咒使技能伤害 -1，被恐惧时停手一回合。'},
+ boss:{n:'天公将军 张角',power:'bolt',dmg:2,armor:1,immune:[],desc:'格挡 1。每回合对你的英雄降下天雷，伤害从 2 点起每三回合 +1。首领身上每层诅咒使技能伤害 -1，被恐惧时停手一回合。'},
  objs:()=>mk([
   [1,1,'town'],
-  [14,10,'castle',{key:'boss',name:'黑暗领主的要塞',army:['golem','orc','darch','troll','harpy','ogre','orc'],cmd:120,boss:1}],
+  [14,10,'castle',{key:'boss',name:'广宗城',army:['golem','orc','darch','troll','harpy','ogre','orc'],cmd:120,boss:1}],
   [4,1,'mine'],[1,8,'mine'],[8,3,'mine'],[10,9,'mine'],[13,11,'mine'],
   [0,5,'chest'],[5,11,'chest'],[10,0,'chest'],[7,11,'chest'],[12,0,'chest'],[15,11,'chest'],
   [4,9,'shrine'],[9,7,'shrine'],[12,4,'shrine'],[3,6,'well'],[7,8,'well'],
   [0,11,'altar',{kind:'energy'}],[15,6,'altar',{kind:'hp'}],
   [7,6,'portal',{key:'pt1',req:'pass1'}],[12,10,'portal',{key:'pt2',req:'bridge'}],
-  [11,8,'gate',{key:'bridge',name:'断桥',needStep:4,lock:'桥被黑暗领主的结界封住了。完成主线、取回圣光之杯后，结界才会消散。'}],
-  [0,2,'npc',{key:'elder',name:'村长奥伦',ch:'👴',line:'愿圣光保佑你，领主大人。'}],
-  [9,1,'npc',{key:'hermit',name:'隐修士',ch:'🧓',line:'黑暗领主的结界只有圣物才能打破。'}],
-  [2,10,'npc',{key:'miner',name:'矿工头领',ch:'👷',line:'金子不会自己跑进你的口袋。'}],
-  [10,11,'item',{key:'relic',name:'圣光之杯',ch:'🏆'}],
-  [1,9,'monster',{key:'goblins',name:'哥布林营地',army:['goblin','goblin','goblin']}],
-  [3,3,'monster',{key:'vanguard',name:'黑暗领主的先锋',army:['dragon','lich','troll','ogre'],elite:1}],
-  [2,7,'monster',{key:'wolves',name:'狼群',army:['wolf','goblin','goblin']}],
-  [5,8,'monster',{name:'荒坟',army:['skel','skel','goblin']}],
-  [6,5,'monster',{key:'pass1',name:'山口守军',army:['golem','orc','darch','goblin']}],
-  [8,5,'monster',{name:'兽人斥候',army:['orc','wolf','darch']}],
-  [7,2,'monster',{name:'女妖巢穴',army:['harpy','harpy','goblin','goblin'],elite:1}],
-  [9,11,'monster',{name:'亡者军团',army:['skel','skel','skel','darch']}],
-  [10,10,'monster',{name:'巨魔桥头',army:['troll','wolf','goblin']}],
-  [13,2,'monster',{name:'兽人哨所',army:['orc','orc','darch']}],
-  [14,5,'monster',{name:'食人魔部落',army:['ogre','orc','darch']}],
-  [14,8,'monster',{name:'巫妖墓穴',army:['lich','skel','skel']}],
-  [15,0,'monster',{key:'bdragon1',name:'黑龙',army:['dragon','harpy'],elite:1}],
-  [10,2,'npc',{key:'veteran',name:'屠龙老兵',ch:'💂',line:'那条黑龙还盘踞在东北角的山顶上。'}],
+  [11,8,'gate',{key:'bridge',name:'漳水桥',needStep:4,lock:'桥被张角的符水结界封住了。完成主线、取回照妖宝镜后，结界才会消散。'}],
+  [0,2,'npc',{key:'elder',name:'张世平',ch:'👴',line:'主公，我们的马匹和钱粮都愿意献给义军。'}],
+  [9,1,'npc',{key:'hermit',name:'卢植',ch:'🧓',line:'张角的妖术只有宝镜能破。'}],
+  [2,10,'npc',{key:'miner',name:'苏双',ch:'👷',line:'金子不会自己跑进你的口袋。'}],
+  [10,11,'item',{key:'relic',name:'照妖宝镜',ch:'🏆'}],
+  [1,9,'monster',{key:'goblins',name:'涿县外营',army:['goblin','goblin','goblin']}],
+  [3,3,'monster',{key:'vanguard',name:'大兴山',army:['dragon','ytdao','troll','ogre'],elite:1}],
+  [2,7,'monster',{key:'wolves',name:'青州城下',army:['wolf','goblin','goblin']}],
+  [5,8,'monster',{name:'颍川古冢',army:['skel','skel','goblin']}],
+  [6,5,'monster',{key:'pass1',name:'长社关',army:['golem','orc','darch','goblin']}],
+  [8,5,'monster',{name:'宛城斥候',army:['orc','wolf','darch']}],
+  [7,2,'monster',{name:'卧牛山',army:['zhoucang','harpy','goblin','goblin'],elite:1}],
+  [9,11,'monster',{name:'下曲阳',army:['skel','skel','skel','darch']}],
+  [10,10,'monster',{name:'曲阳桥头',army:['troll','wolf','goblin']}],
+  [13,2,'monster',{name:'汝南营',army:['orc','orc','darch']}],
+  [14,5,'monster',{name:'西华寨',army:['ogre','orc','darch']}],
+  [14,8,'monster',{name:'地公坛',army:['lich','skel','skel']}],
+  [15,0,'monster',{key:'bdragon1',name:'黑山',army:['dragon','harpy'],elite:1}],
+  [10,2,'npc',{key:'veteran',name:'皇甫嵩',ch:'💂',line:'黑山上盘踞着一条黑龙，张燕那伙贼就靠它称霸太行。'}],
  ]),
- intro:[['旁白','边境的村庄接连遭到袭击。夜里，东南方的要塞亮起了紫色的火光——黑暗领主回来了。'],['你','我是这片土地的领主。西边的村子离城堡最近，先去看看。东边的山口和河上的桥，迟早要拿下来。']],
- outro:[['旁白','黑暗领主倒在要塞的废墟中。临死前，他冷笑着说：“沙海里的那位……会替我讨回这笔账。”'],['你','沙海？看来事情还没有结束。']],
+ intro:[['旁白', '中平元年，张角以《太平要术》聚众三十六方，头裹黄巾，号称“苍天已死，黄天当立”。魔法大陆各族的主公纷纷起兵讨贼。'], ['你', '我军初到涿县。马商张世平就在城南，先去问问。东边的长社关和漳水上的桥，迟早要拿下来。']],
+ outro:[['旁白', '张角病死在广宗城中，黄巾大势已去。临终前他望着洛阳的方向冷笑：“宫中那些阉人……比我更可怕。”'], ['你', '洛阳？看来乱世才刚刚开始。']],
  main:[
-  {k:'talk',npc:'elder',t:'拜访村长',d:'到城堡南边的村庄，与村长奥伦交谈。',reward:{relicKey:'phoenix'},done:[['村长奥伦','这根不死鸟之羽是村里代代相传的宝物，请您收下。您战败时它能让您复活一次，但用过就会化为灰烬。'],['村长奥伦','领主大人！黑暗领主的先锋军堵住了山谷口，我们出不去。幸好炎龙骑士薇拉昨晚到了村里，她愿意助您一战。'],['村长奥伦','等打通了山谷，还有哥布林和狼群天天来抢粮食，求您也赶走它们！']]},
-  {k:'defeat',targets:['goblins','wolves'],t:'保卫村庄',d:'消灭城堡附近的哥布林营地和狼群。',reward:{gold:150},done:[['村长奥伦','太好了！听说东边山口后面住着一位隐修士，他知道黑暗领主的秘密。山口有兽人把守，您要小心。']]},
-  {k:'talk',npc:'hermit',t:'寻找隐修士',d:'击败山口守军，进入中部，找到北边的隐修士。',done:[['隐修士','黑暗领主用结界封住了河上的桥。中部东南角的古墓里有“圣光之杯”，它能打破结界。']]},
-  {k:'fetch',items:['relic'],giver:'hermit',t:'取回圣光之杯',d:'到中部东南角取回圣光之杯，交给隐修士。',reward:{maxHp:5,xp:20,relicKey:'seer'},done:[['隐修士','圣杯的光芒驱散了结界，河上的桥已经可以通行。'],['隐修士','再带上这只先知之眼吧。有了它，你能看清每个敌人下回合会造成多少伤害，以及敌方援军会从哪里进场。'],['旁白','你感到一股暖流，生命上限 +5。']]},
-  {k:'boss',t:'击败黑暗领主',d:'过桥进入东部，攻入东南角的要塞，击败黑暗领主。'},
+  {k:'talk',npc:'elder',t:'拜访张世平',d:'到城堡南边，与马商张世平交谈。',reward:{relicKey:'phoenix'},done:[['张世平', '这根不死鸟之羽是我家祖传的宝物，请主公收下。战败时它能让您复活一次，但用过就会化为灰烬。'], ['张世平', '黄巾先锋程远志堵住了大兴山的山口，我们出不去。幸好祝融夫人昨晚到了，她愿意助您一战。'], ['张世平', '等打通了山口，涿县外营和青州城下的黄巾天天来抢粮，求主公也赶走他们！']]},
+  {k:'defeat',targets:['goblins','wolves'],t:'保卫涿县',d:'消灭城堡附近的涿县外营和青州城下的黄巾。',reward:{gold:150},done:[['张世平', '太好了！听说长社关后面驻着中郎将卢植，他知道张角妖术的秘密。关上有黄巾把守，主公要小心。']]},
+  {k:'talk',npc:'hermit',t:'寻找卢植',d:'击败长社关的黄巾，进入中部，找到北边的卢植。',done:[['卢植', '张角用符水结界封住了漳水上的桥。中部东南角的古墓里有一面照妖宝镜，能破他的妖术。']]},
+  {k:'fetch',items:['relic'],giver:'hermit',t:'取回照妖宝镜',d:'到中部东南角取回照妖宝镜，交给卢植。',reward:{maxHp:5,xp:20,relicKey:'seer'},done:[['卢植', '宝镜照处，结界消散，漳水桥已经可以通行。'], ['卢植', '再带上这只先知之眼吧。有了它，你能看清每个敌人下回合会造成多少伤害，以及敌方援军会从哪里进场。'], ['旁白', '你感到一股暖流，生命上限 +5。']]},
+  {k:'boss',t:'击败张角',d:'过桥进入东部，攻入东南角的广宗城，击败天公将军张角。'},
  ],
- side:[{id:'mines',giver:'miner',k:'mines',t:'金矿争夺',d:'占领地图上全部 5 座金矿。',reward:{gold:250,xp:15,relic:1},offer:[['矿工头领','这一带有五座金矿，打仗以后全荒废了。您要是能都拿下，我们有一件祖传的宝物相赠。']],done:[['矿工头领','五座矿都开工了！这件宝物请收下。']]},
-  {id:'blackdragon',giver:'veteran',k:'defeat',targets:['bdragon1'],t:'屠龙',d:'过河后到地图东北角，击败黑龙。',reward:{gold:300,xp:25,relic:1},offer:[['屠龙老兵','年轻时我和战友去讨伐东北角山顶的黑龙，只有我一个人活着回来。'],['屠龙老兵','它浑身鳞甲，还能飞越前排。您要是能替战友们报仇，我把当年的宝物送给您。']],done:[['屠龙老兵','黑龙死了？好，好……战友们可以安息了。这件宝物请收下。']]}],
+ side:[{id:'mines',giver:'miner',k:'mines',t:'金矿争夺',d:'占领地图上全部 5 座金矿。',reward:{gold:250,xp:15,relic:1},offer:[['苏双', '这一带有五座金矿，黄巾作乱后全荒废了。主公要是能都拿下，我们有一件祖传的宝物相赠。']],done:[['苏双', '五座矿都开工了！这件宝物请收下。']]},
+  {id:'blackdragon',giver:'veteran',k:'defeat',targets:['bdragon1'],t:'黑山屠龙',d:'过河后到地图东北角，击败黑山的黑龙。',reward:{gold:300,xp:25,relic:1},offer:[['皇甫嵩', '黑山贼帅张燕驯服了一条黑龙，盘踞在东北角的山顶。'], ['皇甫嵩', '它浑身鳞甲，还能飞越前排。主公若能除掉它，我把先帝赐的宝物送给您。']],done:[['皇甫嵩', '黑龙死了？好！太行一带可以安宁了。这件宝物请收下。']]}],
 },
-{name:'第二章 · 沙海亡魂',short:'第二章',theme:'th2',limit:60,cmdBase:24,cmdPer:5,growth:w=>Math.min(3,Math.floor((w-1)/2)),start:[2,10],gold:500,
+{name:'第二章 · 十常侍之乱',short:'第二章',theme:'th2',limit:60,cmdBase:24,cmdPer:5,growth:w=>Math.min(3,Math.floor((w-1)/2)),start:[2,10],gold:500,
  terrain:[
  "....f.....w.....",
  ".f........w..f..",
@@ -876,42 +880,42 @@ const CHAPTERS=[
  "......f...w.f...",
  "..........w.....",
  "....f.....w....."],
- boss:{n:'巫妖王',power:'raise',dmg:2,armor:2,immune:['poison'],desc:'格挡 2，免疫中毒。每回合对英雄造成伤害（2 点起每三回合 +1），并在空战线唤起骷髅兵。'},
+ boss:{n:'中常侍 张让',power:'raise',dmg:2,armor:2,immune:['poison'],desc:'格挡 2，免疫中毒。每回合对英雄造成伤害（2 点起每三回合 +1），并在空战线唤起骷髅兵。'},
  objs:()=>mk([
   [1,10,'town'],
-  [14,1,'castle',{key:'boss',name:'巫妖王的陵墓',army:['colossus','mummy','mummy','nomad','wraith','lich','worm','lich'],cmd:200,boss:1}],
+  [14,1,'castle',{key:'boss',name:'嘉德殿',army:['colossus','xiyuan','mummy','nomad','wraith','lich','xiyuan','lich'],cmd:200,boss:1}],
   [5,9,'mine'],[8,11,'mine'],[2,4,'mine'],[8,5,'mine'],[12,10,'mine'],
   [0,11,'chest'],[9,8,'chest'],[5,1,'chest'],[7,3,'chest'],[14,11,'chest'],[15,3,'chest'],
   [3,2,'shrine'],[13,10,'shrine'],[3,9,'well'],[1,2,'well'],
   [0,5,'altar',{kind:'energy'}],[15,5,'altar',{kind:'hp'}],
   [5,5,'portal',{key:'pt1',req:'worms'}],[12,5,'portal',{key:'pt2',req:'seal'}],
-  [10,4,'gate',{key:'seal',name:'封印之门',needStep:3,lock:'一道古老的封印挡住了去路。点亮三座方尖碑后，封印才会解除。'}],
-  [0,8,'npc',{key:'caravan',name:'商队首领萨米尔',ch:'🧕',line:'沙漠里，水比金子还贵。'}],
-  [8,9,'npc',{key:'astro',name:'占星师',ch:'🔭',line:'星辰从不说谎。'}],
-  [7,10,'obelisk',{key:'ob1',name:'南方尖碑'}],[0,0,'obelisk',{key:'ob2',name:'西北尖碑'}],[9,0,'obelisk',{key:'ob3',name:'东北尖碑'}],
-  [9,6,'item',{key:'starmap',name:'星图残卷',ch:'🗺️'}],
-  [6,8,'monster',{name:'毒蝎窝',army:['scorp','scorp','goblin']}],
-  [2,8,'monster',{name:'流沙墓',army:['mummy','scorp','scorp']}],
-  [4,7,'monster',{key:'worms',name:'沙虫巢穴',army:['colossus','scorp','nomad']}],
-  [6,4,'monster',{name:'怨灵废墟',army:['wraith','wraith','scorp']}],
-  [2,6,'monster',{name:'游骑兵营地',army:['nomad','nomad','mummy']}],
-  [8,1,'monster',{name:'失落神庙',army:['mummy','mummy','wraith','nomad'],elite:1,immune:['burn']}],
-  [9,3,'monster',{name:'沙丘伏兵',army:['scorp','nomad','wraith']}],
-  [13,2,'monster',{name:'巫妖前哨',army:['lich','mummy','mummy'],immune:['poison']}],
-  [12,7,'monster',{name:'陵墓守卫',army:['worm','wraith','lich']}],
-  [15,9,'monster',{name:'沙暴巨虫',army:['worm','worm','nomad'],elite:1}],
+  [10,4,'gate',{key:'seal',name:'青琐门',needStep:3,lock:'青琐门被十常侍的禁咒封住。点亮三处镇物后，禁咒才会解除。'}],
+  [0,8,'npc',{key:'caravan',name:'王允',ch:'🧕',line:'宫中的事，隔墙有耳。'}],
+  [8,9,'npc',{key:'astro',name:'管辂',ch:'🔭',line:'星辰从不说谎。'}],
+  [7,10,'obelisk',{key:'ob1',name:'南宫铜驼'}],[0,0,'obelisk',{key:'ob2',name:'北邙石碑'}],[9,0,'obelisk',{key:'ob3',name:'太学石经'}],
+  [9,6,'item',{key:'starmap',name:'河图残卷',ch:'🗺️'}],
+  [6,8,'monster',{name:'西园',army:['scorp','scorp','goblin']}],
+  [2,8,'monster',{name:'北邙山陵',army:['mummy','scorp','scorp']}],
+  [4,7,'monster',{key:'worms',name:'孟津渡',army:['colossus','xiyuan','nomad']}],
+  [6,4,'monster',{name:'永乐宫',army:['wraith','wraith','scorp']}],
+  [2,6,'monster',{name:'上林苑',army:['nomad','nomad','mummy']}],
+  [8,1,'monster',{name:'白马寺',army:['xiyuan','mummy','wraith','nomad'],elite:1,immune:['burn']}],
+  [9,3,'monster',{name:'平乐观',army:['scorp','nomad','wraith']}],
+  [13,2,'monster',{name:'北宫',army:['lich','mummy','mummy'],immune:['poison']}],
+  [12,7,'monster',{name:'黄门北寺',army:['worm','wraith','lich']}],
+  [15,9,'monster',{name:'小平津',army:['worm','xiyuan','nomad'],elite:1}],
  ]),
- intro:[['旁白','你追随线索来到无尽的沙海。商队失踪，绿洲干涸，夜里有亡魂在沙丘上游荡。'],['你','北边的山脊只有一个缺口，东边的河上也只有一处能过。先去绿洲找商队的人问问。']],
- outro:[['巫妖王','愚蠢的凡人……炼狱之门已经开启，魔王大人会把你们全部烧成灰烬！'],['旁白','巫妖王化为飞灰，地平线尽头，天空被染成了血红色。']],
+ intro:[['旁白', '大将军何进被十常侍诱入宫中杀害。洛阳城内阴风四起，宦官们用禁术驱使亡灵，夜里有冤魂在宫墙下游荡。'], ['你', '北边的邙山只有一个缺口，东边的洛水上也只有一处能过。先去找司徒王允问问。']],
+ outro:[['中常侍 张让', '你们杀了我们……可西凉的董卓已经进京，他会把你们全部碾成齑粉！'], ['旁白', '张让投河而死，天子流落北邙。远处，西凉铁骑的烟尘遮住了天空。']],
  main:[
-  {k:'talk',npc:'caravan',t:'寻找商队',d:'与绿洲西边的商队首领萨米尔交谈。',done:[['商队首领萨米尔','山脊唯一的缺口被沙虫巢穴堵死了！清掉它，北边的路才能通。']]},
-  {k:'defeat',targets:['worms'],t:'清除沙虫巢穴',d:'消灭堵在山脊缺口的沙虫巢穴。',reward:{gold:200},done:[['商队首领萨米尔','路通了！老人们说，巫妖王的陵墓被一道封印守着，要点亮三座方尖碑才能打开。']]},
-  {k:'visit',targets:['ob1','ob2','ob3'],t:'激活方尖碑',d:'点亮南方、西北、东北三座方尖碑，打开河上的封印之门。',reward:{xp:30,reveal:1},done:[['旁白','三座方尖碑同时亮起，河上的封印之门轰然打开。整片沙海在你眼前展开。']]},
-  {k:'boss',t:'击败巫妖王',d:'穿过封印之门，攻入东北角的陵墓，击败巫妖王。'},
+  {k:'talk',npc:'caravan',t:'拜访王允',d:'与西边的司徒王允交谈。',done:[['王允', '邙山唯一的缺口被孟津渡的贼兵堵死了！清掉它，北边的路才能通。']]},
+  {k:'defeat',targets:['worms'],t:'夺取孟津渡',d:'消灭堵在邙山缺口的孟津渡守军。',reward:{gold:200},done:[['王允', '路通了！十常侍在青琐门下了禁咒，要点亮南宫铜驼、北邙石碑和太学石经三处镇物才能打开。']]},
+  {k:'visit',targets:['ob1','ob2','ob3'],t:'点亮镇物',d:'点亮南宫铜驼、北邙石碑、太学石经三处镇物，打开洛水上的青琐门。',reward:{xp:30,reveal:1},done:[['旁白', '三处镇物同时亮起，青琐门轰然打开。整个洛阳在你眼前展开。']]},
+  {k:'boss',t:'击败张让',d:'穿过青琐门，攻入东北角的嘉德殿，击败十常侍之首张让。'},
  ],
- side:[{id:'starmap',giver:'astro',k:'fetch',items:['starmap'],t:'星图残卷',d:'在山脊北边找到星图残卷，交给占星师。',reward:{energy:1,xp:15},offer:[['占星师','我丢失了一卷星图，它落在山脊北边的沙丘里。找回它，我会教你驾驭星辰之力。']],done:[['占星师','就是它！星辰的力量与你同在。']]}],
+ side:[{id:'starmap',giver:'astro',k:'fetch',items:['starmap'],t:'河图残卷',d:'在邙山北边找到河图残卷，交给管辂。',reward:{energy:1,xp:15},offer:[['管辂', '我丢失了一卷河图，它落在邙山北边的乱坟里。找回它，我会教你驾驭星辰之力。']],done:[['管辂', '就是它！星辰的力量与你同在。']]}],
 },
-{name:'第三章 · 炼狱之门',short:'第三章',theme:'th3',limit:60,cmdBase:32,cmdPer:6,growth:w=>Math.min(3,Math.floor(w/2)),start:[14,2],gold:500,
+{name:'第三章 · 讨伐董卓',short:'第三章',theme:'th3',limit:60,cmdBase:32,cmdPer:6,growth:w=>Math.min(3,Math.floor(w/2)),start:[14,2],gold:500,
  terrain:[
  "..f.....w.....f.",
  "........w.......",
@@ -925,49 +929,49 @@ const CHAPTERS=[
  "....f...........",
  "...........f....",
  "..f............."],
- boss:{n:'魔王',power:'inferno',dmg:2,armor:3,immune:['burn'],desc:'格挡 3，免疫燃烧。每回合用炼狱之火伤害英雄（2 点起每三回合 +1），所有友军受到一半。'},
+ boss:{n:'相国 董卓',power:'inferno',dmg:2,armor:3,immune:['burn'],desc:'格挡 3，免疫燃烧。每回合用炼狱之火伤害英雄（2 点起每三回合 +1），所有友军受到一半。'},
  objs:()=>mk([
   [14,1,'town'],
-  [1,10,'castle',{key:'boss',name:'炼狱之门',army:['gatekeeper','hound','hound','firelem','demon','imp','demon','firelem','pitlord'],cmd:450,boss:1}],
+  [1,10,'castle',{key:'boss',name:'郿坞',army:['gatekeeper','xianzhen','hound','firelem','demon','pitlord','demon','firelem','xianzhen'],cmd:450,boss:1}],
   [11,2,'mine'],[15,4,'mine'],[5,4,'mine'],[1,3,'mine'],[8,10,'mine'],
   [9,4,'chest'],[15,0,'chest'],[6,0,'chest'],[0,4,'chest'],[15,11,'chest'],[12,6,'chest'],
   [4,0,'shrine'],[13,9,'shrine'],[12,0,'well'],[7,6,'well'],
   [4,3,'altar',{kind:'energy'}],[0,7,'altar',{kind:'hp'}],
   [7,1,'portal',{key:'pt1',req:'scout'}],[5,6,'portal',{key:'pt2',req:'rift'}],
-  [3,5,'gate',{key:'rift',name:'炼狱裂口',needStep:4,lock:'熔岩裂口被魔王的力量封住。把两块封印碎片交给老祭司后才能通过。'}],
-  [12,3,'npc',{key:'deserter',name:'逃兵',ch:'🏃',line:'别回去……那里是地狱。'}],
-  [10,0,'npc',{key:'priest',name:'老祭司',ch:'⛪',line:'封印碎散，大门洞开。'}],
-  [9,1,'npc',{key:'hunter',name:'猎魔人',ch:'🏹',line:'地狱犬的牙很值钱。'}],
-  [0,0,'item',{key:'shard1',name:'封印碎片·西',ch:'💎'}],[7,4,'item',{key:'shard2',name:'封印碎片·东',ch:'💎'}],
-  [10,3,'monster',{key:'hounds1',name:'小鬼与地狱犬',army:['imp','imp','hound']}],
-  [13,4,'monster',{key:'hounds2',name:'地狱犬群',army:['hound','hound','imp']}],
-  [8,2,'monster',{key:'scout',name:'恶魔斥候',army:['gatekeeper','hound','imp']}],
-  [2,2,'monster',{key:'prison',name:'恶魔牢营',army:['demon','demon','firelem']}],
-  [5,1,'monster',{name:'熔岩祭坛',army:['firelem','firelem','hound']}],
-  [6,3,'monster',{name:'火元素裂隙',army:['firelem','imp','imp','firelem'],elite:1}],
-  [6,8,'monster',{name:'恶魔营地',army:['demon','firelem','imp']}],
-  [10,7,'monster',{name:'深渊裂口',army:['pitlord','imp','imp']}],
-  [3,9,'monster',{name:'魔王卫队',army:['demon','firelem','firelem','imp']}],
-  [2,10,'monster',{name:'炼狱守卫',army:['pitlord','hound','firelem']}],
-  [14,10,'monster',{name:'深渊领主',army:['pitlord','demon','firelem'],elite:1}],
+  [3,5,'gate',{key:'rift',name:'函谷关',needStep:4,lock:'函谷关被董卓的魔火封住。把传国玉玺的两半交给蔡邕后才能通过。'}],
+  [12,3,'npc',{key:'deserter',name:'陈宫',ch:'🏃',line:'别回去……董卓的军营是人间地狱。'}],
+  [10,0,'npc',{key:'priest',name:'蔡邕',ch:'⛪',line:'玉玺离位，天下大乱。'}],
+  [9,1,'npc',{key:'hunter',name:'典韦',ch:'🏹',line:'西凉兵的马很值钱。'}],
+  [0,0,'item',{key:'shard1',name:'传国玉玺·印身',ch:'💎'}],[7,4,'item',{key:'shard2',name:'传国玉玺·印钮',ch:'💎'}],
+  [10,3,'monster',{key:'hounds1',name:'酸枣',army:['imp','imp','hound']}],
+  [13,4,'monster',{key:'hounds2',name:'陈留',army:['hound','hound','imp']}],
+  [8,2,'monster',{key:'scout',name:'汜水关',army:['gatekeeper','hound','imp']}],
+  [2,2,'monster',{key:'prison',name:'荥阳',army:['pitlord','demon','firelem']}],
+  [5,1,'monster',{name:'洛阳宗庙',army:['firelem','firelem','hound']}],
+  [6,3,'monster',{name:'洛阳火海',army:['firelem','pitlord','imp','firelem'],elite:1}],
+  [6,8,'monster',{name:'渑池',army:['demon','firelem','imp']}],
+  [10,7,'monster',{name:'华阴',army:['pitlord','imp','imp']}],
+  [3,9,'monster',{name:'长安城门',army:['demon','firelem','firelem','imp']}],
+  [2,10,'monster',{name:'飞熊军大营',army:['pitlord','hound','firelem']}],
+  [14,10,'monster',{name:'虎牢关',army:['xianzhen','pitlord','firelem'],elite:1}],
  ]),
- intro:[['旁白','血红的天空下，大地裂开，岩浆横流。炼狱之门就在西南方，熔岩河只有一处裂口可以通过。'],['你','这是最后的战斗了。附近好像有个逃出来的士兵，先问问他。']],
- outro:[['旁白','魔王的咆哮在门后渐渐消失，炼狱之门轰然关闭。三片土地重归安宁。'],['旁白','人们会长久地传颂你的名字。']],
+ intro:[['旁白', '董卓废帝专权，焚毁洛阳，挟天子西迁长安。各族主公会盟酸枣，共讨国贼。'], ['你', '这是讨伐国贼的最后一战了。附近有个从董卓营中逃出来的人，先问问他。']],
+ outro:[['旁白', '董卓伏诛于郿坞，国贼已除。可各族主公看向彼此的眼神，已经变了。'], ['旁白', '逐鹿天下的乱世，才刚刚开始。']],
  main:[
-  {k:'talk',npc:'deserter',t:'询问逃兵',d:'与城堡南边的逃兵交谈。',done:[['逃兵','我的骑士团长被关在西边的恶魔牢营里！通往西边的路被恶魔斥候守着。']]},
-  {k:'defeat',targets:['prison'],t:'攻破恶魔牢营',d:'击败恶魔斥候进入西部，攻破恶魔牢营，救出骑士团长。',reward:{gold:200,card:'knight'},done:[['骑士团长','多谢相救！我愿为你而战。（获得一张骑士）城堡北边的老祭司知道怎么削弱魔王。']]},
-  {k:'talk',npc:'priest',t:'拜访老祭司',d:'回到城堡附近，与北边的老祭司交谈。',done:[['老祭司','魔王的力量来自两块封印碎片，都在西部。带回来，我能用它们削弱魔王，并打开熔岩裂口。']]},
-  {k:'fetch',items:['shard1','shard2'],giver:'priest',t:'收集封印碎片',d:'找到西部的两块封印碎片，交给老祭司。',reward:{bossHp:150,xp:30},done:[['老祭司','碎片重新封印了魔王的一部分力量，魔王生命 -150。熔岩裂口已经打开。']]},
-  {k:'boss',t:'击败魔王',d:'穿过熔岩裂口进入南方，攻入西南角的炼狱之门，击败魔王。'},
+  {k:'talk',npc:'deserter',t:'询问陈宫',d:'与城堡南边的陈宫交谈。',done:[['陈宫', '义军将领鲍信被困在西边的荥阳！去西边的路被汜水关的华雄守着。']]},
+  {k:'defeat',targets:['prison'],t:'解围荥阳',d:'击败汜水关的华雄进入西部，攻破荥阳的徐荣，救出鲍信。',reward:{gold:200,card:'knight'},done:[['鲍信', '多谢相救！我愿为你而战。（获得一张骑士）城堡北边的蔡邕知道怎么削弱董卓。']]},
+  {k:'talk',npc:'priest',t:'拜访蔡邕',d:'回到城堡附近，与北边的蔡邕交谈。',done:[['蔡邕', '董卓的魔力来自他夺走的传国玉玺。玉玺被摔成了两半，都在西部。带回来，我能用它削弱董卓，并打开函谷关。']]},
+  {k:'fetch',items:['shard1','shard2'],giver:'priest',t:'寻回传国玉玺',d:'找到西部的传国玉玺两半，交给蔡邕。',reward:{bossHp:150,xp:30},done:[['蔡邕', '玉玺合一，董卓的魔力被封住了一部分，董卓生命 -150。函谷关已经打开。']]},
+  {k:'boss',t:'击败董卓',d:'穿过函谷关进入南方，攻入西南角的郿坞，击败董卓。'},
  ],
- side:[{id:'hounds',giver:'hunter',k:'defeat',targets:['hounds1','hounds2'],t:'猎杀地狱犬',d:'消灭城堡附近的小鬼与地狱犬、地狱犬群。',reward:{gold:250,xp:20,relic:1},offer:[['猎魔人','两群地狱犬在城堡附近游荡。帮我除掉它们，我把珍藏的宝物给你。']],done:[['猎魔人','干得漂亮！这件宝物归你了。']]}],
+ side:[{id:'hounds',giver:'hunter',k:'defeat',targets:['hounds1','hounds2'],t:'扫荡酸枣陈留',d:'消灭城堡附近酸枣和陈留的西凉兵。',reward:{gold:250,xp:20,relic:1},offer:[['典韦', '两股西凉兵在城堡附近劫掠。帮我除掉他们，我把珍藏的宝物给你。']],done:[['典韦', '干得漂亮！这件宝物归你了。']]}],
 },
 ];
 const MAPINFO={
  town:['🏰','你的城堡','花金币治疗英雄、建造建筑、招募本阵营的阵营卡，以及升级卡牌。'],
  monster:['👹','怪物','控制周围 8 格，打败之前这些格子不能通过。点它本身才会开战。赢了获得金币和经验，有时还有一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
  elite:['⭐','精英怪物','比普通怪物强。击败后必得一件宝物，战利品也更好，有机会掉落本阵营的传说卡。'],
- castle:['🏯','要塞','本章魔王所在。主线任务推进到最后一步之前被结界封住，无法进攻；击败魔王即完成本章。'],
+ castle:['🏯','要塞','本章首恶所在。主线任务推进到最后一步之前被结界封住，无法进攻；击败他即完成本章。'],
  mine:['💰','金矿','走上去即可占领，一次性获得金币（第一章 100，之后每章 200）。'],
  chest:['🎁','宝箱','打开后随机得到一样：金币、经验、一次中立卡三选一，或一件宝物。'],
  shrine:['📜','魔法神殿','参拜一次，免费获得一张随机中立法术，直接加入牌组。'],
@@ -1111,29 +1115,29 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v5.0.0','改为魔法三国背景：六族主公（刘备、曹操、袁绍、孙坚、公孙渊、马腾）逐鹿魔法大陆；三章主线改为黄巾之乱、十常侍之乱、讨伐董卓；每场战斗用三国地名命名，敌方首领都是三国人物。旧版存档不通用'],['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是祝融夫人。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
- return `<section class="title"><div><h1 class="brush">王座与卡牌</h1><p class="ver">${VERSION} · 六大阵营</p>
- <p>三片土地正被黑暗吞没。作为边境的领主，你要率领自己的阵营探索地图、经营城堡、完成主线与支线任务。每一名士兵、每一道法术都是牌组里的一张卡，遇敌时把它们打上五条战线，击溃敌方首领。</p>
+ return `<section class="title"><div><h1 class="brush">逐鹿：魔法三国</h1><p class="ver">${VERSION} · 六族主公</p>
+ <p>汉末，魔法大陆大乱。黄巾作乱，十常侍弄权，董卓篡国。你是一族之主，要率领自己的阵营探索地图、经营城堡、完成主线与支线任务。每一名士兵、每一道法术都是牌组里的一张卡，遇敌时把它们打上五条战线，击溃敌方首领。</p>
  <div class="banners">${['🛡️','💀','🐉','⛏️','🧝','👺','👿'].map((c,i)=>`<span class="tok ${i===6?'boss':'town'}" style="width:52px;font-size:28px">${c}</span>`).join('')}</div>
  <div class="row" style="justify-content:center">${has?'<button class="pri" data-a="continue">继续游戏</button>':''}<button class="${has?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button>${muteBtn()}</div></div></section>`;
 }
 function factionBoxes(cur,act){
  return `<div class="fac">${Object.entries(FACTIONS).map(([k,f])=>`<button class="box ${cur===k?'on':''}" data-a="${act}" data-i="${k}">
-  <h3 class="brush" style="font-size:28px">${f.n}</h3><span class="small">${f.d}</span><span class="small"><b>阵营特性</b>：${f.trait}</span>
+  <h3 class="brush" style="font-size:28px">${f.lord}</h3><span class="small"><b>${f.n}之主</b></span><span class="small">${f.d}</span><span class="small"><b>阵营特性</b>：${f.trait}</span>
   <span class="units">${Object.values(CARDS).filter(c=>c.f===k&&c.t==='unit'&&!c.legend).map(c=>c.n).join('、')}</span></button>`).join('')}</div>`}
 function factionHTML(){
  return `<section class="page"><h1 class="brush">选择你的阵营</h1><p class="mute">阵营决定你能在城堡里建造的建筑和招募的兵种。每进入新的一章都可以更换阵营。</p>
- ${factionBoxes(S.pick,'pickFac')}<div class="row"><button class="pri" data-a="startGame">以「${FACTIONS[S.pick].n}」开始第一章</button><button data-a="toTitle">返回</button></div></section>`}
+ ${factionBoxes(S.pick,'pickFac')}<div class="row"><button class="pri" data-a="startGame">以「${FACTIONS[S.pick].lord}」开始第一章</button><button data-a="toTitle">返回</button></div></section>`}
 function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
-<p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
+<p><b>阵营</b>：人族（曹操）、亡灵族（袁绍）、龙族（刘备）、矮人族（孙坚）、精灵族（公孙渊）、蛮族（马腾）六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4），而且不容易疲惫。</p><p><b>控制区</b>：每只野怪控制它周围的 8 格（地图上画着红色斜线），打败它之前这些格子不能通过，守在里面的宝物也拿不到。要开战，直接点野怪本身。</p><p><b>战场表面</b>：战场上的每一格都可以带一种表面，有些兵种和法术会铺表面或带元素（火、冰、电）。元素落到表面上会改变它，而且会传遍<b>相连的同种表面</b>（同排左右相邻、同一战线前后相邻，双方前排在同一战线面对面也算相连）。${Object.values(SURF).map(f=>`<b>${f.ch}${f.n}</b>：${f.d}`).join('')}电流或火海如果连到敌方后排，会波及敌方首领；如果连到你自己这边，也会伤到你的单位。</p><p><b>状态组合</b>：两种状态出现在同一个单位身上会产生额外效果。<b>毒火</b>：同时燃烧和中毒的单位，回合开始额外受到较少一方层数 ×3 的伤害。<b>生机</b>：带护盾的单位再生时，超出生命上限的回复化为护盾。<b>铁血</b>：带格挡的单位狂怒攻击时，伤害再 + 格挡层数（最多 +6）。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
 <p><b>英雄反击</b>：英雄和敌方首领都不会主动攻击，但近战单位打到英雄或首领时，会受到反击（第一章 4 点，第二章 5 点，第三章 6 点）。远程攻击不会被反击。首领恐惧或冻僵时不反击。</p><p><b>战斗</b>：每回合抽牌（牌组越大抽得越多）并获得能量。每回合的能量收入是 3 加上你场上单位的 ⚡，收入最多 10 点（储能留下的和盟友给的另算，所以总能量可以超过 10）。⚡ 是兵种的基本属性，和攻击、生命并列，大约一半兵种有。没用完的能量默认作废；场上有带“储能”的兵种时，留一半到下回合（最多 3）。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外），这一回合不能行动的单位（刚上场或被冰冻）旁边标着 💤；敌人也一样，新上场的敌方单位要等下一次敌方攻击过后才会出手，开战时就在场上的也算新上场。大部分强大的近战敌人（费用 4 及以上）会先在后排登场，走上前排要用掉一回合，所以比普通敌人再晚一回合出手。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
-<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，敌人也有能量，规则和你一样：每回合收入 3 加上它场上单位的 ⚡，最多 10 点。敌方首领会攒能量：没用完的全部留到下回合。敌人按顺序出牌，下一张付不起就停下攒能量。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 4 个单位（狗头人不算）；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上，走上前排要用掉这个单位的一回合：刚放到后排的近战，第一回合不动，第二回合走到前排，第三回合才开始攻击；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每场战斗最多献祭 3 次，每回合最多 1 次：点“结束回合”时，会提示你从要弃掉的手牌里选一张献祭。献祭不给能量，效果从下回合开始生效：献祭兵种卡提升军魂（之后上场的兵种获得等量力量），献祭法术卡提升法印（你的法术伤害多等量点数，你施加的减益多等量层数）。同一类献祭得越多，效果越少：军魂和法印都是第一次 +2，之后每次 +1。献祭的牌本场不再出现。次数有限，所以献祭兵种还是法术是不能反悔的取舍。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
+<p><b>敌方出牌</b>：每处敌人都有一副固定顺序的牌，敌人也有能量，规则和你一样：每回合收入 3 加上它场上单位的 ⚡，最多 10 点。敌方首领会攒能量：没用完的全部留到下回合。敌人按顺序出牌，下一张付不起就停下攒能量。下回合要出的牌会提前亮出来，单位会显示它要进入的格子，法术会显示效果和目标。同一场战斗每次打都一样。敌方场上最多同时有 4 个单位（狗头人不算）；牌出完后如果标着“循环”，会从中间某张开始重复，这时只有打倒首领才能获胜。首领有更多生命和坚韧，普通攻击很难打动它，要靠状态叠加打出爆发。</p><p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；每章的首恶（张角、张让、董卓）有自己的技能，董卓另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上，走上前排要用掉这个单位的一回合：刚放到后排的近战，第一回合不动，第二回合走到前排，第三回合才开始攻击；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每场战斗最多献祭 3 次，每回合最多 1 次：点“结束回合”时，会提示你从要弃掉的手牌里选一张献祭。献祭不给能量，效果从下回合开始生效：献祭兵种卡提升军魂（之后上场的兵种获得等量力量），献祭法术卡提升法印（你的法术伤害多等量点数，你施加的减益多等量层数）。同一类献祭得越多，效果越少：军魂和法印都是第一次 +2，之后每次 +1。献祭的牌本场不再出现。次数有限，所以献祭兵种还是法术是不能反悔的取舍。</p><p><b>首领</b>：首领有格挡、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视格挡；破甲抵消格挡；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 5，24 张以上抽 6，32 张以上抽 7，40 张以上抽 8，否则抽 4，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 function dialogHTML(d){
@@ -1389,43 +1393,43 @@ function hurt(t,amt,o={}){HD=[];if(amt<=0)return 0;let a=amt;const dot=o.kind===
  Every fight opens with a few lines that give the reason to fight and introduce an ally.
  The ally's cards join this battle's draw pile only; each ally deck shows one way to combine existing cards. */
 const STORY={
- '黑暗领主的先锋':{ally:'炎龙骑士薇拉',cards:['oilpot+','oilpot+','ngob+','ngob+','fire+','fire+','firedrake+','firedrake+','breath+','magma+','ancientred+'],en:5,top:1,lines:[['炎龙骑士薇拉','黑暗领主派来了他的先锋：黑龙、巫妖、巨魔和食人魔。我追了它们三天三夜。'],['炎龙骑士薇拉','跟着我打。先用油罐和哥布林把它们脚下泼满油，再一个火球，整片油都会烧成火海；熔岩巨人在场时火不会熄，远古红龙每咬一口燃烧的敌人，首领就跟着挨烧。我的龙给你提供额外的法力。']]},
- '哥布林营地':{ally:'游侠队长琳',cards:['elfarch','elfarch','wolfr','wolfr','oilpot','volleyp','witch','dread','sword','xbow','dwarfw','militia','herbal','vamp'],lines:[['村长奥伦','哥布林就在村子南边扎营，粮仓已经被抢了两回。'],['游侠队长琳','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
- '狼群':{ally:'猎人托克',cards:['wolfr','wolfr','drummer','drummer','rally','rally','plague','volleyp','zombie','roc','acolyte','chaplain','druid','smith','dread','witch'],lines:[['村民','狼群昨晚又叼走了三只羊。'],['猎人托克','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
- '荒坟':{ally:'侍僧玛丽',cards:['acolyte','acolyte','shieldb','shieldb','herbal','herbal','rain','shieldbash','berserk','forge','harvest','nskel','alchem','fire','wolfr','unicorn'],lines:[['侍僧玛丽','荒坟里的骷髅每晚都爬出来。'],['侍僧玛丽','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
- '山口守军':{ally:'矿工头领',cards:['axeman','axeman','xbow','xbow','oilpot','icebreak','hex','dread','bronzed','pike','alchem','viper','berserk','bless'],lines:[['矿工头领','山口被一尊石像守卫堵住了，它皮糙肉厚。'],['矿工头领','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
- '兽人斥候':{ally:'流亡巫医',cards:['viper','viper','hexer','hexer','plague','doom','fire','forge','roc','frostw','dryad','pike','berserk','bless'],lines:[['流亡巫医','兽人的斥候在找通往村子的路。'],['流亡巫医','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
- '女妖巢穴':{ally:'游侠队长琳',cards:['dread','dread','hex','hex','flare','oilpot','volleyp','sword','frostw','drummer','berserk','bronzed','nogre','toxfire','viper'],lines:[['游侠队长琳','女妖受了圣佑的庇护，各种咒术和减益都落不到她们身上。'],['游侠队长琳','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
- '亡者军团':{ally:'侍僧玛丽',cards:['brazier','brazier','shieldb','shieldb','oilpot','rain','shieldbash','scout','merc','smith','druid','dread','witch','militia','whelp'],lines:[['侍僧玛丽','亡者军团守着桥边的圣物。'],['侍僧玛丽','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
- '巨魔桥头':{ally:'猎人托克',cards:['ngob','ngob','toxfire','toxfire','viper','viper','plague','volleyp','hexer','dread','nogre','forge','berserk','drummer','druid','smith'],lines:[['猎人托克','桥头的巨魔伤口长得比我们砍得还快。'],['猎人托克','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
- '兽人哨所':{ally:'屠龙老兵',cards:['dwarfw','dwarfw','stone','stone','forge','forge','rain','sweep','alchem','viper','ghost','nskel','berserk','shatter','druid','smith'],lines:[['屠龙老兵','哨所的兽人挡着去黑龙山的路。'],['屠龙老兵','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
- '食人魔部落':{ally:'隐修士',cards:['sword','sword','shieldb','shieldb','rain','flare','icebreak','berserk','bless','nskel','harvest','viper','witch','smith','druid'],lines:[['隐修士','食人魔部落的盾墙一层比一层厚。'],['隐修士','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
- '巫妖墓穴':{ally:'流亡巫医',cards:['dryad','dryad','herbal','herbal','plague','doom','alchem','forge','wolfr','unicorn','whelp','griffin','frost','pike'],lines:[['流亡巫医','巫妖在墓穴里布下了法术屏障，咒语在那里会变得很费力。'],['流亡巫医','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
- '黑龙':{ally:'屠龙老兵',cards:['shieldb','shieldb','monk','monk','sanct','sanct','rain','sweep','scout','arrow','nlich','vamp','frost','fgiant','toxfire','ngob'],lines:[['屠龙老兵','二十年前我没能杀死它，这次我跟你一起上。'],['屠龙老兵','二十年前我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
- '黑暗领主的要塞':{ally:'村长奥伦',en:2,cards:['drummer','drummer','bless','bless','rally','rally','oilpot','sweep','chaplain','shieldb','runep','wolfr','heal','herbal','nskel','harvest'],lines:[['村长奥伦','全村能拿起武器的人都来了！'],['村长奥伦','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
- '毒蝎窝':{ally:'商队首领萨米尔',cards:['fwolf','fwolf','brazier','brazier','oilpot','spark','sprite','fgiant','dryad','judge','golddr','dread','druid','ancientt'],lines:[['商队首领萨米尔','毒蝎窝就在商路边上，已经毒死了好几匹骆驼。'],['商队首领萨米尔','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
- '流沙墓':{ally:'占星师',cards:['knight','knight','rain','flare','doom','viper','alchem','nlich','zombie','warlord','bless','roc','frostw'],lines:[['占星师','流沙墓里的木乃伊在等月亮升起。'],['占星师','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
- '沙虫巢穴':{ally:'商队首领萨米尔',cards:['cyclops','cyclops','wolfr','wolfr','ghost','ghost','oilpot','spark','pike','fgiant','smith','ancientt','drummer','forge','judge','dryad'],lines:[['商队首领萨米尔','沙虫堵住了山脊唯一的缺口。'],['商队首领萨米尔','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
- '怨灵废墟':{ally:'占星师',cards:['ghost','ghost','dknight','dknight','flare','doom','frost','sprite','smith','ancientt','zombie','ngob','sanct','chaplain'],lines:[['占星师','废墟里的怨灵在哭。'],['占星师','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
- '游骑兵营地':{ally:'绿洲德鲁伊',cards:['dryad','dryad','pike','pike','rain','bloom','hexer','nightm','runep','cyclops','witch','alchem','judge','whelp'],lines:[['绿洲德鲁伊','游骑兵抢了绿洲的水源。'],['绿洲德鲁伊','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
- '失落神庙':{ally:'绿洲德鲁伊',cards:['thorns','thorns','fwolf','fwolf','rain','bloom','frost','elemental','judge','militia','sanct','shieldb','nskel','harvest'],lines:[['绿洲德鲁伊','神庙的守卫不怕火。'],['绿洲德鲁伊','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
- '沙丘伏兵':{ally:'商队首领萨米尔',cards:['ngob','ngob','shieldb','shieldb','oilpot','spark','heal','vamp','ghost','harvest','frostw','warhound','wolfr','nlich'],lines:[['商队首领萨米尔','伏兵藏在沙丘后面，专抢商队。'],['商队首领萨米尔','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
- '巫妖前哨':{ally:'占星师',cards:['breath','breath','forge','forge','dwarfw','dwarfw','flare','doom','herbal','heal','roc','frostw','thorns','firedrake','chaplain','warlord'],lines:[['占星师','巫妖的亲卫不怕毒。'],['占星师','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
- '陵墓守卫':{ally:'绿洲德鲁伊',cards:['axeman','axeman','rain','bloom','drummer','bless','harvest','nskel','fire','elemental','forge','rgolem'],lines:[['绿洲德鲁伊','陵墓门前的守卫一个比一个硬。'],['绿洲德鲁伊','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
- '沙暴巨虫':{ally:'矮人工匠',cards:['dwarfw','dwarfw','smith','smith','berserk','berserk','oilpot','icebreak','alchem','viper','bdragon','dknight','sword','judge','frostw','shatter'],lines:[['矮人工匠','巨虫在沙暴里横冲直撞。'],['矮人工匠','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
- '巫妖王的陵墓':{ally:'占星师',cards:['monk','monk','shieldb','shieldb','sanct','sanct','flare','doom','berserk','forge','thorns','firedrake','alchem','brazier','xbow','roc'],lines:[['占星师','星象说，今夜巫妖王最虚弱。'],['占星师','护盾、格挡和圣佑能让我们撑过最黑的夜。巫妖王不怕毒，要打穿它，得有人把这些护持变成力量。']]},
- '小鬼与地狱犬':{ally:'猎魔人',cards:['hunterk','elfarch','elfarch','flare','doom','pike','elemental','fire','alchem','druid','smith','warlord','bless'],lines:[['猎魔人','地狱犬的牙很值钱，小鬼的命不值钱。'],['猎魔人','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
- '地狱犬群':{ally:'逃兵',cards:['pike','pike','paladin','irong','irong','plague','shieldbash','hex','hexer','zombie','breath','forge','warlord','arrow','berserk'],lines:[['逃兵','地狱犬跑得比马还快，我们的人就是这么被追上的。'],['逃兵','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
- '恶魔斥候':{ally:'猎魔人',cards:['xbow','xbow','mking','flare','doom','warlord','sanct','breath','roc','bless','berserk','wolfr','nlich'],lines:[['猎魔人','斥候守着去西边的路。'],['猎魔人','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
- '恶魔牢营':{ally:'逃兵',cards:['knight','knight','vamp','vamp','plague','shieldbash','sprite','frost','dknight','harvest','unicorn','whelp','berserk','frostw'],lines:[['逃兵','我的骑士团长就关在里面！'],['逃兵','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
- '熔岩祭坛':{ally:'老祭司',cards:['mking','sword','sword','rain','bloom','berserk','drummer','breath','behemoth','hex','cyclops','unicorn','axeman'],lines:[['老祭司','熔岩祭坛在给魔王输送火焰。'],['老祭司','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
- '火元素裂隙':{ally:'老祭司',cards:['druid','druid','rain','bloom','witch','viper','xbow','sword','chaplain','warlord','cyclops','runep'],lines:[['老祭司','裂隙里的火元素会烧干一切。'],['老祭司','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
- '恶魔营地':{ally:'流亡巫医',cards:['plaguelord','nlich','nlich','harvest','harvest','plague','doom','drummer','forge','sword','roc','smith','treant','warhound','frostw'],lines:[['流亡巫医','我又来了，这次带着我的老朋友。'],['流亡巫医','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
- '深渊裂口':{ally:'占星师',cards:['dreadking','dread','dread','hex','hex','flare','doom','brazier','forge','harvest','nlich','frost','sprite','unicorn','whelp'],lines:[['占星师','裂口里爬出来的东西不该存在于世上。'],['占星师','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
- '魔王卫队':{ally:'矮人工匠',cards:['nogre','nogre','behemoth','behemoth','oilpot','icebreak','dread','assassin','smith','ancientt','viper','witch','shatter','berserk'],lines:[['矮人工匠','魔王的卫队守着大门的西侧。'],['矮人工匠','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
- '炼狱守卫':{ally:'矮人工匠',cards:['runep','runep','cyclops','cyclops','oilpot','icebreak','berserk','drummer','sword','judge','nlich','firedrake','herbal','vamp'],lines:[['矮人工匠','守卫的甲是炼狱里打的。'],['矮人工匠','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
- '深渊领主':{ally:'猎魔人',cards:['magma','oilpot','flare','doom','viper','witch','berserk','forge','sword','xbow','vamp','heal'],lines:[['猎魔人','深渊领主守着东南的宝藏。'],['猎魔人','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
- '炼狱之门':{ally:'老祭司',cards:['angel','angel','judge','judge','paladin','rain','bloom','warhound','arrow','harvest','ghost','witch','alchem','frostw','xbow'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
+ '大兴山':{ally:'祝融夫人',cards:['oilpot+','oilpot+','ngob+','ngob+','fire+','fire+','firedrake+','firedrake+','breath+','magma+','ancientred+'],en:5,top:1,lines:[['祝融夫人','程远志的黄巾先锋里有黑龙、巫妖、巨魔和食人魔，全是张角用符水召来的。我追了它们三天三夜。'],['祝融夫人','跟着我打。先用油罐和哥布林把它们脚下泼满油，再一个火球，整片油都会烧成火海；熔岩巨人在场时火不会熄，远古红龙每咬一口燃烧的敌人，首领就跟着挨烧。我的龙给你提供额外的法力。']]},
+ '涿县外营':{ally:'太史慈',cards:['elfarch','elfarch','wolfr','wolfr','oilpot','volleyp','witch','dread','sword','xbow','dwarfw','militia','herbal','vamp'],lines:[['张世平','黄巾的哥布林兵就在涿县城外扎营，粮仓已经被抢了两回。'],['太史慈','我的精灵弓手和狼骑兵专打带标记的目标，可我们的魔法箭用完了。第一枚标记得靠你来打。']]},
+ '青州城下':{ally:'黄忠',cards:['wolfr','wolfr','drummer','drummer','rally','rally','plague','volleyp','zombie','roc','acolyte','chaplain','druid','smith','dread','witch'],lines:[['乡民','管亥的狼骑昨晚又在青州城下抢走了三车粮。'],['黄忠','狼骑兵专咬带标记、破甲或中毒的猎物，可我们没带猎犬，得靠你的人先给狼做上记号。鼓手能鼓舞士气，战吼能让刚上阵的人马上出手，就看你的人会不会借这股劲。']]},
+ '颍川古冢':{ally:'华佗',cards:['acolyte','acolyte','shieldb','shieldb','herbal','herbal','rain','shieldbash','berserk','forge','harvest','nskel','alchem','fire','wolfr','unicorn'],lines:[['华佗','波才在颍川古冢里念咒，骷髅每晚都爬出来。'],['华佗','我们能给大家加护盾、圣佑和再生，但这些只能挡刀。要把挡下来的东西变成杀伤，得靠你的人。']]},
+ '长社关':{ally:'苏双',cards:['axeman','axeman','xbow','xbow','oilpot','icebreak','hex','dread','bronzed','pike','alchem','viper','berserk','bless'],lines:[['苏双','长社关被一尊黄巾力士堵住了，它皮糙肉厚。'],['苏双','斧手砍了破甲的敌人后会站得更稳，弩手射冻住的敌人伤害更高。可破甲和冰冻我们都弄不出来，得你来。']]},
+ '宛城斥候':{ally:'左慈',cards:['viper','viper','hexer','hexer','plague','doom','fire','forge','roc','frostw','dryad','pike','berserk','bless'],lines:[['左慈','赵弘的兽人斥候在找通往涿县的路。'],['左慈','我只会下毒和下咒。毒和咒要变成致命伤，得有懂得利用它们的人。']]},
+ '卧牛山':{ally:'太史慈',cards:['dread','dread','hex','hex','flare','oilpot','volleyp','sword','frostw','drummer','berserk','bronzed','nogre','toxfire','viper'],lines:[['太史慈','卧牛山的女妖受了太平道符咒的庇护，各种咒术和减益都落不到她们身上。'],['太史慈','照明弹和衰弱术能一层层剥掉她们的圣佑，也会留下标记和减益。谁来收割，就看你了。']]},
+ '下曲阳':{ally:'华佗',cards:['brazier','brazier','shieldb','shieldb','oilpot','rain','shieldbash','scout','merc','smith','druid','dread','witch','militia','whelp'],lines:[['华佗','张宝在下曲阳驱使亡者，守着漳水边的古墓。'],['华佗','油罐能把亡者脚下泼满油，火盆手能让被砍中的亡者着火。可要让整片油一起烧起来，得有火球或者带火的攻击。']]},
+ '曲阳桥头':{ally:'黄忠',cards:['ngob','ngob','toxfire','toxfire','viper','viper','plague','volleyp','hexer','dread','nogre','forge','berserk','drummer','druid','smith'],lines:[['黄忠','韩忠的巨魔伤口长得比我们砍得还快。'],['黄忠','哥布林会把油泼到巨魔脚下，毒蛇和毒火瓶能下毒。缺的是点火的人，和懂得利用毒的人。']]},
+ '汝南营':{ally:'皇甫嵩',cards:['dwarfw','dwarfw','stone','stone','forge','forge','rain','sweep','alchem','viper','ghost','nskel','berserk','shatter','druid','smith'],lines:[['皇甫嵩','汝南的兽人挡着去黑山的路。'],['皇甫嵩','矮人挤在一起越站越稳，符文锻打能把格挡变成力量，还让武器燃起火来。要是有人能让他们发狂，或者在敌人脚下泼上油，那就更好了。']]},
+ '西华寨':{ally:'卢植',cards:['sword','sword','shieldb','shieldb','rain','flare','icebreak','berserk','bless','nskel','harvest','viper','witch','smith','druid'],lines:[['卢植','西华寨的盾墙一层比一层厚。'],['卢植','冰能让护盾碎裂，剑士劈冻住的敌人威力翻倍。暴雨会让他们的阵地积满水，可我们没有能让水结冰的东西。']]},
+ '地公坛':{ally:'左慈',cards:['dryad','dryad','herbal','herbal','plague','doom','alchem','forge','wolfr','unicorn','whelp','griffin','frost','pike'],lines:[['左慈','张梁在地公坛布下了法术屏障，咒语在那里会变得很费力。'],['左慈','树精打到哪里，哪里就积水，草药师照看伤员。要让这些水和生机派上用场，还得看你带了什么。']]},
+ '黑山':{ally:'皇甫嵩',cards:['shieldb','shieldb','monk','monk','sanct','sanct','rain','sweep','scout','arrow','nlich','vamp','frost','fgiant','toxfire','ngob'],lines:[['皇甫嵩','当年平定西羌时我没能杀死它，这次我跟你一起上。'],['皇甫嵩','那一仗我们就是靠盾牌活下来的。护盾能挡住龙焰，可要反咬回去，得靠你的人。']]},
+ '广宗城':{ally:'张世平',en:2,cards:['drummer','drummer','bless','bless','rally','rally','oilpot','sweep','chaplain','shieldb','runep','wolfr','heal','herbal','nskel','harvest'],lines:[['张世平','涿县能拿起武器的乡勇都来了！'],['张世平','鼓手、祝福和战吼能让每个人士气高涨，圣盾能护住大家。谁能把这股士气变成杀伤，就看你的军队了。']]},
+ '西园':{ally:'王允',cards:['fwolf','fwolf','brazier','brazier','oilpot','spark','sprite','fgiant','dryad','judge','golddr','dread','druid','ancientt'],lines:[['王允','蹇硕在西园养了一窝毒蝎，宫里已经毒死了好几个人。'],['王允','林狼专咬中了毒的猎物，火盆手能点燃它们。可我们没带毒，要是能让它们又中毒又着火，就更好了。']]},
+ '北邙山陵':{ally:'管辂',cards:['knight','knight','rain','flare','doom','viper','alchem','nlich','zombie','warlord','bless','roc','frostw'],lines:[['管辂','北邙山的古陵里，赵忠用禁术唤醒了木乃伊。'],['管辂','两场雨能把整片沙地泡成水，骑士专打满身减益的敌人。要让水冻住或者通上电，还得看你。']]},
+ '孟津渡':{ally:'王允',cards:['cyclops','cyclops','wolfr','wolfr','ghost','ghost','oilpot','spark','pike','fgiant','smith','ancientt','drummer','forge','judge','dryad'],lines:[['王允','段珪放出的沙虫堵住了孟津渡口。'],['王允','独眼巨人和狼骑兵专打破了甲、带着标记的猎物，幽灵在场时恐惧和诅咒会引发惊魂。可破甲、标记和诅咒，我们都没带。']]},
+ '永乐宫':{ally:'管辂',cards:['ghost','ghost','dknight','dknight','flare','doom','frost','sprite','smith','ancientt','zombie','ngob','sanct','chaplain'],lines:[['管辂','永乐宫里的怨灵在哭。'],['管辂','幽灵和死亡骑士专对付受了惊吓、被诅咒、变虚弱的敌人；照明弹能剥掉怨灵的圣佑。缺的是让它们恐惧和受诅咒的手段。']]},
+ '上林苑':{ally:'南华老仙',cards:['dryad','dryad','pike','pike','rain','bloom','hexer','nightm','runep','cyclops','witch','alchem','judge','whelp'],lines:[['南华老仙','夏恽的游骑兵占了上林苑的水源。'],['南华老仙','树精让大家慢慢回血，也让敌人脚下积水；枪兵带着护盾反击会冻住对手。护盾和让水通电的东西，得你来出。']]},
+ '白马寺':{ally:'南华老仙',cards:['thorns','thorns','fwolf','fwolf','rain','bloom','frost','elemental','judge','militia','sanct','shieldb','nskel','harvest'],lines:[['南华老仙','白马寺的守卫不怕火。'],['南华老仙','荆棘缠绕能让毒翻倍，林狼专咬中毒的猎物。神庙的守卫不怕火，可我们手上偏偏没有毒。']]},
+ '平乐观':{ally:'王允',cards:['ngob','ngob','shieldb','shieldb','oilpot','spark','heal','vamp','ghost','harvest','frostw','warhound','wolfr','nlich'],lines:[['王允','栗嵩的伏兵藏在平乐观后面，专抢过往的使者。'],['王允','哥布林和油罐会把沙丘泼满油，盾卫能护住你的人。要把油点着，还缺一把火。']]},
+ '北宫':{ally:'管辂',cards:['breath','breath','forge','forge','dwarfw','dwarfw','flare','doom','herbal','heal','roc','frostw','thorns','firedrake','chaplain','warlord'],lines:[['管辂','高望在北宫的亲卫不怕毒。'],['管辂','龙息打在已经燃烧的目标上更痛；矮人的符文锻打能让武器燃起火来。可要先让敌人烧起来，还得有别的办法。']]},
+ '黄门北寺':{ally:'南华老仙',cards:['axeman','axeman','rain','bloom','drummer','bless','harvest','nskel','fire','elemental','forge','rgolem'],lines:[['南华老仙','陵墓门前的守卫一个比一个硬。'],['南华老仙','两场雨把他们泡在水里，斧手砍了破甲的敌人后会站得更稳。缺的是电，和让他们破甲的手段。']]},
+ '小平津':{ally:'马钧',cards:['dwarfw','dwarfw','smith','smith','berserk','berserk','oilpot','icebreak','alchem','viper','bdragon','dknight','sword','judge','frostw','shatter'],lines:[['马钧','孙璋放出的巨虫在小平津横冲直撞。'],['马钧','矮人越站越稳，盾匠给带格挡的人加护盾，狂战士发起狂来不要命。可要让站稳的矮人也发狂，我们还缺一个能鼓动他们的人。']]},
+ '嘉德殿':{ally:'管辂',cards:['monk','monk','shieldb','shieldb','sanct','sanct','flare','doom','berserk','forge','thorns','firedrake','alchem','brazier','xbow','roc'],lines:[['管辂','星象说，今夜张让最虚弱。'],['管辂','护盾、格挡和圣佑能让我们撑过最黑的夜。张让不怕毒，要打穿他，得有人把这些护持变成力量。']]},
+ '酸枣':{ally:'典韦',cards:['hunterk','elfarch','elfarch','flare','doom','pike','elemental','fire','alchem','druid','smith','warlord','bless'],lines:[['典韦','胡轸在酸枣放出了地狱犬和小鬼。'],['典韦','猎王者和精灵弓手专射带标记的目标，射中了还会顺手打一下首领。可第一枚标记得你来打。']]},
+ '陈留':{ally:'陈宫',cards:['pike','pike','paladin','irong','irong','plague','shieldbash','hex','hexer','zombie','breath','forge','warlord','arrow','berserk'],lines:[['陈宫','李傕的地狱犬跑得比马还快，我们的人就是这么被追上的。'],['陈宫','枪兵、圣骑士和铁炉卫士都是带着护盾越打越狠的人。护盾得你来给。']]},
+ '汜水关':{ally:'典韦',cards:['xbow','xbow','mking','flare','doom','warlord','sanct','breath','roc','bless','berserk','wolfr','nlich'],lines:[['典韦','华雄守着汜水关，去西边只有这一条路。'],['典韦','弩手和山丘之王专打冻住的目标，攻击还带着冰。要是敌人脚下有水，冰就能把它们一起冻住。']]},
+ '荥阳':{ally:'陈宫',cards:['knight','knight','vamp','vamp','plague','shieldbash','sprite','frost','dknight','harvest','unicorn','whelp','berserk','frostw'],lines:[['陈宫','鲍信将军就困在里面！'],['陈宫','骑士和吸血鬼专打满身减益的敌人。减益得你来上。']]},
+ '洛阳宗庙':{ally:'蔡邕',cards:['mking','sword','sword','rain','bloom','berserk','drummer','breath','behemoth','hex','cyclops','unicorn','axeman'],lines:[['蔡邕','李儒在洛阳宗庙里给董卓输送魔火。'],['蔡邕','一场雨能浇透祭坛，山丘之王和剑士专打冻住的敌人。缺的是让雨水结冰的寒气。']]},
+ '洛阳火海':{ally:'蔡邕',cards:['druid','druid','rain','bloom','witch','viper','xbow','sword','chaplain','warlord','cyclops','runep'],lines:[['蔡邕','董卓焚毁洛阳，火海里的火元素会烧干一切。'],['蔡邕','两场大雨把整片阵地连成水，德鲁伊会让站在水里的同伴回复。缺的是一道闪电。']]},
+ '渑池':{ally:'左慈',cards:['plaguelord','nlich','nlich','harvest','harvest','plague','doom','drummer','forge','sword','roc','smith','treant','warhound','frostw'],lines:[['左慈','张济在渑池驱使瘟疫，我带着老朋友来了。'],['左慈','瘟疫之主、巫妖和灵魂收割都靠毒吃饭，可毒得你来下。']]},
+ '华阴':{ally:'管辂',cards:['dreadking','dread','dread','hex','hex','flare','doom','brazier','forge','harvest','nlich','frost','sprite','unicorn','whelp'],lines:[['管辂','樊稠在华阴召出来的东西不该存在于世上。'],['管辂','恐惧之王能让所有敌人同时恐惧又受诅咒。可要把恐惧和诅咒变成伤害，还得有幽灵或者死亡骑士。']]},
+ '长安城门':{ally:'马钧',cards:['nogre','nogre','behemoth','behemoth','oilpot','icebreak','dread','assassin','smith','ancientt','viper','witch','shatter','berserk'],lines:[['马钧','牛辅的兵守着长安城门。'],['马钧','食人魔让身边的人发狂，比蒙攻击燃烧的目标会引爆燃烧。要是发狂的人还带着格挡、敌人身上还着着火，那就更可怕了。']]},
+ '飞熊军大营':{ally:'马钧',cards:['runep','runep','cyclops','cyclops','oilpot','icebreak','berserk','drummer','sword','judge','nlich','firedrake','herbal','vamp'],lines:[['马钧','飞熊军的甲是用魔火淬过的。'],['马钧','符文祭司让破甲越来越深，独眼巨人收尾。第一层破甲得你来给。']]},
+ '虎牢关':{ally:'典韦',cards:['magma','oilpot','flare','doom','viper','witch','berserk','forge','sword','xbow','vamp','heal'],lines:[['典韦','吕布守着虎牢关，天下无人能挡。'],['典韦','油罐会把它脚下泼满油，熔岩巨人在场时燃烧不会减弱。缺的是点火的那一下。']]},
+ '郿坞':{ally:'蔡邕',cards:['angel','angel','judge','judge','paladin','rain','bloom','warhound','arrow','harvest','ghost','witch','alchem','frostw','xbow'],lines:[['蔡邕','玉玺已经合一，各路诸侯都在这里了。'],['蔡邕','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
 function deckGrid(a){const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return `<div class="cards">${Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n)).map(([k,n])=>cardHTML(k,{extra:`<span class="price">×${n}</span>`})).join('')}</div>`}
@@ -1460,22 +1464,22 @@ const ESP={
  smite:{n:'重击',ch:'🔨',d:'你的英雄受到 6 点伤害'},
  horde:{n:'狗头人突袭',ch:'👥',d:'敌方空着的前排全部站上狗头人（攻击 2，生命 3），不占单位上限'},
 };
-const CMD_NAMES={'黑暗领主的先锋':'先锋统领 瓦尔克','哥布林营地':'哥布林酋长 格拉兹','狼群':'狼王 灰鬃','荒坟':'掘墓人 莫尔德','山口守军':'叛军队长 赫里克','兽人斥候':'兽人斥候长 乌鲁克','女妖巢穴':'女妖之母 瑟琳娜','亡者军团':'亡灵军官 卡斯帕','巨魔桥头':'巨魔桥霸 古姆','兽人哨所':'兽人督军 戈尔沙','食人魔部落':'食人魔族长 巴洛格','巫妖墓穴':'巫妖 埃塞瑞克','黑龙':'黑龙的看守 莫尔甘','毒蝎窝':'蝎后 卡瑟拉','流沙墓':'墓主 阿蒙赫特','沙虫巢穴':'驯虫师 萨杜尔','怨灵废墟':'怨灵 伊兹拉','游骑兵营地':'游骑兵首领 拉希德','失落神庙':'神庙祭司 内菲尔','沙丘伏兵':'伏兵头目 贾法尔','巫妖前哨':'巫妖信徒 马尔科','陵墓守卫':'守墓将军 塞提','沙暴巨虫':'沙暴召唤者 哈利姆','炼狱裂口':'裂口看守 斯科恩','小鬼与地狱犬':'小鬼头目 皮克斯','地狱犬群':'驯犬恶魔 克鲁尔','恶魔斥候':'恶魔斥候 维萨','恶魔牢营':'牢营典狱长 戈拉斯','熔岩祭坛':'熔岩祭司 伊格尼','火元素裂隙':'火焰领主 赛尔','恶魔营地':'恶魔队长 巴尔泽','深渊裂口':'深渊行者 纳克斯','魔王卫队':'卫队长 阿兹莫','炼狱守卫':'炼狱守卫 莫洛克','深渊领主':'深渊领主 玛格诺斯'};
+const CMD_NAMES={'大兴山':'黄巾先锋 程远志','涿县外营':'黄巾渠帅 邓茂','青州城下':'黄巾渠帅 管亥','颍川古冢':'黄巾渠帅 波才','长社关':'黄巾渠帅 彭脱','宛城斥候':'黄巾渠帅 赵弘','卧牛山':'黄巾头目 裴元绍','下曲阳':'地公将军 张宝','曲阳桥头':'黄巾渠帅 韩忠','汝南营':'黄巾渠帅 何仪','西华寨':'黄巾渠帅 黄邵','地公坛':'人公将军 张梁','黑山':'黑山贼帅 张燕','西园':'上军校尉 蹇硕','北邙山陵':'中常侍 赵忠','孟津渡':'中常侍 段珪','永乐宫':'中常侍 郭胜','上林苑':'中常侍 夏恽','白马寺':'中常侍 毕岚','平乐观':'中常侍 栗嵩','北宫':'中常侍 高望','黄门北寺':'中常侍 韩悝','小平津':'中常侍 孙璋','酸枣':'西凉校尉 胡轸','陈留':'西凉将 李傕','汜水关':'西凉骁将 华雄','荥阳':'中郎将 徐荣','洛阳宗庙':'谋士 李儒','洛阳火海':'西凉将 郭汜','渑池':'西凉将 张济','华阴':'西凉将 樊稠','长安城门':'中郎将 牛辅','飞熊军大营':'飞熊军统领 董旻','虎牢关':'温侯 吕布'};
 const ENC={
- '黑暗领主的先锋':{cmd:100,armor:2,open:2,seq:['troll','ogre','lich','!horde','!ward','dragon','!howl','ogre'],loop:2},
- '哥布林营地':{cmd:40,armor:1,seq:['goblin','goblin','wolf','!howl','goblin','!horde','darch','wolf'],loop:2},
- '狼群':{cmd:50,armor:1,seq:['wolf','goblin','wolf','!horde','!howl','goblin','wolf'],loop:2},
- '荒坟':{cmd:40,armor:1,seq:['skel','skel','!bolt','!horde','skel','!breakw','goblin','!ward'],loop:2},
- '山口守军':{cmd:50,armor:1,seq:['golem','goblin','orc','!horde','!volley','goblin','!breakw','darch'],loop:2},
- '兽人斥候':{cmd:56,armor:1,seq:['orc','darch','wolf','!horde','!hex','orc','!breakw','wolf'],loop:2},
- '女妖巢穴':{cmd:69,armor:2,open:3,seq:['harpy','harpy','darch','!ward','!horde','harpy','!breakw','goblin','!hex','darch'],loop:3},
- '亡者军团':{cmd:69,armor:1,seq:['skel','skel','skel','!horde','darch','!breakw','!dispel','skel'],loop:2},
- '巨魔桥头':{cmd:69,armor:2,seq:['troll','wolf','darch','!horde','!ward','troll','!volley','wolf','darch'],loop:2},
- '兽人哨所':{cmd:75,armor:3,seq:['orc','orc','darch','!horde','!howl','orc','!breakw','!smite'],loop:2},
- '食人魔部落':{cmd:56,armor:2,seq:['ogre','orc','darch','!horde','!volley','ogre','!breakw','orc'],loop:2},
- '巫妖墓穴':{cmd:75,armor:3,seq:['lich','skel','skel','!horde','!chill','!bolt','!breakw','skel'],loop:2},
- '黑龙':{cmd:62,armor:3,open:2,seq:['dragon','harpy','!smite','!horde','harpy','!dispel','!volley','harpy'],loop:2},
- '黑暗领主的要塞':{cmd:138,armor:1,open:3,seq:['golem','orc','darch','troll','!horde','harpy','ogre','!howl','!ward','orc'],loop:3},
+ '大兴山':{cmd:100,armor:2,open:2,seq:['troll','ytdao','lich','!horde','!ward','dragon','!howl','ogre'],loop:2},
+ '涿县外营':{cmd:40,armor:1,seq:['goblin','goblin','wolf','!howl','goblin','!horde','darch','wolf'],loop:2},
+ '青州城下':{cmd:50,armor:1,seq:['wolf','goblin','wolf','!horde','!howl','goblin','wolf'],loop:2},
+ '颍川古冢':{cmd:40,armor:1,seq:['skel','skel','!bolt','!horde','skel','!breakw','goblin','!ward'],loop:2},
+ '长社关':{cmd:50,armor:1,seq:['golem','goblin','orc','!horde','!volley','goblin','!breakw','darch'],loop:2},
+ '宛城斥候':{cmd:56,armor:1,seq:['orc','darch','wolf','!horde','!hex','orc','!breakw','wolf'],loop:2},
+ '卧牛山':{cmd:69,armor:2,open:3,seq:['harpy','zhoucang','darch','!ward','!horde','harpy','!breakw','goblin','!hex','darch'],loop:3},
+ '下曲阳':{cmd:69,armor:1,seq:['skel','skel','skel','!horde','darch','!breakw','!dispel','skel'],loop:2},
+ '曲阳桥头':{cmd:69,armor:2,seq:['troll','wolf','darch','!horde','!ward','troll','!volley','wolf','darch'],loop:2},
+ '汝南营':{cmd:75,armor:3,seq:['orc','orc','darch','!horde','!howl','orc','!breakw','!smite'],loop:2},
+ '西华寨':{cmd:56,armor:2,seq:['ogre','orc','darch','!horde','!volley','ogre','!breakw','orc'],loop:2},
+ '地公坛':{cmd:75,armor:3,seq:['lich','skel','skel','!horde','!chill','!bolt','!breakw','skel'],loop:2},
+ '黑山':{cmd:62,armor:3,open:2,seq:['dragon','harpy','!smite','!horde','harpy','!dispel','!volley','harpy'],loop:2},
+ '广宗城':{cmd:138,armor:1,open:3,seq:['golem','ytdao','darch','troll','!horde','harpy','ogre','!howl','!ward','ytdao'],loop:3},
 };
 const encOf=o=>o&&ENC[o.name]||null;
 const isSpellItem=x=>x&&x.esp;
@@ -1950,7 +1954,7 @@ async function bossPower(B){
  const bp=CH().boss;const c=B.cmd;
  if(stN(c,'fear')){log(`${bp.n}陷入恐惧，这回合没有施放技能。`);return}
  if(stN(c,'numb')){thaw(c);log(`${bp.n}冻僵了，这回合没有施放技能。`);return}
- castBanner(B,{bolt:'🌑',raise:'💀',inferno:'🔥'}[bp.power]||'✨',`${bp.n}施放「${{bolt:'暗影箭',raise:'死亡之触',inferno:'炼狱之火'}[bp.power]||'技能'}」`);render();await sleep(900);
+ castBanner(B,{bolt:'⚡',raise:'💀',inferno:'🔥'}[bp.power]||'✨',`${bp.n}施放「${{bolt:'天雷',raise:'死亡之触',inferno:'炼狱之火'}[bp.power]||'技能'}」`);render();await sleep(900);
  const dmg=bossDmg(B);const bb=CH().boss.dmg+Math.floor(B.turn/3);const cr=Math.min(stN(c,'curse'),Math.floor(bb/2));
  if(bp.power==='bolt'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}施放暗影箭，你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
  else if(bp.power==='raise'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}的死亡之触让你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`);if(B.turn%2)return;const sk=mkUnit('skel',1);const i=autoSlot(B.e,sk);if(i>=0){B.e[i]=sk;eSpawn(B,sk);log(`${bp.n}在第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}唤起了一具骷髅兵。`)}}
@@ -1982,8 +1986,8 @@ function winBattle(){
  o.gone=1;S.hero.x=o.x;S.hero.y=o.y;reveal();
  S.battle=null;sfx('win');
  if(o.boss){S.cleared=[...(S.cleared||[]),S.ch];S.pending=[];modal=null;
-  if(S.ch===1&&!S.deck.includes('djinn')){S.deck.push('djinn');toast('巫妖王倒下，封在陵墓里的沙暴巨灵重获自由，加入你的队伍！（中立卡，会带入下一章）')}
-  if(S.ch===0&&!S.deck.includes('titan')){S.deck.push('titan');toast('黑暗领主倒下，被他锁在山中的石巨人挣脱了锁链，加入你的队伍！（中立卡，会带入下一章）')}
+  if(S.ch===1&&!S.deck.includes('djinn')){S.deck.push('djinn');toast('张让倒下，被他封在宫中的沙暴巨灵重获自由，加入你的队伍！（中立卡，会带入下一章）')}
+  if(S.ch===0&&!S.deck.includes('titan')){S.deck.push('titan');toast('张角倒下，被他锁在山中的石巨人挣脱了锁链，加入你的队伍！（中立卡，会带入下一章）')}
   if(S.ch<CHAPTERS.length-1){S.screen='chapter';S.chSel={f:S.faction,vets:[]};render();return}
   S.screen='end';S.result='win';render();return}
  S.screen='map';
@@ -2020,12 +2024,12 @@ function chapterHTML(){
 function endHTML(){
  const win=S.result==='win';
  return `<section class="title"><div><h1 class="brush">${win?'王国光复':'防线失守'}</h1>
- <p>${win?`你击败了魔王，关闭了炼狱之门。英雄 ${S.hero.lv} 级，牌组 ${S.deck.length} 张。`:`你的军队被击溃了，${S.lives>0?'':'而且没有剩余的复活机会，'}本章失败。你可以从${CH().short}开头重新挑战。`}</p>
+ <p>${win?`你讨灭了董卓，国贼已除。英雄 ${S.hero.lv} 级，牌组 ${S.deck.length} 张。`:`你的军队被击溃了，${S.lives>0?'':'而且没有剩余的复活机会，'}本章失败。你可以从${CH().short}开头重新挑战。`}</p>
  <div class="row" style="justify-content:center">${win?'':'<button class="pri" data-a="retryCh">重新挑战本章</button>'}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
 
 
 /* ================= CODEX ================= */
-const CKEY='throne-cards-codex';let CODEX=null;
+const CKEY='sanguo-cards-codex';let CODEX=null;
 function codex(){if(!CODEX){try{CODEX=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){CODEX={}}}['card','mon','st','etac','relic','bld','map'].forEach(k=>CODEX[k]=CODEX[k]||{});return CODEX}
 let codexDirty=false;
 function see(kind,id){if(G.sim||!id)return;if(kind==='card')id=baseOf(id);const c=codex();if(!c[kind][id]){c[kind][id]=1;codexDirty=true}}
@@ -2095,7 +2099,7 @@ function queueEstimates(){if(G.fast||G.noEst||estTimer)return;estTimer=setTimeou
  await estimate(o,o.type==='castle'?10:16);render()},30)}
 
 /* ================= SAVE ================= */
-const KEY='throne-cards-save-v6';
+const KEY='throne-cards-save-v7';
 function save(){if(!S||G.sim)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(peek){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.screen){if(!peek){migrate(s);S=s}return s}}catch(e){}return null}
 // v4.17: chapter 1's starting valley is walled by mountains on row 3; older saves keep their own objects, so move anything standing on the new wall.
