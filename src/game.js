@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.13.0';
+const VERSION='v4.13.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -579,7 +579,7 @@ function findPath(tx,ty){
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(!passable(nx,ny))continue;
    if(dx&&dy&&(!passable(x+dx,y)||!passable(x,y+dy)))continue;
    const ob=objAt(nx,ny);if(ob&&!(nx===tx&&ny===ty))continue;
-   if(!(tgtMon&&nx===tx&&ny===ty)){const gs=guardsOf(nx,ny);if(gs.length&&!(tgtMon&&gs.includes(tgtMon)))continue}
+   if(!(tgtMon&&nx===tx&&ny===ty)){const gs=guardsOf(nx,ny);if(gs.length&&!(tgtMon&&gs.every(g=>g===tgtMon)))continue}
    const nd=d+stepCost(nx,ny);if(dist[key(nx,ny)]===undefined||nd<dist[key(nx,ny)]){dist[key(nx,ny)]=nd;prev[key(nx,ny)]=[x,y];open.push([nd,nx,ny])}}}
  if(dist[key(tx,ty)]===undefined||(tx===sx&&ty===sy))return null;
  const path=[];let c=[tx,ty];while(!(c[0]===sx&&c[1]===sy)){path.unshift({x:c[0],y:c[1],c:stepCost(c[0],c[1])});c=prev[key(c[0],c[1])]}

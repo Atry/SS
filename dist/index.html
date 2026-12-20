@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.13.0</title>
+<title>王座与卡牌 v4.13.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -356,7 +356,7 @@ html,body{height:100%;overflow:hidden}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.13.0';
+const VERSION='v4.13.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -935,7 +935,7 @@ function findPath(tx,ty){
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(!passable(nx,ny))continue;
    if(dx&&dy&&(!passable(x+dx,y)||!passable(x,y+dy)))continue;
    const ob=objAt(nx,ny);if(ob&&!(nx===tx&&ny===ty))continue;
-   if(!(tgtMon&&nx===tx&&ny===ty)){const gs=guardsOf(nx,ny);if(gs.length&&!(tgtMon&&gs.includes(tgtMon)))continue}
+   if(!(tgtMon&&nx===tx&&ny===ty)){const gs=guardsOf(nx,ny);if(gs.length&&!(tgtMon&&gs.every(g=>g===tgtMon)))continue}
    const nd=d+stepCost(nx,ny);if(dist[key(nx,ny)]===undefined||nd<dist[key(nx,ny)]){dist[key(nx,ny)]=nd;prev[key(nx,ny)]=[x,y];open.push([nd,nx,ny])}}}
  if(dist[key(tx,ty)]===undefined||(tx===sx&&ty===sy))return null;
  const path=[];let c=[tx,ty];while(!(c[0]===sx&&c[1]===sy)){path.unshift({x:c[0],y:c[1],c:stepCost(c[0],c[1])});c=prev[key(c[0],c[1])]}
