@@ -82,7 +82,7 @@ Collected from the product owner's messages while building the game. The owner s
 - Balance against one power model, not by feel: `tools/power.js` prices every card in damage-equivalent points and compares it with the cost curve 2.5×cost + 3.5 (rarity premium C 1.0, R 1.1, E 1.2, L 1.3). Keep cards within 0.85–1.15 of target; move a card toward the curve instead of swinging it to the other extreme. Terrain spells and complex unit effects are not fully priced yet.
 - Spells that affect every enemy or every ally cost at least 2.
 - Heroes never attack, but both your hero and the enemy commander counter melee attackers (4/5/6 by chapter), so an empty lane is not free. Ranged attacks are never countered, so ranged units pay for it with low HP and cannot hold the board.
-- Sacrifice is planned, not reactive: its gain (军魂/法印) takes effect from the next turn.
+- Sacrifice is planned, not reactive: it is offered when the hand is discarded at end of turn, and its gain (军魂/法印) takes effect from the next turn.
 - Calibration (tools/power.js vs mixed-deck sims) showed ranged units outperform the model most; ranged is worth more than a flat +1.
 
 ## Cards
