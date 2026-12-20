@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.8.1';
+const VERSION='v4.8.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -759,7 +759,7 @@ function mapHTML(){
   <div class="box"><h3>英雄 · ${h.lv} 级</h3>
    <div class="small">生命 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">经验 ${h.xp}/${need}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
-   <div class="small" style="margin-top:4px">复活机会 ${S.lives||0} 次 · 战斗能量 ${h.energy}（上限 7）· 牌组 ${S.deck.length} 张，战斗中刚洗完牌时每回合抽 ${5+deckBonus(S.deck.length)} 张</div>${(S.relics||[]).length?`<div class="small" style="margin-top:4px"><b>宝物</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</div>`:''}
+   <div class="small" style="margin-top:4px">${S.lives>0?`复活机会 ${S.lives} 次 · `:''}战斗能量 ${h.energy}（上限 7）· 牌组 ${S.deck.length} 张，战斗中刚洗完牌时每回合抽 ${5+deckBonus(S.deck.length)} 张</div>${(S.relics||[]).length?`<div class="small" style="margin-top:4px"><b>宝物</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</div>`:''}
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${(()=>{const t=S.objs.find(o=>o.type==='town');return t&&t.x===h.x&&t.y===h.y?'<button data-a="openTown">进入城堡</button>':''})()}</div></div>
   <div class="box">${objInfo(selObj)}${plan?`<p class="small mute">再点一次目标格子出发。</p>`:''}</div>
   <div class="box"><h3>日志</h3><div class="log mlog">${(S.mlog||[]).length?S.mlog.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="mute">还没有发生什么。</div>'}</div></div>
@@ -790,7 +790,7 @@ function townHTML(){
  const spells=Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&S.built[CARDS[c].b]);
  const cnt=countDeck();
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">你的城堡 · ${FAC().n}</h3><span class="stat">金币 <b>${S.gold}</b></span></div>
- <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，每回合抽 ${5+deckBonus(S.deck.length)} 张；每回合抽 4 张，牌组每有 8 张多抽 1 张（16 张抽 6，24 张抽 7，32 张抽 8）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
+ <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，刚洗完牌时每回合抽 ${5+deckBonus(S.deck.length)} 张（抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5）；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>传送：</span>${ps.map(o=>`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的传送门（${o.x},${o.y}）</button>`).join('')}</div>`:''})()}<h3>招募兵种</h3><div class="cards">${units.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price||!S.stock[c],extra:synergyNote(c)+`<span class="price">${CARDS[c].price} 金 · 剩 ${S.stock[c]||0} · 已有 ${cnt[c]||0}</span>`})).join('')}</div>
  ${spells.length?`<h3 style="margin-top:12px">阵营法术</h3><div class="cards">${spells.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price,extra:`<span class="price">${CARDS[c].price} 金 · 已有 ${cnt[c]||0}</span>`})).join('')}</div>`:''}
  <h3 style="margin-top:12px">建筑</h3><div class="blds">${blds}</div>
@@ -800,8 +800,9 @@ const upPrice=c=>Math.round((({C:80,R:140,E:220,L:300}[RARITY[c]]||80)+30*S.ch)*
 let upSel=null;
 function upgradeHTML(){const cnt=countDeck();const ks=Object.keys(cnt).filter(c=>!CARDS[c].up);
  return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张牌换成升级版（名字带 +）。兵种：生命 +2（大型单位 +3）；法术：2 费及以上费用 -1，0 费和 1 费改为使用后再抽 1 张牌。金币 ${S.gold}。</p>${upSel&&cnt[upSel]?`<div class="uppre box"><div class="row" style="align-items:center;justify-content:center;gap:10px">${cardHTML(upSel)}<span class="uparrow">➜</span>${cardHTML(upSel+'+',{cls:'upnew'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="upgrade" data-i="${upSel}" ${S.gold<upPrice(upSel)?'disabled':''}>确认升级（${upPrice(upSel)} 金）</button><button data-a="upPick" data-i="">取消</button></div>${S.gold<upPrice(upSel)?'<p class="small mute" style="text-align:center">金币不够。</p>':''}</div>`:'<p class="small">点一张牌，预览升级后的样子。</p>'}${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c,{a:'upPick',i:c,cls:c===upSel?'sel':'',extra:`<span class="price">${upPrice(c)} 金 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:'<p class="mute">牌组里的牌都已经升级了。</p>'}<div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
+let rmSel=null;
 function removeHTML(){const cnt=countDeck();
- return `<h3>选择要移除的牌（100 金）</h3><div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'remove',i:c,extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
+ return `<h3>选择要移除的牌（100 金）</h3>${rmSel&&cnt[rmSel]?`<div class="uppre box"><div class="row" style="justify-content:center">${cardHTML(rmSel)}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="remove" data-i="${rmSel}" ${S.gold<100||S.deck.length<=6?'disabled':''}>确认移除一张（100 金）</button><button data-a="rmPick" data-i="">取消</button></div></div>`:'<p class="small">点一张牌，再确认移除。</p>'}<div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'rmPick',i:c,cls:c===rmSel?'sel':'',extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
 
 /* ================= MAP ACTIONS ================= */
 async function clickTile(x,y){
@@ -1022,7 +1023,7 @@ function battleHTML(){
  if(B.tactic){if(B.selCard!==null){const c=CARDS[B.hand[B.selCard]];const g=B.tactic==='pyre'?2:1;
    const burnBtn=canBurn?`<button class="burnbtn" data-a="burn">${B.burnArm?'确认献祭（不可撤销）':`献祭：+${g} 能量，${c.t==='unit'?'军魂':'法印'} +1`}</button>`:'';
    const cast=!B.burnOnly&&c.t==='spell'&&c.tgt==='none'?`<button class="burnbtn cast" data-a="cast">施放</button>`:'';
-   mid=B.burnOnly?`能量不足，只能献祭这张牌 ${burnBtn}`:`${c.t==='spell'&&c.tgt==='none'?'':'选择一个发光的目标，'}再点一次卡牌取消 ${cast}${burnBtn}`}
+   mid=B.burnOnly?`${costOf(B.selCard)>B.en?'你的能量不够出这张牌':'这张牌现在放不下'}，只能献祭它 ${burnBtn}`:`${c.t==='spell'&&c.tgt==='none'?'':'选择一个发光的目标，'}再点一次卡牌取消 ${cast}${burnBtn}`}
   else mid=`你本回合已出 ${B.played} 张牌（兵种 ${B.units}、法术 ${B.spells}）`}
  const C=B.cmd;
  return `<div class="top"><h2 class="brush">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合</span>${S.final?'<span class="stat"><b>最终决战</b></span>':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 金币和 5 生命）</button>`}<button data-a="help">规则</button><button data-a="codex">百科</button>${muteBtn()}</div>
@@ -1264,7 +1265,7 @@ async function bossPower(B){
  if(stN(c,'fear')){log(`${bp.n}陷入恐惧，这回合没有施放技能。`);return}
  const dmg=bossDmg(B);const bb=CH().boss.dmg+Math.floor(B.turn/3);const cr=Math.min(stN(c,'curse'),Math.floor(bb/2));
  if(bp.power==='bolt'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}施放暗影箭，你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
- else if(bp.power==='raise'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}的死亡之触让你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`);if(B.turn%2)return;const sk=mkUnit('skel',1);const i=autoSlot(B.e,sk);if(i>=0){B.e[i]=sk;eSpawn(B,sk);log(`${bp.n}在第 ${i+1} 战线唤起了一具骷髅兵。`)}}
+ else if(bp.power==='raise'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}的死亡之触让你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`);if(B.turn%2)return;const sk=mkUnit('skel',1);const i=autoSlot(B.e,sk);if(i>=0){B.e[i]=sk;eSpawn(B,sk);log(`${bp.n}在第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}唤起了一具骷髅兵。`)}}
  else if(bp.power==='inferno'){S.hero.hp-=dmg;B.heroFx=dmg;B.p.forEach(u=>u&&hurt(u,Math.ceil(dmg/2),{kind:'power'}));log(`${bp.n}降下炼狱之火，你的英雄受到 ${dmg} 点伤害，所有友军受到 ${Math.ceil(dmg/2)} 点${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
  sfx('fire');render();await sleep(400);B.p.forEach(u=>u&&(u.fx=0));cleanup();
 }
@@ -1435,9 +1436,9 @@ const ACT={
  buy(el){const c=el.dataset.i,d=CARDS[c];if(!d.f||d.f!==S.faction||S.gold<d.price||!S.built[d.b])return;if(d.t==='unit'){if(d.f!==S.faction||!S.stock[c])return;S.stock[c]--}S.gold-=d.price;S.deck.push(c);sfx('coin');toast(`「${d.n}」加入牌组。`);render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast('你穿过传送门。');render()},
  heal(el){const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(10,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`英雄恢复了 ${k} 点生命，花费 ${c} 金。`);render()},
- removeMode(){modal=removeHTML;render()},upMode(){upSel=null;modal=upgradeHTML;render()},upPick(el){const c=el.dataset.i||null;upSel=upSel===c?null:c;sfx('card');render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr)return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');upSel=null;toast(`「${CARDS[c].n}」升级为「${CARDS[c+'+'].n}」。`);render()},
+ removeMode(){rmSel=null;modal=removeHTML;render()},rmPick(el){const c=el.dataset.i||null;rmSel=rmSel===c?null:c;render()},upMode(){upSel=null;modal=upgradeHTML;render()},upPick(el){const c=el.dataset.i||null;upSel=upSel===c?null:c;sfx('card');render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr)return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');upSel=null;toast(`「${CARDS[c].n}」升级为「${CARDS[c+'+'].n}」。`);render()},
  openTown(){modal=townHTML;render()},
- remove(el){if(S.gold<100||S.deck.length<=6)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);S.gold-=100;sfx('click');toast(`移除了一张「${CARDS[el.dataset.i].n}」。`);modal=townHTML;render()},
+ remove(el){if(S.gold<100||S.deck.length<=6)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);S.gold-=100;sfx('click');rmSel=null;toast(`移除了一张「${CARDS[el.dataset.i].n}」。`);modal=townHTML;render()},
  lvPick(el){const o=el.dataset.i,h=S.hero;
   if(o==='energy'){h.energy=Math.min(7,h.energy+1);modal=null;nextPending()}
   else if(o==='hp'){h.maxHp+=6;h.hp=Math.min(h.maxHp,h.hp+6);modal=null;nextPending()}
