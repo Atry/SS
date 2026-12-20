@@ -6,6 +6,7 @@
 // Unit value = attacks over its life + HP it soaks + on-hit statuses + other effects (EF).
 //   Attacks = 0.5 + HP/4, between 1 and 2.5 (an enemy hit is ~4; units live 2-3 turns), +0.5 with charge.
 //   HP is worth 0.5 DP per point (enemy damage it absorbs). On-hit statuses count at 70%.
+//   Energy (⚡ in MANA): each point per turn is worth 2.5 DP × 60% for every later turn the unit is alive.
 // Damage to enemies is worth 0.9 DP per point (enemy value per HP, from the enemy roster),
 // spells add 20% for being instant and targeted, so 1 spell damage = 1.08 DP.
 // Area effects hit AOE_N = 2.5 enemies (or allies) on average.
@@ -16,6 +17,8 @@ const fs=require('fs');
 const src=fs.readFileSync(process.argv[2]||require('path').join(__dirname,'../src/game.js'),'utf8');
 const ATTACKS=2.5,HPV=0.5,DMG=0.9,SPELL=1.2,AOE_N=2.5,COMBO=0.75;
 const CURVE=c=>2.5*c+3.5;
+const EN_DP=2.5; // one energy is worth what it buys on the curve
+const MANA=(()=>{const m=src.match(/const MANA=\{([^}]*)\}/);const o={};if(m)for(const x of m[1].matchAll(/(\w+):(\d+)/g))o[x[1]]=+x[2];return o})();
 const RAR={C:1,R:1.1,E:1.2,L:1.3};
 // DP per stack of a status. Enemy debuffs: extra damage or damage prevented over its duration.
 const ST={mark:2,burn:1.5,poison:1.5,curse:1,sunder:1.5,weak:1.5/*per turn*/,frozen:1.5,fear:2.5,
@@ -86,7 +89,9 @@ for(const l of src.split('\n')){
   // on-hit statuses parsed from the effect text; other effects come from EF
   let hit=0;const re=/攻击(?:还)?施加([^；。]*)/g;let mm;const NM={标记:'mark',燃烧:'burn',中毒:'poison',诅咒:'curse',破甲:'sunder',虚弱:'weak',冰冻:'frozen',恐惧:'fear'};
   while(mm=re.exec(ef))for(const [zh,k] of Object.entries(NM)){const x=mm[1].match(new RegExp('(?:(\\d+) 层)?'+zh));if(x)hit+=ST[k]*(x[1]?+x[1]:1)}
-  v=atk*att+hp*HPV+(g('ranged')?1:0)+hit*att*0.7+(EF[id]||0)}
+  // ⚡: +n energy each turn it is alive at turn start (about att-0.5 turns); energy unused for lack of cards: counts 60%
+  const en=MANA[id]||0;
+  v=atk*att+hp*HPV+(g('ranged')?1:0)+hit*att*0.7+en*EN_DP*0.6*Math.max(0,att-0.5)+(EF[id]||0)}
  const tgt=CURVE(cost)*RAR[r];out.push({id,r,t,cost,v:+v.toFixed(1),tgt:+tgt.toFixed(1),ratio:+(v/tgt).toFixed(2)});
 }
 const only=process.argv[3];
