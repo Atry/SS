@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.31.1</title>
+<title>王座与卡牌 v4.32.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -389,7 +389,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.31.1';
+const VERSION='v4.32.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -622,6 +622,7 @@ defC('doom','R',{n:'厄运',ch:'厄',t:'spell',cost:1,tgt:'none',txt:'所有带�
 defC('bloom','R',{n:'荆棘绽放',ch:'荆',t:'spell',cost:1,tgt:'none',txt:'每个带再生的友军让同一战线的敌方单位受到它再生层数 ×2 的伤害',pay:['regen']});
 defC('sweep','R',{n:'横扫',ch:'扫',t:'spell',cost:2,tgt:'none',txt:'每个带力量或鼓舞的友军对同一战线的敌方单位造成等于它攻击力的伤害',pay:['str','insp']});
 // Reward for beating the chapter-1 boss: a neutral unit that carries into the next chapters. Never offered in shops or loot.
+defC('djinn','L',{n:'沙暴巨灵',ch:'灵',t:'unit',cost:6,atk:15,hp:22.5,legend:1,bossOnly:1,ef:'攻击时，目标前后左右的敌方单位也受到同样的伤害。曾被巫妖王封在陵墓里，击败巫妖王后加入你的队伍'});
 defC('titan','L',{n:'觉醒的石巨人',ch:'巨',t:'unit',cost:5,atk:10,hp:25,legend:1,bossOnly:1,ef:'曾被黑暗领主锁在山中，击败黑暗领主后加入你的队伍'});
 defC('blizzard','E',{n:'暴风雪',ch:'雪',t:'spell',cost:3,tgt:'none',txt:'所有敌方单位被冰冻并受到 1 点伤害',give:['frozen']});
 defC('thunder','E',{n:'雷暴',ch:'雷',t:'spell',cost:5,tgt:'none',txt:'战场上所有单位（敌我双方，不含首领和英雄）受到 6 点伤害，无视坚韧和格挡；雷鸟不受影响',give:[]});
@@ -777,7 +778,7 @@ const MMANA={goblin:1,skel:1,darch:1,nomad:1,imp:1,mummy:1,wraith:1,lich:2};
 Object.entries(MON).forEach(([k,m])=>{if(k!=='rabble')m.hp=Math.round(m.hp*(m.wide?1.5:2));if(!m.wide&&m.cost>=3)m.armor=(m.armor||0)+1;m.cost=MCOST[k]||3;m.mana=MMANA[k]||0});
 // ---- emoji icons (replace single-character glyphs) ----
 const EMO_C={"militia": "🧑‍🌾", "pike": "🔱", "archer": "🏹", "sword": "⚔️", "monk": "🧘", "judge": "⚖️", "griffin":"🦅|🦁", "knight": "🏇", "angel": "👼", "nskel": "💀", "zombie": "🧟", "ghost": "👻", "vamp": "🧛", "nlich": "🧙‍♂️", "harvest": "🌙", "dknight": "☠️", "bdragon":"🐉|🦴", "ngob": "👺", "wolfr":"🐺|🏇", "orcth": "🪨", "nogre": "👹", "roc":"🦅|⚡", "cyclops": "👁️", "detonate": "💥", "behemoth": "🦏", "paladin": "🛡️", "warbanner": "🚩", "plaguelord": "🦠", "dreadking": "👑", "magma": "🌋", "hunterk": "🎯", "whelp":"🐲|🥚", "firedrake":"🐉|🔥", "frostw":"🐉|❄️", "bronzed":"🐉|🥉", "breath": "🌬️", "greendr":"🐉|🧪", "golddr":"🐲|👑", "ancientred":"🐉|🌋", "dragonrage": "💢", "dwarfw": "⛏️", "axeman": "🪓", "xbow": "🎯", "smith": "🔨", "runep": "🔮", "forge": "⚒️", "irong": "🏰", "rgolem": "🗿", "mking": "⛰️", "runestorm": "🌀", "elfarch": "🧝", "dryad": "🌿", "fwolf":"🐺|🌿", "druid": "🍃", "unicorn": "🦄", "thorns": "🌵", "treant": "🌳", "ancientt": "🌲", "fqueen": "👸", "elfking": "🤴", "warhound": "🐕", "merc": "💰", "viper": "🐍", "drummer": "🥁", "acolyte": "🕯️", "shieldb": "🛡️", "sprite": "🧊", "brazier": "🔥", "hexer": "🪄", "assassin": "🗡️", "alchem": "⚗️", "fgiant": "🥶", "chaplain": "📿", "berserk": "😡", "witch": "🧪", "scout": "🧭", "elemental": "🌪️", "warlord": "🎖️", "nightm": "🐴", "chaosd":"🐉|🌈", "archmage": "🧙", "regroup": "🔄", "ambush": "🌾", "redeploy": "↕️", "arrow": "✨", "heal": "💚", "herbal": "🌱", "haste": "💨", "bless": "🙏", "frost": "🧊", "stone": "🪨", "shatter": "🔨", "flare": "🎆", "dread": "😱", "fire": "☄️", "plague": "☣️", "hex": "🕸️", "toxfire": "🧨", "rally": "📯", "muster": "🎺", "sanct": "✝️", "chain": "⚡", "blizzard": "🌨️", "thunder": "🌩️", "apoc": "☢️"};const EMO_M={"goblin": "👺", "wolf": "🐺", "skel": "💀", "harpy": "🦅", "darch": "🏹", "orc": "👹", "troll": "🧌", "ogre": "👹", "lich": "🧙‍♂️", "dragon":"🐉|🌑", "scorp": "🦂", "mummy": "🧟", "worm": "🪱", "nomad": "🐫", "wraith": "👻", "imp": "😈", "hound": "🐕", "firelem": "🔥", "demon": "👿", "golem": "🗿", "colossus": "🗿", "gatekeeper": "🚪", "pitlord": "😈"};
-Object.assign(EMO_C,{titan:'⛰️',icebreak:'🧊',volleyp:'🎯',shieldbash:'🛡️',spark:'🌩️',miasma:'🌫️',doom:'☠️',bloom:'🌹',sweep:'🌀'});EMO_M.rabble='🐕';
+Object.assign(EMO_C,{djinn:'🌪️',titan:'⛰️',icebreak:'🧊',volleyp:'🎯',shieldbash:'🛡️',spark:'🌩️',miasma:'🌫️',doom:'☠️',bloom:'🌹',sweep:'🌀'});EMO_M.rabble='🐕';
 Object.keys(EMO_C).forEach(k=>{if(CARDS[k])CARDS[k].ch=EMO_C[k]});Object.keys(EMO_M).forEach(k=>{if(MON[k])MON[k].ch=EMO_M[k]});
 const KW=d=>[d.wide?'大型':'',d.armor?'坚韧'+d.armor:'',d.ranged?'远程':'',d.flying?'飞行':'',d.charge?'冲锋':'',d.pray?'祈祷':'',d.drain?'吸血':''].filter(Boolean).join(' · ');
 const KWHELP={'大型':'占据相邻两条战线的前排；同时攻击两条战线，两条战线的敌人也都能打它','坚韧':'单位天生的属性，受到的每次伤害减少该数值，不会消失','远程':'攻击对面单位时不受反击','飞行':'越过前排，直接攻击对面后排；后排空了就打首领或英雄','冲锋':'上场当回合即可攻击','再生':'回合开始回复等于层数的生命','祈祷':'每回合开始时英雄回复 1 点生命','吸血':'造成伤害时为自己回复等量生命'};
@@ -1490,7 +1491,7 @@ function lanesOf(u,i){return u.wide?[LN(i),LN(i)+1]:[LN(i)]}
 function idxOf(row,u){return row.indexOf(u)}
 // Strong enemy melee units (cost 4+) enter in the back row and need a turn to step up, which gives the player an extra turn to prepare an answer.
 const bigMelee=u=>u&&u.mon&&!u.wide&&!u.ranged&&!u.flying&&!u.charge&&!(MON[u.id]||{}).front&&(MON[u.id]||{}).cost>=4;
-function autoSlot(row,u,prefLanes){const want=u.wide||(!u.ranged&&!bigMelee(u))?0:1;const order=(prefLanes||[0,1,2,3,4]);
+function autoSlot(row,u,prefLanes){const want=u.wide||(!u.ranged&&!bigMelee(u))?0:1;const order=(prefLanes||[2,1,3,0,4]); // enemies favour the middle lanes
  for(const r of [want,1-want]){if(u.wide&&r===1)continue;for(const l of order){const i=r*5+l;if(canPlace(row,i,u.wide))return i}}return -1}
 // Stepping up from the back row uses that unit's turn. A unit that only just arrived does not step up yet: first it waits, next turn it steps up, the turn after it attacks.
 function advance(row,side){for(let l=0;l<5;l++){if(occ(row,l,0))continue;const u=row[5+l];if(u&&!u.ranged&&!u.flying&&u.hp>0&&!(side==='e'&&u.sick)){row[l]=u;row[5+l]=null;u.acted=1;log(`${side==='e'?'敌方 ':''}${u.n} 从后排顶到第 ${l+1} 战线前排。`)}}}
@@ -1502,7 +1503,7 @@ function eMana(arr){let t=0;arr.forEach((u,i)=>{if(u&&u.hp>0&&arr.indexOf(u)===i
 function eIncome(B,arr){return Math.min(EN_CAP,EN_BASE+eMana(arr||B.e)+(B.etac==='reinforce'?2:0))}
 function deploy(B,n,opening){
  if(!opening){B.een=eIncome(B)+(B.ecarry||0);B.ecarry=0;n=99}
- const order=[0,1,2,3,4].map(l=>{const u=occ(B.p,l,0)||occ(B.p,l,1);return [l,u?u.atk+u.hp:-1,l]}).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0]);
+ const order=[0,1,2,3,4].map(l=>{const u=occ(B.p,l,0)||occ(B.p,l,1);return [l,u?u.atk+u.hp:-1,l]}).sort((a,b)=>b[1]-a[1]||Math.abs(a[2]-2)-Math.abs(b[2]-2)||a[2]-b[2]).map(a=>a[0]);
  const plan=B.nextPlan||{};let c=0;
  while(c<n){if(!B.reserve.length&&B.loopSeq)B.reserve=B.loopSeq.map(seqItem);if(!B.reserve.length)break;const u=B.reserve[0];
   if(!opening&&itemCost(u)>B.een)break;
@@ -1601,7 +1602,7 @@ function targets(){const B=S.battle;if(B.selCard===null||B.burnOnly)return null;
  return null}
 function chips(e){return Object.keys(e.st||{}).map(k=>`<span class="chip ${ST[k].g?'g':'b'}">${ST[k].s}${ST[k].mode==='turns'?'':e.st[k]}</span>`).join('')}
 function planDeploy(B){const e=B.e.slice();const res=B.reserve.slice();const out={};B.nextSpells=[];let en=eIncome(B)+(B.ecarry||0);B.eNextEn=en;const n=99;
- const order=[0,1,2,3,4].map(l=>{const u=occ(B.p,l,0)||occ(B.p,l,1);return [l,u?u.atk+u.hp:-1,l]}).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0]);
+ const order=[0,1,2,3,4].map(l=>{const u=occ(B.p,l,0)||occ(B.p,l,1);return [l,u?u.atk+u.hp:-1,l]}).sort((a,b)=>b[1]-a[1]||Math.abs(a[2]-2)-Math.abs(b[2]-2)||a[2]-b[2]).map(a=>a[0]);
  for(let c=0;c<n&&res.length;c++){const u=res[0];if(itemCost(u)>en)break;res.shift();en-=itemCost(u);if(isSpellItem(u)){const tgt=espTarget(B,u.esp);B.nextSpells.push({it:u,tgt});out['s'+c]={it:u,tgt};continue}
   if(e.filter(u=>u&&!u.fodder).length>=ECAP)break;const i=autoSlot(e,u,order);if(i<0)break;e[i]=u;out[i]=u}return out}
 function predDmg(u,t){const B=S.battle;let a=effAtk(u);if(!t)return B.etac==='flank'?Math.ceil(a*1.5):a;const fz=B.etac==='frenzy';
@@ -1832,6 +1833,7 @@ function onHit(a,t,side,i){const B=S.battle;
   case 'magma':addSt(t,'burn',3,true);break;
   case 'firedrake':addSt(t,'burn',a._bn?2:1,true);break;
   case 'frostw':if(stN(t,'frozen'))addSt(t,'sunder',2,true);break;
+  case 'djinn':if(!t.isCmd){const ix=foes.indexOf(t);const l=ix%5;const near=[...adj(foes,ix),occ(foes,l,ix<5?1:0)].filter((x,k,arr)=>x&&x!==t&&x.hp>0&&arr.indexOf(x)===k);const dmg=effAtk(a);near.forEach(x=>{const d=hurt(x,dmg,{src:a});log(`沙暴卷向 ${x.n}，造成 ${d} 点伤害。`)})}break;
   case 'bronzed':if(stN(a,'shield')&&!t.isCmd){const ix=foes.indexOf(t);const half=Math.ceil(effAtk(a)/2);adj(foes,ix).forEach(x=>{const d=hurt(x,half,{src:a});log(`铜龙的余波扫到 ${x.n}，造成 ${d} 点伤害。`)})}break;
   case 'greendr':{addSt(t,'poison',2,true);const p=stN(t,'poison');if(p){addSt(t,'poison',Math.min(8,p),true);log(`绿龙让 ${t.n} 的中毒翻倍。`)}break}
   case 'mking':if(a._fz)addSt(t,'frozen',1,true);break;
@@ -1919,6 +1921,7 @@ function winBattle(){
  o.gone=1;S.hero.x=o.x;S.hero.y=o.y;reveal();
  S.battle=null;sfx('win');
  if(o.boss){S.cleared=[...(S.cleared||[]),S.ch];S.pending=[];modal=null;
+  if(S.ch===1&&!S.deck.includes('djinn')){S.deck.push('djinn');toast('巫妖王倒下，封在陵墓里的沙暴巨灵重获自由，加入你的队伍！（中立卡，会带入下一章）')}
   if(S.ch===0&&!S.deck.includes('titan')){S.deck.push('titan');toast('黑暗领主倒下，被他锁在山中的石巨人挣脱了锁链，加入你的队伍！（中立卡，会带入下一章）')}
   if(S.ch<CHAPTERS.length-1){S.screen='chapter';S.chSel={f:S.faction,vets:[]};render();return}
   S.screen='end';S.result='win';render();return}
