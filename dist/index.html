@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.37.0</title>
+<title>王座与卡牌 v4.37.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.37.0';
+const VERSION='v4.37.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -671,7 +671,7 @@ const ST={
  swift:{n:'疾风',s:'疾',g:1,mode:'turns',d:'本回合攻击两次'},
  burn:{n:'燃烧',s:'燃',g:0,mode:'decay',el:'火',d:'回合开始受到等于层数的伤害（无视格挡），然后减少 1 层；同时中毒时引发毒火'},
  poison:{n:'中毒',s:'毒',g:0,mode:'stack',el:'毒',d:'回合开始受到等于层数的伤害（无视格挡）；无法被治疗；同时燃烧时引发毒火'},
- frozen:{n:'冰冻',s:'冰',g:0,mode:'turns',el:'冰',d:'跳过下一次攻击，也不能反击'},
+ frozen:{n:'冰冻',s:'冰',g:0,mode:'turns',el:'冰',d:'跳过下一次攻击，也不能反击；敌方首领被冰冻时，跳过下一次施法'},
  sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1（首领最多 6 层）'},
  weak:{n:'虚弱',s:'虚',g:0,mode:'turns',d:'攻击 -2（最低 1），持续数回合'},
  curse:{n:'诅咒',s:'咒',g:0,mode:'stack',el:'暗',d:'阵亡时同排相邻单位获得等量诅咒并受到 2 点伤害；首领每层诅咒使其技能伤害 -1（最多减半）'},
@@ -1107,7 +1107,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1477,8 +1477,9 @@ function espTarget(B,k){const us=B.p.filter(u=>u&&u.hp>0);if(!us.length)return n
 // A visible banner over the battlefield whenever the enemy commander casts, so its spells are not just a log line.
 function castBanner(B,ic,n){B.castFx={ic,n,at:Date.now()}}
 function castFxHTML(B){const f=B.castFx;if(!f)return '';const el=Date.now()-f.at;if(el>1800)return '';return `<div class="castfx" style="animation-delay:-${el}ms"><span class="ic">${f.ic}</span>${esc(f.n)}</div>`}
-function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear'))castBanner(B,ESP[k].ch,`${cmd.n}施放「${ESP[k].n}」`);
+function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear')&&!B.cmdFz)castBanner(B,ESP[k].ch,`${cmd.n}施放「${ESP[k].n}」`);
  if(stN(cmd,'fear')){log(`${cmd.n}陷入恐惧，没能施放「${ESP[k].n}」。`);return}
+ if(B.cmdFz){B.cmdFz=false;log(`${cmd.n}被冰冻，没能施放「${ESP[k].n}」。`);return}
  const t=it.tgt&&it.tgt.hp>0&&B.p.includes(it.tgt)?it.tgt:espTarget(B,k);
  if(k==='bolt'){if(t){const d=hurt(t,5,{kind:'power'});log(`敌方施放暗影箭，${t.n} 受到 ${d} 点伤害。`)}}
  else if(k==='volley'){B.p.slice(0,5).forEach(u=>u&&hurt(u,2,{kind:'power'}));log('敌方施放箭雨，你前排的每个单位受到 2 点伤害。')}
@@ -1923,6 +1924,7 @@ function bossDmg(B){const bp=CH().boss;const base=bp.dmg+Math.floor(B.turn/3);re
 async function bossPower(B){
  const bp=CH().boss;const c=B.cmd;
  if(stN(c,'fear')){log(`${bp.n}陷入恐惧，这回合没有施放技能。`);return}
+ if(stN(c,'frozen')){log(`${bp.n}被冰冻，这回合没有施放技能。`);return}
  castBanner(B,{bolt:'🌑',raise:'💀',inferno:'🔥'}[bp.power]||'✨',`${bp.n}施放「${{bolt:'暗影箭',raise:'死亡之触',inferno:'炼狱之火'}[bp.power]||'技能'}」`);render();await sleep(900);
  const dmg=bossDmg(B);const bb=CH().boss.dmg+Math.floor(B.turn/3);const cr=Math.min(stN(c,'curse'),Math.floor(bb/2));
  if(bp.power==='bolt'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}施放暗影箭，你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
@@ -1942,8 +1944,9 @@ async function endTurn(){
  for(let i=0;i<10;i++){const u=B.e[i];if(u&&!u.sick&&!u.acted&&effAtk(u)>0&&(i<5||u.ranged||u.flying)){await attackWith(u,'e',i);if(B.over)return}}
  // Enemy units also wait: one that arrives (or starts the battle) on the field sits out the next enemy attack, unless it has charge.
  B.e.forEach(u=>{if(u){u.sick=false;u.acted=0}});
+ B.cmdFz=!!stN(B.cmd,'frozen'); // the freeze wears off below, but still stops this turn's enemy spell
  tickTurns([...B.e,B.cmd]);
- deploy(B,0);if(B.castFx&&Date.now()-B.castFx.at<500){render();await sleep(1100)}
+ deploy(B,0);B.cmdFz=false;if(B.castFx&&Date.now()-B.castFx.at<500){render();await sleep(1100)}
  if(B.boss&&!B.loopSeq&&!B.reserve.length&&B.turn%3===0&&B.pool.length){const nu=mkUnit(B.pool[(B.turn/3)%B.pool.length],1);const i=autoSlot(B.e,nu);if(i>=0){B.e[i]=nu;eSpawn(B,nu);log(`${B.cmd.n}召来援军：${nu.n} 进入第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}。`)}}
  if(checkEnd())return;
  busy=false;startTurn();
