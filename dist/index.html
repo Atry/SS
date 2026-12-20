@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.28.1</title>
+<title>王座与卡牌 v4.28.2</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -341,7 +341,7 @@ html,body{height:100%;overflow:hidden}
 .uparrow{font-size:26px;color:var(--gold)}
 .card.upnew{box-shadow:0 0 0 3px var(--gold)}
 /* Tiles controlled by a wild monster */
-.map .t.zone{box-shadow:inset 0 0 0 2px #c0392b88;background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
+.map .t.zone{background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
 /* Battlefield surfaces */
 .slot .sfb{position:absolute;right:3px;bottom:2px;font-size:11px;line-height:1.2;padding:0 4px;border-radius:6px;background:#000a;color:#fff;pointer-events:none}
 .slot.sf-water{background:linear-gradient(#2d6aa855,#2d6aa833)!important}
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.28.1';
+const VERSION='v4.28.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();

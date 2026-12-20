@@ -214,7 +214,7 @@ html,body{height:100%;overflow:hidden}
 .uparrow{font-size:26px;color:var(--gold)}
 .card.upnew{box-shadow:0 0 0 3px var(--gold)}
 /* Tiles controlled by a wild monster */
-.map .t.zone{box-shadow:inset 0 0 0 2px #c0392b88;background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
+.map .t.zone{background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
 /* Battlefield surfaces */
 .slot .sfb{position:absolute;right:3px;bottom:2px;font-size:11px;line-height:1.2;padding:0 4px;border-radius:6px;background:#000a;color:#fff;pointer-events:none}
 .slot.sf-water{background:linear-gradient(#2d6aa855,#2d6aa833)!important}
