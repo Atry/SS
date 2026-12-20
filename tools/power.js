@@ -91,7 +91,7 @@ for(const l of src.split('\n')){
   while(mm=re.exec(ef))for(const [zh,k] of Object.entries(NM)){const x=mm[1].match(new RegExp('(?:(\\d+) 层)?'+zh));if(x)hit+=ST[k]*(x[1]?+x[1]:1)}
   // ⚡: +n energy each turn it is alive at turn start (about att-0.5 turns); energy unused for lack of cards: counts 60%
   const en=MANA[id]||0;
-  v=atk*att+hp*HPV+(g('ranged')?1:0)+hit*att*0.7+en*EN_DP*0.6*Math.max(0,att-0.5)+(EF[id]||0)}
+  v=atk*att+hp*HPV+(g('ranged')?1+atk*0.5:0)+hit*att*0.7+en*EN_DP*0.6*Math.max(0,att-0.5)+(EF[id]||0)}
  const tgt=CURVE(cost)*RAR[r];out.push({id,r,t,cost,v:+v.toFixed(1),tgt:+tgt.toFixed(1),ratio:+(v/tgt).toFixed(2)});
 }
 const only=process.argv[3];
