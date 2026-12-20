@@ -32,8 +32,8 @@ async function game(seed,facs){
   if(S.screen!=='map')break;
   {const key=S.ch+':'+S.day;if(!st.seen)st.seen={};if(!st.seen[key]){st.seen[key]=1;st.curve=(st.curve||[]).concat([[S.ch,S.day,S.hero.lv,S.gold,S.deck.length,S.hero.maxHp,S.hero.energy,(st.earned||0)]])}}
   const h=S.hero;
-  const bossReady=S.objs.some(o=>o.type==='castle'&&!G.sealed()&&(h.lv>=5+S.ch*2||S.day>40));const goTown=(bossReady&&h.hp<h.maxHp*0.9)||h.hp<h.maxHp*0.5||(S.gold>=500&&step%5===0);
-  let cand=S.objs.filter(o=>!o.gone&&((o.type==='monster')||o.type==='chest'||(o.type==='mine'&&!o.own)||(o.type==='shrine'&&!o.used)||(o.type==='altar'&&!o.used)||o.type==='item'||(o.type==='obelisk'&&!o.visited)||(o.type==='chest')||(o.type==='npc'&&G.questNpc(o))||(o.type==='castle'&&!G.sealed()&&(h.lv>=5+S.ch*2||S.day>40))));
+  const bossReady=S.objs.some(o=>o.type==='castle'&&!G.sealed()&&(h.lv>=5+S.ch*2||!S.objs.some(o=>o.type==='monster'&&!o.gone)));const goTown=(bossReady&&h.hp<h.maxHp*0.9)||h.hp<h.maxHp*0.5||(S.gold>=500&&step%5===0);
+  let cand=S.objs.filter(o=>!o.gone&&((o.type==='monster')||o.type==='chest'||(o.type==='mine'&&!o.own)||(o.type==='shrine'&&!o.used)||(o.type==='altar'&&!o.used)||o.type==='item'||(o.type==='obelisk'&&!o.visited)||(o.type==='chest')||(o.type==='npc'&&G.questNpc(o))||(o.type==='castle'&&!G.sealed()&&(h.lv>=5+S.ch*2||!S.objs.some(o=>o.type==='monster'&&!o.gone)))));
   if(goTown)cand=S.objs.filter(o=>o.type==='town');
   let best=null,bd=1e9;for(const o of cand){const p=G.findPath(o.x,o.y);if(!p)continue;const d=p.reduce((a,b)=>a+b.c,0)+(o.type==='monster'?3:0);if(d<bd){bd=d;best=o}}
   if(!best||h.mp<=0){G.endDay();continue}
