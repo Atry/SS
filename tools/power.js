@@ -29,7 +29,7 @@ const D=n=>n*DMG*SPELL;
 const SP={
  arrow:()=>D(7)+sd({mark:1}),
  frost:()=>D(7)+sd({frozen:1}),
- fire:()=>D(7)+sd({burn:2})+2,             // +2: later units this turn add burn
+ fire:()=>D(7)+sd({burn:2})+2,             // +2: your units add burn on hit this turn
  breath:()=>D(4)*2+sd({burn:2})+COMBO*D(3),
  shatter:()=>sd({sunder:4}),
  hex:()=>sd({curse:2,sunder:3}),

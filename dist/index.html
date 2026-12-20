@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>逐鹿：魔法三国 v5.1.0</title>
+<title>逐鹿：魔法三国 v5.1.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v5.1.0';
+const VERSION='v5.1.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -658,14 +658,14 @@ defC('redeploy','C',{n:'调度',ch:'调',t:'spell',cost:-1,tgt:'allyUnit',txt:'�
 defC('arrow','C',{n:'魔法箭',ch:'箭',t:'spell',cost:2,tgt:'enemy',txt:'造成 7 点伤害并施加标记',give:['mark']});
 defC('heal','C',{n:'治疗术',ch:'愈',t:'spell',cost:2,tgt:'ally',txt:'英雄回复 6 点；或友军回复 12 点并获得 3 层再生（中毒时无法治疗）',give:['regen']});
 defC('herbal','C',{n:'草药师',ch:'药',t:'unit',cost:2,atk:1,hp:3,ranged:1,ef:'回合开始：生命最低的友军获得 2 层再生',give:['regen']});
-defC('haste','C',{n:'急行军',ch:'迅',t:'spell',cost:0,tgt:'none',txt:'抽 2 张牌；本回合打出过兵种则再获得 1 点能量',give:[]});
+defC('haste','C',{n:'急行军',ch:'迅',t:'spell',cost:0,tgt:'none',txt:'抽 2 张牌；下回合多获得 1 点能量',give:[]});
 defC('bless','C',{n:'祝福',ch:'福',t:'spell',cost:2,tgt:'none',txt:'所有友军获得鼓舞和 1 层护盾',give:['insp','shield']});
 defC('frost','C',{n:'冰锥',ch:'冰',t:'spell',cost:2,tgt:'enemy',txt:'造成 7 点伤害并冰冻目标',give:['frozen']});
 defC('stone','C',{n:'石肤术',ch:'石',t:'spell',cost:1,tgt:'allyUnit',txt:'一个友军获得 3 层格挡和 3 层护盾',give:['guard','shield']});
 defC('shatter','C',{n:'碎甲术',ch:'碎',t:'spell',cost:1,tgt:'enemy',txt:'目标获得 4 层破甲',give:['sunder']});
 defC('flare','C',{n:'照明弹',ch:'照',t:'spell',cost:2,tgt:'none',txt:'所有敌方单位（不含首领）获得标记和 1 层破甲',give:['mark']});
 defC('dread','C',{n:'衰弱术',ch:'衰',t:'spell',cost:1,tgt:'enemy',txt:'目标获得恐惧、2 回合虚弱和 1 层诅咒',give:['fear','weak']});
-defC('fire','R',{n:'火球术',ch:'火',t:'spell',cost:3,tgt:'enemy',txt:'造成 7 点伤害和 2 层燃烧；本回合之后上场的兵种，攻击附带 1 层燃烧',give:['burn']});
+defC('fire','R',{n:'火球术',ch:'火',t:'spell',cost:3,tgt:'enemy',txt:'造成 7 点伤害和 2 层燃烧；本回合你的所有兵种（不论先后上场）攻击附带 1 层燃烧',give:['burn']});
 defC('plague','R',{n:'毒雾',ch:'毒',t:'spell',cost:2,tgt:'none',txt:'所有敌人和首领获得 2 层中毒',give:['poison']});
 defC('hex','R',{n:'衰败诅咒',ch:'衰',t:'spell',cost:1,tgt:'enemy',txt:'目标获得 2 层诅咒和 3 层破甲',give:['curse','sunder']});
 defC('rain','R',{n:'暴雨',ch:'雨',t:'spell',cost:2,tgt:'none',txt:'敌方所有格子变成水'});
@@ -1168,7 +1168,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v5.1.0','每族三位英雄，每章开始时选一位。英雄技能不占手牌：总有一个小效果，目标身上带有这位英雄擅长的两三种状态时打出大效果；也有通用型英雄，比如曹操抽牌、袁绍加能量；每位英雄的使用限制不同，有的每场限次，有的要冷却。精灵族主公改为公孙瓒，部将赵云、严纲'],['v5.0.0','改为魔法三国背景：六族主公（刘备、曹操、袁绍、孙坚、公孙瓒、马腾）逐鹿魔法大陆；三章主线改为黄巾之乱、十常侍之乱、讨伐董卓；每场战斗用三国地名命名，敌方首领都是三国人物。旧版存档不通用'],['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是祝融夫人。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v5.1.1','去掉“本回合之后上场的兵种”这类逼你按顺序出牌的效果：火球术改为本回合所有兵种攻击附带燃烧；急行军改为下回合多 1 点能量'],['v5.1.0','每族三位英雄，每章开始时选一位。英雄技能不占手牌：总有一个小效果，目标身上带有这位英雄擅长的两三种状态时打出大效果；也有通用型英雄，比如曹操抽牌、袁绍加能量；每位英雄的使用限制不同，有的每场限次，有的要冷却。精灵族主公改为公孙瓒，部将赵云、严纲'],['v5.0.0','改为魔法三国背景：六族主公（刘备、曹操、袁绍、孙坚、公孙瓒、马腾）逐鹿魔法大陆；三章主线改为黄巾之乱、十常侍之乱、讨伐董卓；每场战斗用三国地名命名，敌方首领都是三国人物。旧版存档不通用'],['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是祝融夫人。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1660,9 +1660,9 @@ function startTurn(){
  const B=S.battle;B.turn++;const T=B.tactic;
  // Energy grows inside a battle: income is 3 plus what units on the battlefield produce, at most 10; half the unspent energy carries over (at most 3). The enemy uses the same rules.
  {const inc=energyIncome(B);B.incNow=inc;const carry=B.carry||0;B.carry=0;
- B.en=Math.max(0,inc+carry+(B.allyEn||0)+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
- if(B.turn>1)log(`能量：收入 ${inc}${carry?`，上回合留存 ${carry}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}，共 ${B.en} 点。`)}
- B.selCard=null;B.played=0;B.spells=0;B.units=0;B.burns=0;B.fireTurn=false;if(B.turn>1)surfTick();surfStand('p');
+ B.en=Math.max(0,inc+carry+(B.enNext||0)+(B.allyEn||0)+(S.faction==='strong'&&B.turn===1?2:0)+(hasR('hourglass')&&B.turn===1?1:0)+(T==='frostp'&&B.turn===1?-1:0));
+ if(B.turn>1)log(`能量：收入 ${inc}${carry?`，上回合留存 ${carry}`:''}${B.enNext?`，急行军 ${B.enNext}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}，共 ${B.en} 点。`)}
+ B.enNext=0;B.selCard=null;B.played=0;B.spells=0;B.units=0;B.burns=0;B.fireTurn=false;if(B.turn>1)surfTick();surfStand('p');
  if(T==='blood'&&B.p.some(Boolean)){B.p.forEach(u=>{if(u){u.hp=Math.max(1,u.hp-2);addSt(u,'rage',1);u.fireBurn=1}});log('血誓：场上友军失去 2 点生命，获得狂怒，攻击会附带燃烧。')}
  
  if(T==='hunt'){const es=B.e.filter(Boolean).sort((a,b)=>effAtk(b)-effAtk(a));if(es.length&&!stN(es[0],'mark')){addSt(es[0],'mark',1,true);log(`猎杀：${es[0].n} 被标记。`)}}
@@ -1806,8 +1806,7 @@ function applyEntry(u){const B=S.battle,T=B.tactic;
  if(T==='wall'){addSt(u,'guard',1);addSt(u,'regen',1);u.atk=Math.max(1,u.atk-1)}
  if(T==='horde'&&CARDS[u.id]&&CARDS[u.id].cost<=2){addSt(u,'str',1);const sl=B.p.indexOf(u);if(sl>=0)adj(B.p,sl).forEach(x=>addSt(x,'shield',1))}
  if(B.sig.unit)addSt(u,'str',B.sig.unit);
- if(B.fireTurn)u.fireBurn=1;
-}
+ }
 function adj(row,i){const u=row[i];const r=RW(i),l=LN(i);const ls=u&&u.wide?[l-1,l+2]:[l-1,l+1];const out=[];ls.forEach(x=>{const v=occ(row,x,r);if(v&&v!==u&&!out.includes(v))out.push(v)});return out}
 function onSummon(u,slot){const B=S.battle;
  switch(u.ab){
@@ -1836,14 +1835,14 @@ function playSpell0(i,t){
  spend(i);B.casting=true;
  switch(baseOf(cid)){
   case 'arrow':{sfx('spell');const d=hurt(T,7,{kind:'spell'});addSt(T,'mark',1,true);log(`魔法箭击中 ${T.n}，造成 ${d} 点伤害并施加标记。`);break}
-  case 'fire':{sfx('fire');const d=hurt(T,7,{kind:'spell'});addSt(T,'burn',2,true);B.fireTurn=true;log(`火球击中 ${T.n}，造成 ${d} 点伤害和燃烧。本回合之后上场的兵种攻击附带燃烧。`);if(!T.isCmd)applyElem('e',t,'fire','火球');B._zap=null;break}
+  case 'fire':{sfx('fire');const d=hurt(T,7,{kind:'spell'});addSt(T,'burn',2,true);B.fireTurn=true;log(`火球击中 ${T.n}，造成 ${d} 点伤害和燃烧。本回合你的所有兵种攻击附带燃烧。`);if(!T.isCmd)applyElem('e',t,'fire','火球');B._zap=null;break}
   case 'frost':{sfx('spell');log(`冰锥射向 ${T.n}。`);addSt(T,'frozen',1,true);const d=hurt(T,7,{kind:'spell'});log(`冰锥对 ${T.n} 造成 ${d} 点伤害${HD.length?'（'+HD.join(' ').replace(/^，/,'')+'）':''}。`);if(!T.isCmd)applyElem('e',t,'ice','冰锥');break}
   case 'hex':{sfx('spell');addSt(T,'curse',2,true);addSt(T,'sunder',3,true);log(`${T.n} 被衰败诅咒笼罩。`);break}
   case 'detonate':{sfx('fire');const n=debuffCount(T);const d=hurt(T,n*4,{pierce:true,kind:'spell'});for(const k in T.st)if(isDebuff(k))delete T.st[k];log(`引爆！${T.n} 身上 ${n} 层减益化为 ${d} 点伤害。`);break}
   case 'heal':{sfx('heal');if(T==='hero'){const v=Math.min(6,S.hero.maxHp-S.hero.hp);S.hero.hp+=v;log(`治疗术为英雄回复 ${v} 点生命。`)}else{const v=healU(T,12);addSt(T,'regen',3);log(`治疗术为 ${T.n} 回复 ${v} 点生命并给予再生。`)}break}
   case 'bless':{sfx('heal');B.p.forEach(u=>{if(u){addSt(u,'insp',1);addSt(u,'shield',1)}});log('祝福：所有友军受到鼓舞，并获得 1 层护盾。');break}
   case 'stone':{sfx('spell');addSt(T,'guard',3);addSt(T,'shield',3);log(`${T.n} 的皮肤化为岩石。`);break}
-  case 'haste':{sfx('card');if(unitsPlayed){B.en++;log('急行军：抽 2 张牌，并因本回合已出兵获得 1 点能量。')}else log('急行军：抽 2 张牌。');drawCards(2);break}
+  case 'haste':{sfx('card');B.enNext=(B.enNext||0)+1;log('急行军：抽 2 张牌，下回合多 1 点能量。');drawCards(2);break}
   case 'chain':{sfx('fire');B.e.forEach(u=>{if(u){hurt(u,3,{kind:'spell'});addSt(u,'sunder',1,true)}});log('连锁闪电劈中所有敌人，并让它们破甲。');B._zap=null;for(let k=0;k<10;k++)if(cellUnit('e',k))applyElem('e',k,'elec','连锁闪电');B._zap=null;break}
   case 'regroup':{sfx('card');const n=B.hand.length;B.draw.push(...B.hand);B.hand=[];B.draw=shuffle(B.draw);drawCards(n);log(`重整：${n} 张手牌洗回牌库，重新抽了 ${n} 张。`);break}
   case 'ambush':{sfx('card');B.keep=2;log('伏兵计：本回合结束时会保留最贵的 2 张手牌。');break}
@@ -1972,7 +1971,7 @@ function onHit(a,t,side,i){const B=S.battle;
   case 'scout':addSt(t,'mark',1,true);addSt(t,'sunder',1,true);break;
   case 'nightm':addSt(t,'fear',1,true);addSt(t,'weak',2,true);addSt(t,'curse',1,true);break;
  }
- if(a.fireBurn)addSt(t,'burn',1,true);
+ if(a.fireBurn||(side==='p'&&S.battle.fireTurn))addSt(t,'burn',1,true);
 }
 async function attackWith(a,side,i){const B=S.battle;
  if(stN(a,'numb')){thaw(a);log(`${a.n} 冻僵了，这回合无法攻击。`);render();await sleep(200);return}
