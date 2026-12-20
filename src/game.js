@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.32.1';
+const VERSION='v4.33.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -377,6 +377,13 @@ const MON={
 const MANA={militia:1,archer:1,monk:1,angel:2,nskel:1,ghost:1,vamp:1,nlich:1,whelp:1,frostw:1,bronzed:1,golddr:2,dwarfw:1,xbow:1,smith:1,runep:1,
  dryad:1,druid:1,unicorn:1,ngob:1,orcth:1,nogre:1,roc:1,drummer:1,acolyte:1,sprite:1,hexer:1,chaplain:1,herbal:1,archmage:1};
 Object.entries(MANA).forEach(([k,n])=>{if(CARDS[k])CARDS[k].mana=n});
+// Status charge: a strong unit that can attack the turn it arrives when its route is already set up on the battlefield.
+const CHARGE_IF={'sword':'frozen','griffin':'water','paladin':'shield','vamp':'poison','bdragon':'curse','nogre':'rage','roc':'burn','behemoth':'burn','hunterk':'mark','cyclops':'sunder','frostw':'frozen','greendr':'poison','ancientred':'burn','golddr':'str','runep':'sunder','irong':'guard','mking':'frozen','rgolem':'guard','treant':'regen','ancientt':'regen','elfking':'mark'};
+Object.entries(CHARGE_IF).forEach(([k,st])=>{const c=CARDS[k];if(!c)return;c.chargeIf=st;const nm=st==='water'?'水':ST[st].n;c.ef=(c.ef?c.ef+'；':'')+(st==='water'?`${nm}冲锋：敌方场上已有水时，上场当回合就能攻击`:ST[st].g?`${nm}冲锋：你的友军身上已有${nm}时，上场当回合就能攻击`:`${nm}冲锋：敌人身上已有${nm}时，上场当回合就能攻击`)});
+function chargeReady(u){const B=S.battle,st=CARDS[u.id]&&CARDS[u.id].chargeIf;if(!st)return false;
+ if(st==='water')return B.sf&&B.sf.e.some(f=>f&&f.k==='water');
+ if(ST[st].g)return B.p.some(x=>x&&x.hp>0&&stN(x,st));
+ return [...B.e,B.cmd].some(x=>x&&x.hp>0&&stN(x,st))}
 // Carrying energy over is an ability, not a default: only while one of these units is on your battlefield does half your unspent energy (at most 3) carry to the next turn.
 const STORE_TXT='储能：在场时，回合结束没用完的能量留一半到下回合（最多 3）';
 ['monk','nlich','bronzed','smith','druid','drummer','archmage'].forEach(k=>{const c=CARDS[k];if(c){c.store=1;c.ef=(c.ef?c.ef+'；':'')+STORE_TXT}});
@@ -1324,7 +1331,7 @@ function onSummon(u,slot){const B=S.battle;
   case 'warlord':B.p.forEach(x=>{if(x){addSt(x,'insp',1);addSt(x,'guard',1)}});log('战争领主：所有友军受到鼓舞并获得格挡。');break;
  }
 }
-function placeUnit(i,slot){const B=S.battle;if(!canPlace(B.p,slot,CARDS[B.hand[i]].wide))return;const cid=spend(i);const u=mkUnit(cid);u.cid=cid;B.p[slot]=u;applyEntry(u);if(hasR('horn')&&B.units===1)addSt(u,'insp',1);if(S.faction==='sylvan')addSt(u,'regen',1);if(S.faction==='castle'&&!B.holyDone){B.holyDone=1;addSt(u,'holy',1);log('圣光：第一个上场的兵种获得圣佑。')}if(B.tactic==='drums'&&B.units===1){[u,...adj(B.p,slot)].forEach(x=>addSt(x,'insp',1));log('战鼓：鼓舞了新上场的兵种和它的邻居。')}sfx('summon');log(`你派出 ${u.n} 到第 ${LN(slot)+1}${u.wide?'、'+(LN(slot)+2):''} 战线${RW(slot)?'后排':'前排'}${u.charge?'，冲锋！':'。'}`);onSummon(u,slot);cleanup();render()}
+function placeUnit(i,slot){const B=S.battle;if(!canPlace(B.p,slot,CARDS[B.hand[i]].wide))return;const cid=spend(i);const u=mkUnit(cid);u.cid=cid;B.p[slot]=u;applyEntry(u);if(hasR('horn')&&B.units===1)addSt(u,'insp',1);if(S.faction==='sylvan')addSt(u,'regen',1);if(S.faction==='castle'&&!B.holyDone){B.holyDone=1;addSt(u,'holy',1);log('圣光：第一个上场的兵种获得圣佑。')}if(B.tactic==='drums'&&B.units===1){[u,...adj(B.p,slot)].forEach(x=>addSt(x,'insp',1));log('战鼓：鼓舞了新上场的兵种和它的邻居。')}sfx('summon');log(`你派出 ${u.n} 到第 ${LN(slot)+1}${u.wide?'、'+(LN(slot)+2):''} 战线${RW(slot)?'后排':'前排'}${u.charge?'，冲锋！':'。'}`);onSummon(u,slot);if(u.sick&&chargeReady(u)){u.sick=false;const st=CARDS[u.id].chargeIf;log(`${u.n} 发起${st==='water'?'水':ST[st].n}冲锋，本回合就能攻击！`)}cleanup();render()}
 function playSpell(i,t){
  const B=S.battle;const cid=B.hand[i],c=CARDS[cid];
  const T=t==='cmd'?B.cmd:t==='hero'?'hero':(t===null||t===undefined)?null:(c.tgt==='enemy'?B.e[t]:B.p[t]);
