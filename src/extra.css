@@ -207,3 +207,5 @@ html,body{height:100%;overflow:hidden}
 .etac.etop{display:none}
 .bwrap>.side>.etac.eside{flex:none;margin:0;font-size:14px;max-height:40%;overflow-y:auto}
 @media(max-width:860px){.etac.etop{display:block}.bwrap>.side>.etac.eside{display:none}}
+.log.mlog{max-height:180px;border:none;padding:0;background:none}
+.log.mlog>div{padding:3px 0;border-bottom:1px dashed var(--line)}

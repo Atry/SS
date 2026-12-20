@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.7.0';
+const VERSION='v4.8.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -520,7 +520,7 @@ const CHAPTERS=[
 ];
 const MAPINFO={
  town:['🏰','你的城堡','花金币治疗英雄、建造建筑、招募本阵营的阵营卡，以及升级卡牌。'],
- monster:['👹','怪物','走过去就开战。赢了获得金币、经验和一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
+ monster:['👹','怪物','走过去就开战。赢了获得金币和经验，有时还有一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
  elite:['⭐','精英怪物','比普通怪物强。击败后必得一件宝物，战利品也更好，有机会掉落本阵营的传说卡。'],
  castle:['🏯','要塞','本章魔王所在。主线任务推进到最后一步之前被结界封住，无法进攻；击败魔王即完成本章。'],
  mine:['💰','金矿','走上去即可占领，一次性获得金币（第一章 100，之后每章 200）。'],
@@ -638,7 +638,8 @@ function talk(o){
 }
 
 /* ================= RENDER ================= */
-function toast(t){clearTimeout(toastT);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.append(el)}el.textContent=t;toastT=setTimeout(()=>el.remove(),2600)}
+function mlog(t){if(G.sim||!S)return;const L=S.mlog=S.mlog||[];if(L[L.length-1]===t)return;L.push(t);if(L.length>80)L.shift()}
+function toast(t){if(S&&S.screen!=='battle')mlog(t);clearTimeout(toastT);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.append(el)}el.textContent=t;toastT=setTimeout(()=>el.remove(),2600)}
 function render(){if(G.sim)return;seeAll();
  let h='';
  if(!S)h=titleHTML();
@@ -687,7 +688,7 @@ function dialogHTML(d){
  return `<h3 class="brush" style="font-size:26px">${esc(d.t)}</h3><div class="story" style="margin:10px 0">${(d.lines||[]).map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div>
  ${d.extra?`<p class="quest side"><b>任务目标</b>${esc(d.extra)}</p>`:''}${d.reward?`<p class="quest"><b>获得奖励</b>${esc(d.reward)}</p>`:''}
  <div class="row"><button class="pri" data-a="closeModal">${d.then==='final'?'迎战':'继续'}</button></div>`}
-function showDialog(d){modal=()=>dialogHTML(d);modal.dlg=d;render()}
+function showDialog(d){if(S&&S.screen!=='battle'){const l=d.lines||[];mlog(l.length===1&&l[0][0]==='旁白'?`${d.t}：${l[0][1]}`:d.t)}modal=()=>dialogHTML(d);modal.dlg=d;render()}
 
 function armyOf(o){const extra=o.boss?0:CH().growth(week())+(S.ch>0?1:0);const a=[...o.army];for(let i=0;i<extra;i++)a.push(o.army[i%o.army.length]);return a}
 G.armyOf=armyOf;
@@ -761,6 +762,7 @@ function mapHTML(){
    <div class="small" style="margin-top:4px">复活机会 ${S.lives||0} 次 · 战斗能量 ${h.energy}（上限 7）· 牌组 ${S.deck.length} 张，战斗中刚洗完牌时每回合抽 ${5+deckBonus(S.deck.length)} 张</div>${(S.relics||[]).length?`<div class="small" style="margin-top:4px"><b>宝物</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</div>`:''}
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${(()=>{const t=S.objs.find(o=>o.type==='town');return t&&t.x===h.x&&t.y===h.y?'<button data-a="openTown">进入城堡</button>':''})()}</div></div>
   <div class="box">${objInfo(selObj)}${plan?`<p class="small mute">再点一次目标格子出发。</p>`:''}</div>
+  <div class="box"><h3>日志</h3><div class="log mlog">${(S.mlog||[]).length?S.mlog.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="mute">还没有发生什么。</div>'}</div></div>
   <div class="row"><button data-a="help">玩法</button><button data-a="codex">百科</button><button data-a="toTitle">主菜单</button></div>
  </div></div>`;
 }
@@ -853,7 +855,7 @@ function gainXp(n,quiet){const h=S.hero;h.xp+=n;while(LEVELXP[h.lv]&&h.xp>=LEVEL
  if(!quiet&&S.pending.length&&!modal)nextPending()}
 function nextPending(){
  const p=S.pending.shift();if(!p){modal=null;render();return}
- if(p==='level'||p.level){S.lvShow=p.level||S.hero.lv;sfx('level');const opts=['hp','card','remove'];if(S.hero.energy<7)opts.unshift('energy');
+ if(p==='level'||p.level){S.lvShow=p.level||S.hero.lv;mlog(`英雄升到 ${S.lvShow} 级。`);sfx('level');const opts=['hp','card','remove'];if(S.hero.energy<7)opts.unshift('energy');
   S.lvOpts=opts.slice(0,3);S.lvCards=draftCards(3);modal=levelHTML;render()}
  else if(p.reward){S.rw=p.reward;modal=rewardHTML;render()}
  else if(p.dialog){showDialog(p.dialog)}
@@ -1293,6 +1295,7 @@ function winBattle(){
  let gold=Math.round(pow*0.2)*10;if(hasR('ring'))gold=Math.round(gold*1.5);if(S.faction==='dwarf')gold=Math.round(gold*1.3);const xp=Math.round(pow/2)+(o.elite?10:0);S.gold+=gold;
  let relicTxt=o.elite?gainRelic('elite'):'';
  if(o.elite){const lg=Object.keys(CARDS).filter(c=>CARDS[c].legend&&CARDS[c].f===S.faction&&!S.deck.includes(c));if(lg.length&&rnd()<0.6){const c=pick(lg);S.deck.push(c);relicTxt+=`<br><b>传说阵营卡</b>「${CARDS[c].n}」加入牌组：${CARDS[c].ef||CARDS[c].txt}`}}
+ mlog(`击败了「${o.name}」，获得 ${gold} 金币和 ${xp} 经验。`);
  const giveCards=o.elite||rnd()<0.4;S.pending.push({reward:{gold,xp,cards:giveCards?draftCards(3,o.elite?'elite':'battle'):[],relic:relicTxt,skipGold:40+20*S.ch}});
  checkQuests(true);
  gainXp(xp,true);
@@ -1441,7 +1444,7 @@ const ACT={
   else if(o==='remove'){modal=lvRemoveHTML;render()}},
  lvCard(el){if(el.dataset.i){S.deck.push(el.dataset.i);sfx('card')}else{S.gold+=60+20*S.ch;sfx('coin')}modal=null;nextPending()},
  lvRemove(el){const i=S.deck.indexOf(el.dataset.i);if(i>=0&&S.deck.length>1)S.deck.splice(i,1);modal=null;nextPending()},
- rwPick(el){if(el.dataset.i){S.deck.push(el.dataset.i);sfx('card')}else if(S.rw&&S.rw.cards&&S.rw.cards.length&&S.rw.skipGold){S.gold+=S.rw.skipGold;sfx('coin')}modal=null;nextPending()},
+ rwPick(el){if(el.dataset.i){S.deck.push(el.dataset.i);sfx('card');mlog(`「${CARDS[el.dataset.i].n}」加入了牌组。`)}else if(S.rw&&S.rw.cards&&S.rw.cards.length&&S.rw.skipGold){S.gold+=S.rw.skipGold;sfx('coin');mlog(`跳过选卡，拿了 ${S.rw.skipGold} 金币。`)}modal=null;nextPending()},
  card(el){clickCard(+el.dataset.i)},
  tgP(el){const B=S.battle,i=+el.dataset.i;if(B.selCard===null||B.burnOnly||busy)return;const c=CARDS[B.hand[B.selCard]];if(c.t==='unit')placeUnit(B.selCard,i);else playSpell(B.selCard,i)},
  tgE(el){const B=S.battle;if(B.selCard===null||B.burnOnly||busy)return;playSpell(B.selCard,+el.dataset.i)},
