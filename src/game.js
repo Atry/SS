@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.3.0';
+const VERSION='v4.3.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -416,7 +416,7 @@ const CHAPTERS=[
  side:[{id:'mines',giver:'miner',k:'mines',t:'金矿争夺',d:'占领地图上全部 5 座金矿。',reward:{gold:250,xp:15,relic:1},offer:[['矿工头领','这一带有五座金矿，打仗以后全荒废了。您要是能都拿下，我们有一件祖传的宝物相赠。']],done:[['矿工头领','五座矿都开工了！这件宝物请收下。']]},
   {id:'blackdragon',giver:'veteran',k:'defeat',targets:['bdragon1'],t:'屠龙',d:'过河后到地图东北角，击败黑龙。',reward:{gold:300,xp:25,relic:1},offer:[['屠龙老兵','年轻时我和战友去讨伐东北角山顶的黑龙，只有我一个人活着回来。'],['屠龙老兵','它浑身鳞甲，还能飞越前排。您要是能替战友们报仇，我把当年的宝物送给您。']],done:[['屠龙老兵','黑龙死了？好，好……战友们可以安息了。这件宝物请收下。']]}],
 },
-{name:'第二章 · 沙海亡魂',short:'第二章',theme:'th2',limit:60,cmdBase:12,cmdPer:3,growth:w=>Math.min(3,Math.floor((w-1)/2)),start:[2,10],gold:250,
+{name:'第二章 · 沙海亡魂',short:'第二章',theme:'th2',limit:60,cmdBase:12,cmdPer:3,growth:w=>Math.min(3,Math.floor((w-1)/2)),start:[2,10],gold:500,
  terrain:[
  "....f.....w.....",
  ".f........w..f..",
@@ -465,7 +465,7 @@ const CHAPTERS=[
  ],
  side:[{id:'starmap',giver:'astro',k:'fetch',items:['starmap'],t:'星图残卷',d:'在山脊北边找到星图残卷，交给占星师。',reward:{energy:1,xp:15},offer:[['占星师','我丢失了一卷星图，它落在山脊北边的沙丘里。找回它，我会教你驾驭星辰之力。']],done:[['占星师','就是它！星辰的力量与你同在。']]}],
 },
-{name:'第三章 · 炼狱之门',short:'第三章',theme:'th3',limit:60,cmdBase:14,cmdPer:3,growth:w=>Math.min(3,Math.floor(w/2)),start:[14,2],gold:250,
+{name:'第三章 · 炼狱之门',short:'第三章',theme:'th3',limit:60,cmdBase:14,cmdPer:3,growth:w=>Math.min(3,Math.floor(w/2)),start:[14,2],gold:500,
  terrain:[
  "..f.....w.....f.",
  "........w.......",
@@ -536,7 +536,7 @@ function startChapter(ch,f,vets){
  else{deck.push(...prev.deck.filter(c=>isNeutral(c)),...vets)}
  const built={};FACTIONS[f].builds.forEach(b=>{if(!b.cost)built[b.k]=1});
  const stock={};Object.keys(CARDS).forEach(c=>{if(CARDS[c].f===f)stock[c]=CARDS[c].st});
- S={screen:'map',ch,faction:f,day:1,gold:prev?Math.floor(prev.gold/2)+C.gold:C.gold,hero,deck,built,builtToday:false,stock,
+ S={screen:'map',ch,faction:f,day:1,gold:C.gold,hero,deck,built,builtToday:false,stock,
   objs:C.objs(),seen:{},battle:null,pending:[],mainIdx:0,side:{},items:{},talked:{},bossMod:0,final:false,cleared:prev?prev.cleared:[],lives:prev?(prev.lives||0):0,relics:prev?[...(prev.relics||[])]:[]};
  reveal();sel=null;plan=null;modal=null;
  S.objs.forEach(o=>{if(o.boss)o.etac=BOSS_ETAC[ch];else if(o.type==='monster')o.etac=ETAC_AT[o.name]||null});
@@ -656,7 +656,7 @@ function factionHTML(){
  ${factionBoxes(S.pick,'pickFac')}<div class="row"><button class="pri" data-a="startGame">以「${FACTIONS[S.pick].n}」开始第一章</button><button data-a="toTitle">返回</button></div></section>`}
 function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
-<p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡、一半金币，以及最多 4 张阵营卡。</p>
+<p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：20 张起每回合多抽 1 张，30 张起多抽 2 张，40 张起多抽 3 张，而且不容易疲惫。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种攻击 +1、生命 +2（大型单位 +3），法术费用 -1（0 费法术改为使用后再抽 1 张牌）。</p>
 <p><b>战斗</b>：每回合抽 5 张牌（牌组大时更多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
@@ -1291,7 +1291,7 @@ function chapterHTML(){
  const spells=S.deck.filter(c=>CARDS[c].t==='spell');
  return `<section class="page"><h1 class="brush">${C.short}完成</h1>
  <div class="story">${C.outro.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div>
- <div class="box"><h3>带入${N.short}的成果</h3><p class="small">英雄 ${S.hero.lv} 级 · 生命上限 ${S.hero.maxHp} · 战斗能量 ${S.hero.energy} · 全部宝物 · 一半金币（${Math.floor(S.gold/2)}）另加 ${N.gold} 启动资金 · 全部 ${S.deck.filter(c=>isNeutral(c)).length} 张中立卡 · 你挑选的最多 4 张阵营卡。新阵营的阵营卡从起始牌组和城堡重新招募，城堡建筑会重新开始。</p></div>
+ <div class="box"><h3>带入${N.short}的成果</h3><p class="small">英雄 ${S.hero.lv} 级 · 生命上限 ${S.hero.maxHp} · 战斗能量 ${S.hero.energy} · 全部宝物 · 启动资金 ${N.gold}（本章剩下的金币不会带走）· 全部 ${S.deck.filter(c=>isNeutral(c)).length} 张中立卡 · 你挑选的最多 4 张阵营卡。新阵营的阵营卡从起始牌组和城堡重新招募，城堡建筑会重新开始。</p></div>
  <h3>为${N.name}选择阵营</h3>${factionBoxes(sel2.f,'chFac')}
  <h3>挑选要带走的阵营卡（${sel2.vets.length}/4）</h3><p class="small mute">中立卡会全部带走；阵营卡只能挑 4 张，即使换了阵营也一样能用。当前选择的阵营：<b>${FACTIONS[sel2.f].n}</b>。</p>
  <div class="cards">${units.map(([c,i])=>cardHTML(c,{a:'vet',i,cls:sel2.vets.includes(i)?'sel':''})).join('')}</div>
