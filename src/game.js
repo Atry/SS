@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.6.3';
+const VERSION='v4.7.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -518,6 +518,22 @@ const CHAPTERS=[
  side:[{id:'hounds',giver:'hunter',k:'defeat',targets:['hounds1','hounds2'],t:'猎杀地狱犬',d:'消灭城堡附近的小鬼与地狱犬、地狱犬群。',reward:{gold:250,xp:20,relic:1},offer:[['猎魔人','两群地狱犬在城堡附近游荡。帮我除掉它们，我把珍藏的宝物给你。']],done:[['猎魔人','干得漂亮！这件宝物归你了。']]}],
 },
 ];
+const MAPINFO={
+ town:['🏰','你的城堡','花金币治疗英雄、建造建筑、招募本阵营的阵营卡，以及升级卡牌。'],
+ monster:['👹','怪物','走过去就开战。赢了获得金币、经验和一次中立卡三选一。点一下可以查看兵力、敌方战术和预计难度。'],
+ elite:['⭐','精英怪物','比普通怪物强。击败后必得一件宝物，战利品也更好，有机会掉落本阵营的传说卡。'],
+ castle:['🏯','要塞','本章魔王所在。主线任务推进到最后一步之前被结界封住，无法进攻；击败魔王即完成本章。'],
+ mine:['💰','金矿','走上去即可占领，一次性获得金币（第一章 100，之后每章 200）。'],
+ chest:['🎁','宝箱','打开后随机得到一样：金币、经验、一次中立卡三选一，或一件宝物。'],
+ shrine:['📜','魔法神殿','参拜一次，免费获得一张随机中立法术，直接加入牌组。'],
+ well:['⛲','魔力之泉','只能喝一次，回复 15 点生命。生命满时不会喝掉。'],
+ altar:['🗿','祭坛','只能用一次。生命祭坛让生命上限 +8；能量祭坛让战斗能量上限 +1，能量已到上限 7 时改为生命上限 +8。'],
+ portal:['🌀','传送门','击败或打开附近指定的地点后启用。启用后是双向的：走上去回到城堡，在城堡里也可以传送回来。'],
+ gate:['🚧','关口','挡住道路，主线任务推进到一定阶段后自动打开。'],
+ obelisk:['🗼','方尖碑','走上去激活。有的任务要求激活几座方尖碑。'],
+ npc:['👴','人物','走过去交谈，可能会接到任务或推进剧情。'],
+ item:['💎','任务物品','走上去拾取，用来完成某个任务。'],
+};
 const OBJNAME={gate:'关口',portal:'传送门',town:'你的城堡',castle:'要塞',mine:'金矿',chest:'宝箱',shrine:'魔法神殿',well:'魔力之泉',altar:'祭坛',monster:'怪物',npc:'人物',item:'物品',obelisk:'方尖碑'};
 const W=16,H=12;
 
@@ -1312,17 +1328,17 @@ function endHTML(){
 
 /* ================= CODEX ================= */
 const CKEY='throne-cards-codex';let CODEX=null;
-function codex(){if(!CODEX){try{CODEX=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){CODEX={}}}['card','mon','st','etac','relic','bld'].forEach(k=>CODEX[k]=CODEX[k]||{});return CODEX}
+function codex(){if(!CODEX){try{CODEX=JSON.parse(localStorage.getItem(CKEY))||{}}catch(e){CODEX={}}}['card','mon','st','etac','relic','bld','map'].forEach(k=>CODEX[k]=CODEX[k]||{});return CODEX}
 let codexDirty=false;
 function see(kind,id){if(G.sim||!id)return;if(kind==='card')id=baseOf(id);const c=codex();if(!c[kind][id]){c[kind][id]=1;codexDirty=true}}
 function seeAll(){if(G.sim||!S)return;(S.deck||[]).forEach(c=>see('card',c));(S.relics||[]).forEach(r=>see('relic',r));
- if(S.screen==='map'){S.objs.forEach(o=>{if(S.seen[o.x+','+o.y]&&(o.type==='monster'||o.type==='castle')){armyOf(o).forEach(u=>see('mon',u));if(o.etac)see('etac',o.etac)}});allBuilds().forEach(b=>see('bld',S.faction+':'+b.k))}
+ if(S.screen==='map'){see('map','town');S.objs.forEach(o=>{if(S.seen[o.x+','+o.y]&&!o.gone&&MAPINFO[o.type]){see('map',o.type);if(o.elite)see('map','elite')}if(S.seen[o.x+','+o.y]&&(o.type==='monster'||o.type==='castle')){armyOf(o).forEach(u=>see('mon',u));if(o.etac)see('etac',o.etac)}});allBuilds().forEach(b=>see('bld',S.faction+':'+b.k))}
  const B=S.battle;if(B){[...B.e,...B.p,B.cmd].forEach(u=>{if(u&&u.st)Object.keys(u.st).forEach(k=>see('st',k));if(u&&u.mon)see('mon',u.id)});B.hand.forEach(c=>see('card',c));if(B.etac)see('etac',B.etac)}
  if(S.rw&&S.rw.cards)S.rw.cards.forEach(c=>see('card',c));if(S.lvCards)S.lvCards.forEach(c=>see('card',c));
  if(codexDirty){codexDirty=false;try{localStorage.setItem(CKEY,JSON.stringify(CODEX))}catch(e){}}}
 let codexTab='card',codexFac=null;
-function codexHTML(){const c=codex();const tabs={card:'卡牌',mon:'敌人',st:'状态',etac:'敌方战术',relic:'宝物',bld:'建筑'};
- const all={card:Object.keys(CARDS),mon:Object.keys(MON),st:Object.keys(ST),etac:Object.keys(ETAC),relic:Object.keys(RELICS),bld:Object.keys(FACTIONS).flatMap(f=>FACTIONS[f].builds.map(b=>f+':'+b.k))};
+function codexHTML(){const c=codex();const tabs={card:'卡牌',mon:'敌人',st:'状态',etac:'敌方战术',relic:'宝物',bld:'建筑',map:'地图'};
+ const all={card:Object.keys(CARDS),mon:Object.keys(MON),st:Object.keys(ST),etac:Object.keys(ETAC),relic:Object.keys(RELICS),bld:Object.keys(FACTIONS).flatMap(f=>FACTIONS[f].builds.map(b=>f+':'+b.k)),map:Object.keys(MAPINFO)};
  const facOf=i=>codexTab==='card'?(CARDS[i].f||'neutral'):i.split(':')[0];const facTabs=codexTab==='card'?['neutral',...Object.keys(FACTIONS)]:codexTab==='bld'?Object.keys(FACTIONS):null;
  if(facTabs&&!facTabs.includes(codexFac))codexFac=(S&&S.faction&&facTabs.includes(S.faction))?S.faction:facTabs[0];
  const facName=f=>f==='neutral'?'中立':FACTIONS[f].n;
@@ -1334,6 +1350,7 @@ function codexHTML(){const c=codex();const tabs={card:'卡牌',mon:'敌人',st:'
   if(codexTab==='mon'){const m=MON[i];return `<div class="box"><b>${m.n}</b> ⚔${m.atk} ♥${m.hp}${KW(m)?' · '+KW(m):''}<br><span class="small">${m.ht||'没有特殊能力。'}</span></div>`}
   if(codexTab==='st'){const t=ST[i];return `<div class="box"><b>${t.n}</b>（${t.g?'增益':'减益'}）<br><span class="small">${t.d}</span></div>`}
   if(codexTab==='etac'){const t=ETAC[i];return `<div class="box"><b>${t.n}</b><br><span class="small">${t.d}<br><b>弱点</b>：${t.weak}</span></div>`}
+  if(codexTab==='map'){const [e,n,d]=MAPINFO[i];return `<div class="box"><span class="em">${e}</span> <b>${n}</b><br><span class="small">${d}</span></div>`}
   if(codexTab==='relic'){const t=RELICS[i];return `<div class="box"><b>${t.n}</b>（${RAR[t.r]}）<br><span class="small">${t.d}</span></div>`}
   const [f,k]=i.split(':');const b=FACTIONS[f].builds.find(x=>x.k===k);const us=Object.values(CARDS).filter(x=>x.b===k&&x.f===f).map(x=>x.n).join('、');return `<div class="box"><b>${b.n}</b>（${FACTIONS[f].n}）<br><span class="small">造价 ${b.cost} 金${b.req?'，需要先建'+FACTIONS[f].builds.find(x=>x.k===b.req).n:''}。招募：${us||'无'}</span></div>`}).join('')}</div>`;
  return `<h3>百科</h3><p class="small mute">只收录你在任何一局游戏里见过的内容，新游戏也会保留。</p><div class="row codextabs">${Object.entries(tabs).map(([k,n])=>`<button data-a="codexTab" data-i="${k}" class="${k===codexTab?'pri':''}">${n} ${all[k].filter(i=>c[k][i]).length}/${all[k].length}</button>`).join('')}</div>${subRow}${seen.length?body:'<p class="mute">还没有见过这一类内容。</p>'}<div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
