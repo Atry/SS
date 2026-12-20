@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.6.0';
+const VERSION='v4.6.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -635,11 +635,14 @@ function render(){if(G.sim)return;seeAll();
  app.innerHTML=h+(modal?`<div class="modal" data-a="closeBg"><div class="box">${modal()}</div></div>`:'');
  save();
  {const sc=app.querySelector('.mapscroll');if(sc&&keep)sc.scrollLeft=keep}
- syncMusic();
+ syncMusic();fitField();
  if(S&&S.screen==='map')queueEstimates();
  if(S&&S.screen==='map'&&!modal){const hb=app.querySelector('.tok.hero');const sc=app.querySelector('.mapscroll');const hk=S.ch+':'+S.hero.x+','+S.hero.y;if(hb&&sc&&sc.scrollWidth>sc.clientWidth&&G.lastHk!==hk){G.lastHk=hk;sc.scrollLeft=Math.max(0,hb.parentElement.offsetLeft-sc.clientWidth/2)}}
 }
 G.render=render;
+// Shrink the battlefield to fit its box so it never needs a scrollbar.
+function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
+addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
 function titleHTML(){
  const has=!!load(true);
@@ -1004,7 +1007,7 @@ function battleHTML(){
   else mid=`你本回合已出 ${B.played} 张牌（兵种 ${B.units}、法术 ${B.spells}）`}
  const C=B.cmd;
  return `<div class="top"><h2 class="brush">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合</span>${S.final?'<span class="stat"><b>最终决战</b></span>':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 金币和 5 生命）</button>`}<button data-a="help">规则</button><button data-a="codex">百科</button>${muteBtn()}</div>
- ${B.etac?`<div class="etac"><b>敌方战术：${ETAC[B.etac].n}</b>　${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}${tac}<div class="bwrap"><div class="bmain"><div class="field">
+ ${B.etac?`<div class="etac"><b>敌方战术：${ETAC[B.etac].n}</b>　${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}${tac}<div class="bwrap"><div class="bmain"><div class="field"><div class="fz">
   <div class="cmd ${tg.cmd?'tg':''} ${C.tgt?'tgtd':''} ${C.fx?'hit':''} ${Object.keys(C.st||{}).map(k=>'st-'+k).join(' ')}" ${tg.cmd?'data-a="tgCmd" role="button" tabindex="0"':'data-a="insp" data-i="cmd" role="button" tabindex="0"'}><span class="tok boss" style="width:42px;font-size:22px">${B.boss?'👿':'🚩'}</span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 生命 ${Math.max(0,C.hp)}/${C.max}${C.armor?` · 护甲 ${C.armor}`:''}${C.immune&&C.immune.length?` · 免疫${C.immune.map(k=>ST[k].n).join('、')}`:''}${C.fx?` <span style="color:#f88">-${C.fx}</span>`:''}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}</span>${popsHTML(C)}</div>
    <div class="small">后备 ${B.reserve.length}：${res||'无'}${B.boss?`<br>下次技能：${stN(B.cmd,'fear')?'恐惧中，不施放':`对英雄 ${bossDmg(B)} 点`}`:''}${B.etac==='siege'&&!B.boss?`<br>本回合结束时放箭：${stN(B.cmd,'fear')?'恐惧中，不放箭':`对英雄 ${B.turn} 点`}`:''}</div></div>
@@ -1014,7 +1017,7 @@ function battleHTML(){
   <div class="cmd ${tg.hero?'tg':''} ${B.heroTgt?'tgtd':''} ${B.heroFx?'hit':''}" ${tg.hero?'data-a="tgHero" role="button" tabindex="0"':''} style="background:#2d6aa8cc"><span class="tok hero" style="width:42px;font-size:22px">🤴</span>
    <div style="flex:1"><div><b>你的英雄</b> 生命 ${Math.max(0,h.hp)}/${h.maxHp}${B.heroFx?` <span style="color:#fcc">-${B.heroFx}</span>`:''}</div><div class="bar"><i style="width:${Math.max(0,h.hp)/h.maxHp*100}%"></i></div></div>
    <div class="energy">${Array.from({length:Math.max(h.energy,B.en)},(_,i)=>`<i class="${i<B.en?'on':''}"></i>`).join('')}</div></div>
- </div>
+</div></div>
  ${inspHTML()}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side"><div class="box"><div class="row" style="justify-content:space-between"><span>能量 <b>${B.en}</b>/${h.energy}</span><span class="small mute">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}${B.burnt.length?` · 已献祭 ${B.burnt.length}`:''}</span></div>
   <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（你施加的减益 +${B.sig.spell} 层）<br>`:''}牌组 ${S.deck.length} 张，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
@@ -1444,7 +1447,7 @@ function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)retur
  const a=document.querySelector('.cr.lunge-up,.cr.lunge-down');if(!a)return;const t=document.querySelector('.cr.tgtd,.cmd.tgtd');
  const el=Date.now()-(B.lungeAt||0);a.style.animationDelay=`-${Math.min(el,450)}ms`;if(!t)return;
  const ra=a.getBoundingClientRect(),rt=t.getBoundingClientRect();let dx=(rt.left+rt.width/2)-(ra.left+ra.width/2),dy=(rt.top+rt.height/2)-(ra.top+ra.height/2);
- const L=Math.hypot(dx,dy)||1,m=Math.min(L-Math.min(ra.height,rt.height)*0.5,L*0.75);const k=Math.max(20,m)/L;
+ const L=Math.hypot(dx,dy)||1,m=Math.min(L-Math.min(ra.height,rt.height)*0.5,L*0.75);const k=Math.max(20,m)/L;const zf=+(document.querySelector('.fz')?.style.zoom)||1;dx/=zf;dy/=zf;
  a.style.setProperty('--lx',`${Math.round(dx*k)}px`);a.style.setProperty('--ly',`${Math.round(dy*k)}px`)}
 {const r0=render;render=function(){r0();aimLunge()}}
 render();

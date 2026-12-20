@@ -177,3 +177,20 @@ html,body{height:100%;overflow:hidden}
 @media(max-height:850px){.slot{min-height:68px}.lanes{gap:6px}.field{gap:6px}}
 .bwrap>.side>.box [data-a=endTurn]{position:sticky;bottom:0;z-index:2}
 @media(max-width:860px){.bmain>.hand{max-height:32%}.bwrap>.side{max-height:24%}}
+/* Battlefield never scrolls: .fz is zoomed by fitField(); hand is one row that scrolls sideways. */
+.bmain>.field{overflow:hidden}
+.field>.fz{display:flex;flex-direction:column;gap:inherit}
+.bmain>.hand{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;min-height:0;max-height:none}
+.bmain>.hand>.card{flex:none}
+.bmain>.hand .card{min-height:0}
+.bmain>.hand .card .art{height:34px;font-size:24px}
+@media(max-width:860px){
+ .field .slot,.lanes.backrow .slot{min-height:58px}
+ .bmain>.insphint{display:none}
+ .etac{font-size:12px;line-height:1.35;padding:5px 8px}
+ .bmain>.hand{padding-top:10px}
+ .bmain>.hand .card{width:96px;padding:4px}
+ .bmain>.hand .card .abt{font-size:10px}
+ .bmain>.hand .card .art{height:26px;font-size:20px}
+}
+@media(max-height:500px){.field .slot,.lanes.backrow .slot{min-height:50px}.etac{font-size:11px;padding:3px 6px}}
