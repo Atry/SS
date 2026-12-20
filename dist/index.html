@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.26.1</title>
+<title>王座与卡牌 v4.27.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.26.1';
+const VERSION='v4.27.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1377,9 +1377,11 @@ const STORY={
  '炼狱之门':{ally:'老祭司',cards:['angel','angel','judge','judge','paladin','rain','bloom','warhound','arrow','harvest','ghost','witch','alchem','frostw','xbow'],lines:[['老祭司','封印已经重铸，所有人都在这里了。'],['老祭司','天使会让护盾翻倍，审判把所有增益变成伤害，圣骑士用护盾反击。最初的那层护盾和增益，要靠你们自己。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
-function preBattle(o){const st=storyOf(o);if(!st||o.storySeen||G.sim){startBattle(o);return}
+function deckGrid(a){const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return `<div class="cards">${Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n)).map(([k,n])=>cardHTML(k,{extra:`<span class="price">×${n}</span>`})).join('')}</div>`}
+// Before every battle the player sees the ally's cards and their own deck as cards, not as a list of names.
+function preBattle(o){const st=storyOf(o);if(!st||G.sim){startBattle(o);return}const seen=o.storySeen;
 const names=(()=>{const c={};st.cards.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).map(([k,n])=>CARDS[k].n+(n>1?'×'+n:'')).join('、')})();
- modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3><div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，${st.cards.length} 张盟友卡会洗进你的牌库：${names}${st.en?`；每回合能量 +${st.en}`:''}。战斗结束后它们会离开。</p><div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button></div>`;
+ modal=()=>`<h3 class="brush" style="font-size:26px">${esc(o.name)}</h3>${seen?'':`<div class="story" style="margin:10px 0">${st.lines.map(([sp,tx])=>`<p><span class="speaker">${esc(sp)}</span>：${esc(tx)}</p>`).join('')}</div>`}<div class="row"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button><button data-a="closeModal">先不打</button></div><p class="quest side"><b>盟友：${esc(st.ally)}</b>这场战斗，下面 ${st.cards.length} 张盟友卡会洗进你的牌库${st.en?`，每回合能量 +${st.en}`:''}。战斗结束后它们会离开。</p><h4 style="margin:10px 0 4px">盟友的牌（${st.cards.length} 张）</h4>${deckGrid(st.cards.map(c=>ALLY+c))}<h4 style="margin:10px 0 4px">你的牌组（${S.deck.length} 张）</h4>${deckGrid(S.deck)}<div class="row" style="margin-top:10px"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button><button data-a="closeModal">先不打</button></div>`;
  modal.dlg={t:o.name};render()}
 
 function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((x,y)=>CARDS[x[0]].cost-CARDS[y[0]].cost||CARDS[x[0]].n.localeCompare(CARDS[y[0]].n)||isAlly(x[0])-isAlly(y[0]))};
