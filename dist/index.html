@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.28.2</title>
+<title>王座与卡牌 v4.28.3</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -352,6 +352,27 @@ html,body{height:100%;overflow:hidden}
 button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card .allytag{position:absolute;top:2px;right:4px;font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#1f5fa8;color:#fff;font-weight:700;z-index:2}
 .ah .m{font-weight:700}
+/* Short landscape screens (phones turned sideways): side panel goes to the right so the battlefield keeps its height and all four rows show. */
+@media(max-height:500px) and (orientation:landscape){
+ #app>.top{margin-bottom:4px}
+ #app>.top button{padding:4px 8px;font-size:13px}
+ #app>.top h2{font-size:18px}
+ .etac.etop{display:none}
+ .bwrap{flex-direction:row;gap:8px}
+ .bwrap>.side{flex:0 0 190px;max-height:none;flex-direction:column;overflow:hidden}
+ .bwrap>.side>.box{flex:1 1 auto;max-height:none;font-size:12px}
+ .bwrap>.side>.log{display:none}
+ .bwrap>.side>.etac.eside{display:block;max-height:32%;font-size:11px;line-height:1.35;padding:4px 6px}
+ .bwrap>.side>.box,.bwrap>.side>.box .small{font-size:11px;line-height:1.35}
+ .bwrap>.side>.box{padding:6px 8px}
+ .top button,.top .stat{padding:3px 8px!important;font-size:13px!important;min-height:0!important}
+ .top{gap:6px!important}
+ .bmain>.insphint{display:none}
+ .bmain>.hand{padding-top:8px}
+ .bmain>.hand .card{width:84px}
+ .bmain>.hand .card .art{height:20px;font-size:16px}
+ .field .slot,.lanes.backrow .slot{min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -366,7 +387,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.28.2';
+const VERSION='v4.28.3';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
