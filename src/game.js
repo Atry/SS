@@ -569,6 +569,7 @@ G.findPath=findPath;
 /* ================= QUESTS ================= */
 const curStep=()=>CH().main[S.mainIdx];
 const sealed=()=>!S.final&&curStep()&&curStep().k!=='boss';
+const mineGold=()=>[100,200,200][S.ch]||200;
 const minesAll=()=>S.objs.filter(o=>o.type==='mine').every(o=>o.own);
 function condMet(q){
  if(q.k==='defeat')return q.targets.every(k=>byKey(k)?.gone);
@@ -656,7 +657,7 @@ function factionHTML(){
 function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。每章有 60 天期限，到期时会强制进入最终决战，任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡、一半金币，以及最多 4 张阵营卡。</p>
-<p><b>大地图</b>：点格子显示路线（白点可达，红点今天走不到），再点一次出发。森林消耗 2 点行动力。点“结束这一天”恢复行动力，每座金矿每天 +25 金币。每过一段时间怪物会变强。</p>
+<p><b>大地图</b>：点格子显示路线（白点可达，红点今天走不到），再点一次出发。森林消耗 2 点行动力。点“结束这一天”恢复行动力。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿，过天不会增加收入，而怪物每过一段时间会变强。</p>
 <p><b>城堡</b>：在城堡里可以花金币治疗英雄，每天可建造一座建筑，用金币招募本阵营的阵营卡。牌组越大越有优势：20 张起每回合多抽 1 张，30 张起多抽 2 张，40 张起多抽 3 张，而且不容易疲惫。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种攻击 +1、生命 +2（大型单位 +3），法术费用 -1（0 费法术改为使用后再抽 1 张牌）。</p>
 <p><b>战斗</b>：每回合抽 5 张牌（牌组大时更多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
 <p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有坚甲、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视坚甲；破甲抵消坚甲；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（3、6、9……，逐次增加），牌组越大越晚疲惫，20 张起每回合多抽 1 张，30 张起多抽 2 张，40 张起多抽 3 张。</p>
@@ -697,7 +698,7 @@ function objInfo(o){
  const name=o.name||OBJNAME[o.type];let d='';
  if(o.type==='monster'||o.type==='castle'){const a=armyOf(o);const cnt={};a.forEach(u=>cnt[u]=(cnt[u]||0)+1);
   d=estLine(o)+`${o.etac?`<p class="etac"><b>敌方战术：${ETAC[o.etac].n}</b>　${ETAC[o.etac].d}<br><b>弱点</b>：${ETAC[o.etac].weak}</p>`:''}${o.elite?'<p><b>精英</b>：更强，击败后必得一件宝物，战利品更好。</p>':''}<p>敌方首领生命 ${cmdHp(o)}</p><p class="small">${Object.entries(cnt).map(([u,c])=>`${MON[u].n}×${c}（${monAtk(u)}/${MON[u].hp}${KW(MON[u])?'，'+KW(MON[u]):''}${MON[u].ht?'，'+MON[u].ht:''}）`).join('<br>')}</p>${o.boss?`<p class="small">${CH().boss.n}：${CH().boss.desc}</p>${sealed()?'<p class="small" style="color:var(--red)">被结界封锁，先推进主线任务。</p>':''}`:''}`}
- else if(o.type==='mine')d=o.own?'<p>已占领，每天 +25 金币。</p>':'<p>走上去即可占领，每天 +25 金币。</p>';
+ else if(o.type==='mine')d=o.own?'<p>已占领。</p>':`<p>走上去即可占领，一次性获得 ${mineGold()} 金币。</p>`;
  else if(o.type==='chest')d='<p>可能有金币、经验、一次选卡或一件宝物。</p>';
  else if(o.type==='shrine')d=o.used?'<p>已经参拜过。</p>':'<p>参拜后免费获得一张随机中立法术。</p>';
  else if(o.type==='well')d=o.used?'<p>泉水已经干涸。</p>':'<p>只能喝一次，回复 15 点生命。</p>';
@@ -727,7 +728,7 @@ function mapHTML(){
   cells+=`<button class="${cls}" data-a="tile" data-x="${x}" data-y="${y}" aria-label="${x},${y}">${inner}</button>`}
  const need=LEVELXP[h.lv]||99999;
  const selObj=sel?objAt(sel.x,sel.y):null;
- const income=S.objs.filter(o=>o.type==='mine'&&o.own).length*25;
+ const income=0;
  return `<div class="top"><h2 class="brush">${CH().name}</h2><span class="stat">${FAC().n}</span>
  <span class="stat">第 <b>${S.day}</b> 天 · 剩 ${Math.max(0,CH().limit-S.day+1)} 天</span><span class="stat">金币 <b>${S.gold}</b>${income?` <span class="mute">+${income}/天</span>`:''}</span>
  <span class="stat">行动力 <b>${h.mp}</b>/${h.maxMp}</span>${muteBtn()}</div>
@@ -767,7 +768,7 @@ function townHTML(){
  const spells=Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&S.built[CARDS[c].b]);
  const cnt=countDeck();
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">你的城堡 · ${FAC().n}</h3><span class="stat">金币 <b>${S.gold}</b></span></div>
- <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">${canB?'今天还可以建造一座建筑。':'今天已经建造过了。'}这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，每回合抽 ${5+deckBonus(S.deck.length)} 张；牌组 20 张起每回合多抽 1 张，30 张起多抽 2 张，40 张起多抽 3 张；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每周刷新。</p>
+ <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp} · 治疗每点 ${healPrice()} 金</span>${[10,'full'].map(n=>{const need=S.hero.maxHp-S.hero.hp;const k=n==='full'?need:Math.min(10,need);const c=k*healPrice();return `<button data-a="heal" data-i="${n}" ${!k||S.gold<c?'disabled':''}>${n==='full'?'治疗到满':`治疗 ${k} 点`} · ${c} 金</button>`}).join('')}</div><p class="small mute">${canB?'今天还可以建造一座建筑。':'今天已经建造过了。'}这里招募本阵营的<b>阵营卡</b>。中立卡从战利品、宝箱和升级中获得。现在牌组 ${S.deck.length} 张，每回合抽 ${5+deckBonus(S.deck.length)} 张；牌组 20 张起每回合多抽 1 张，30 张起多抽 2 张，40 张起多抽 3 张；牌库抽空洗牌时英雄会受到越来越重的疲惫伤害。兵源每章只有一批，不会刷新。</p>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>传送：</span>${ps.map(o=>`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的传送门（${o.x},${o.y}）</button>`).join('')}</div>`:''})()}<h3>招募兵种</h3><div class="cards">${units.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price||!S.stock[c],extra:synergyNote(c)+`<span class="price">${CARDS[c].price} 金 · 剩 ${S.stock[c]||0} · 已有 ${cnt[c]||0}</span>`})).join('')}</div>
  ${spells.length?`<h3 style="margin-top:12px">阵营法术</h3><div class="cards">${spells.map(c=>cardHTML(c,{a:'buy',i:c,dis:S.gold<CARDS[c].price,extra:`<span class="price">${CARDS[c].price} 金 · 已有 ${cnt[c]||0}</span>`})).join('')}</div>`:''}
  <h3 style="margin-top:12px">建筑</h3><div class="blds">${blds}</div>
@@ -811,7 +812,7 @@ function interact(o){
  const h=S.hero;sel={x:o.x,y:o.y};
  if(o.type==='town'){openTown();return}
  if(o.type==='npc'){talk(o);return}
- if(o.type==='mine'){if(!o.own){o.own=1;sfx('coin');toast('占领了金矿！每天 +25 金币。')}}
+ if(o.type==='mine'){if(!o.own){o.own=1;const g=mineGold();S.gold+=g;sfx('coin');toast(`占领了金矿，获得 ${g} 金币。`)}}
  else if(o.type==='chest'){o.gone=1;sfx('coin');const r=rnd();
   if(r<0.45){const g=pick([100,120,150,200]);S.gold+=g;toast(`宝箱里有 ${g} 金币。`)}
   else if(r<0.65){const xp=pick([10,15,20]);toast(`宝箱里有一本兵书，获得 ${xp} 经验。`);gainXp(xp)}
@@ -830,8 +831,8 @@ function openTown(){modal=townHTML;render()}
 function endDay(){
  if(busy||S.screen!=='map')return;
  S.day++;const h=S.hero;h.mp=h.maxMp;S.builtToday=false;plan=null;
- const inc=S.objs.filter(o=>o.type==='mine'&&o.own).length*25;S.gold+=inc;
- if((S.day-1)%7===0){Object.keys(S.stock).forEach(c=>S.stock[c]=CARDS[c].st);toast(`新的一周开始了！兵源刷新。${inc?`金矿收入 ${inc}。`:''}`)}else if(inc)toast(`金矿收入 ${inc} 金币。`);
+ const inc=0;
+ if((S.day-1)%7===0){toast('新的一周开始了，怪物变得更强。')}else if(inc)toast(`金矿收入 ${inc} 金币。`);
  if(inc)sfx('coin');
  if(S.day>CH().limit&&!S.final){S.final=true;sfx('boss');S.pending.push({dialog:{t:'最终决战',lines:[['旁白',`第 ${CH().limit} 天已过，${CH().boss.n}亲率大军杀到你的面前！没有退路了。`]],then:'final'}});nextPending();return}
  render();
@@ -1443,7 +1444,7 @@ const ACT={
   render()},
 };
 G.act=(name,data={})=>{const el={dataset:data};return ACT[name](el,{target:null})};
-G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
+G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}};G.EST=EST;G.objAt=objAt;G.state=()=>S;G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.MON=MON;G.CHAPTERS=CHAPTERS;G.armyOf=o=>armyOf(o);G.FACTIONS=FACTIONS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
 app.addEventListener('click',e=>{if(!G.fast){ac();syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
 function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)return;const B=S.battle;
