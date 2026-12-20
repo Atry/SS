@@ -153,6 +153,9 @@ defC('warlord','E',{n:'战争领主',ch:'领',t:'unit',cost:4,atk:4,hp:7,ef:'上
 defC('nightm','E',{n:'梦魇',ch:'魇',t:'unit',cost:4,atk:4,hp:6,flying:1,ef:'攻击施加恐惧、虚弱和 1 层诅咒',give:['fear','weak','curse']});
 defC('chaosd','L',{n:'混沌龙',ch:'混',t:'unit',cost:5,atk:5,hp:11,flying:1,wide:1,ef:'回合开始：所有敌人和首领获得 1 层燃烧、1 层中毒和 1 层破甲',give:['burn','poison','sunder'],legend:1});
 defC('archmage','L',{n:'大贤者',ch:'贤',t:'unit',cost:3,atk:2,hp:6,ranged:1,ef:'在场时，你施加的叠层减益每次额外 +1 层；攻击施加标记',give:['mark'],legend:1});
+defC('regroup','C',{n:'重整',ch:'整',t:'spell',cost:0,tgt:'none',txt:'把其余手牌洗回牌库，然后抽同样数量的牌',give:[]});
+defC('ambush','C',{n:'伏兵计',ch:'伏',t:'spell',cost:0,tgt:'none',txt:'本回合结束时，手牌中费用最高的 2 张保留到下回合',give:[]});
+defC('redeploy','C',{n:'调度',ch:'调',t:'spell',cost:1,tgt:'allyUnit',txt:'目标友军与同一战线另一排互换位置（另一排可以是空的）',give:[]});
 defC('arrow','C',{n:'魔法箭',ch:'箭',t:'spell',cost:1,tgt:'enemy',txt:'造成 3 点伤害并施加标记',give:['mark']});
 defC('heal','C',{n:'治疗术',ch:'愈',t:'spell',cost:1,tgt:'ally',txt:'英雄回复 6 点；或友军回复 6 点并获得 2 层再生（中毒时无法治疗）',give:['regen']});
 defC('haste','C',{n:'急行军',ch:'迅',t:'spell',cost:0,tgt:'none',txt:'抽 2 张牌；本回合打出过兵种则再获得 1 点能量',give:[]});
@@ -203,7 +206,7 @@ const ST={
  burn:{n:'燃烧',s:'燃',g:0,mode:'decay',el:'火',d:'回合开始受到等于层数的伤害（无视坚甲），然后减少 1 层'},
  poison:{n:'中毒',s:'毒',g:0,mode:'stack',el:'毒',d:'回合开始受到等于层数的伤害（无视坚甲）；无法被治疗'},
  frozen:{n:'冰冻',s:'冰',g:0,mode:'turns',el:'冰',d:'跳过下一次攻击，也不能反击'},
- sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1'},
+ sunder:{n:'破甲',s:'破',g:0,mode:'stack',d:'每层使受到的每次伤害 +1（首领最多 6 层）'},
  weak:{n:'虚弱',s:'虚',g:0,mode:'turns',d:'攻击 -2（最低 1），持续数回合'},
  curse:{n:'诅咒',s:'咒',g:0,mode:'stack',el:'暗',d:'阵亡时相邻单位获得等量诅咒并受到 2 点伤害；首领每层诅咒使其技能伤害 -1（最多减半）'},
  mark:{n:'标记',s:'标',g:0,mode:'consume',d:'下一次受到的伤害 +3'},
@@ -808,6 +811,7 @@ function addSt(e,k,n,fromPlayer){if(!e||n<=0||(e.hp!==undefined&&e.hp<=0&&!e.isC
   if(fromPlayer&&B){if(ST[k].mode==='stack'||ST[k].mode==='decay'){n+=B.sig.spell;if(B.p.some(x=>x&&x.hp>0&&x.ab==='archmage'))n++}const T=B.tactic;if((T==='plagueo'&&(k==='poison'||k==='curse'))||(T==='scorch'&&(k==='burn'||k==='sunder')))n++;if(k==='poison'&&hasR('vial'))n++;if(n<=0)return}
  }else if(k==='regen'&&B&&B.tactic==='plagueo'&&!e.mon&&!e.isCmd)return;
  if(ST[k].mode==='turns')e.st[k]=Math.max(e.st[k]||0,n);else e.st[k]=(e.st[k]||0)+n;
+ if(e.isCmd&&k==='sunder'&&e.st.sunder>6){e.st.sunder=6}
  if(B&&B.etac==='shieldwall'&&k==='frozen'&&e.mon&&e.st.shield){delete e.st.shield;log(`冰冻让 ${e.n} 的护盾碎裂了（盾墙的弱点）。`)}
  if(B&&!G.sim){(e.pops=e.pops||[]).push({t:`${ST[k].mode==='turns'?'':'+'+n+' '}${ST[k].n}`,k,at:Date.now()})}
  if(B&&B.turn)log(`${e.isCmd?'':(e.mon?'敌方 ':'')}${e.n} 获得${ST[k].mode==='turns'?ST[k].n+(n>1&&k==='weak'?`（${n} 回合）`:''):` ${n} 层${ST[k].n}（现在 ${e.st[k]} 层）`}。`);
@@ -892,7 +896,7 @@ function startTurn(){
  B.p.forEach(u=>{if(u&&u.hp>0&&u.ab==='plaguelord'){const n=B.e.filter(x=>x&&stN(x,'poison')).length;if(n){const d=hurt(B.cmd,3*n,{pierce:true,kind:'spell'});log(`瘟疫之主：${n} 个中毒的敌人让${B.cmd.n}受到 ${d} 点伤害。`)}}});
  B.p.forEach(u=>{if(u&&u.hp>0&&u.ab==='chaosd'){[...B.e,B.cmd].forEach(x=>{if(x){addSt(x,'burn',1,true);addSt(x,'poison',1,true);addSt(x,'sunder',1,true)}});log('混沌龙的吐息笼罩了所有敌人。')}});
  cleanup(true);
- log(`—— 第 ${B.turn} 回合 ——`);drawCards(drawN());if(checkEnd()){render();return}render();
+ log(`—— 第 ${B.turn} 回合 ——`);if(B.kept&&B.kept.length){B.hand.push(...B.kept);B.kept=[]}drawCards(drawN());if(checkEnd()){render();return}render();
 }
 function drawN(){const B=S.battle,T=B.tactic;return Math.max(3,5+deckBonus(S.deck.length)+(T==='horde'?1:0)-(T==='drums'||T==='pyre'?1:0))}
 function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic==='arcane'&&c.t==='spell'&&B.spells===0)k--;if(B.tactic==='horde'&&c.cost>=3)k++;if(B.etac==='ward'&&c.t==='spell')k++;if(B.tactic==='arcane'&&c.t==='unit'&&B.units===0)k++;return Math.max(0,k)}
@@ -1015,6 +1019,9 @@ function playSpell(i,t){
   case 'stone':{sfx('spell');addSt(T,'guard',2);addSt(T,'shield',2);log(`${T.n} 的皮肤化为岩石。`);break}
   case 'haste':{sfx('card');if(unitsPlayed){B.en++;log('急行军：抽 2 张牌，并因本回合已出兵获得 1 点能量。')}else log('急行军：抽 2 张牌。');drawCards(2);break}
   case 'chain':{sfx('fire');B.e.forEach(u=>{if(u){hurt(u,3,{kind:'spell'});addSt(u,'sunder',1,true)}});log('连锁闪电劈中所有敌人，并让它们破甲。');break}
+  case 'regroup':{sfx('card');const n=B.hand.length;B.draw.push(...B.hand);B.hand=[];B.draw=shuffle(B.draw);drawCards(n);log(`重整：${n} 张手牌洗回牌库，重新抽了 ${n} 张。`);break}
+  case 'ambush':{sfx('card');B.keep=2;log('伏兵计：本回合结束时会保留最贵的 2 张手牌。');break}
+  case 'redeploy':{const i=B.p.indexOf(T);if(i<0||T.wide){log('大型单位不能调度。');break}const j=i<5?i+5:i-5;const o=B.p[j];if(j<5&&!slotFree(B.p,j)&&!o){log('那个位置被大型单位占着。');break}B.p[j]=T;B.p[i]=o||null;sfx('summon');log(`调度：${T.n} 换到第 ${LN(j)+1} 战线${RW(j)?'后排':'前排'}${o?`，${o.n} 换到${RW(i)?'后排':'前排'}`:''}。`);break}
   case 'shatter':{sfx('spell');addSt(T,'sunder',2,true);log(`${T.n} 的护甲被击碎。`);break}
   case 'flare':{sfx('spell');B.e.forEach(u=>u&&addSt(u,'mark',1,true));log('照明弹：所有敌人被标记。');break}
   case 'dread':{sfx('spell');addSt(T,'fear',1,true);addSt(T,'weak',2,true);log(`${T.n} 陷入恐惧并变得虚弱。`);break}
@@ -1130,7 +1137,7 @@ async function bossPower(B){
 }
 async function endTurn(){
  const B=S.battle;if(busy||B.over||!B.tactic)return;busy=true;B.selCard=null;B.burnOnly=false;clearFx();
- B.disc.push(...B.hand);B.hand=[];render();await sleep(150);
+ {const keep=[];if(B.keep){const idx=B.hand.map((c,k)=>k).sort((a,b)=>CARDS[B.hand[b]].cost-CARDS[B.hand[a]].cost).slice(0,B.keep);idx.forEach(k=>keep.push(B.hand[k]));B.disc.push(...B.hand.filter((c,k)=>!idx.includes(k)));B.keep=0;if(keep.length)log(`伏兵计：保留了 ${keep.map(c=>CARDS[c].n).join('、')}。`)}else B.disc.push(...B.hand);B.hand=[];B.kept=keep}render();await sleep(150);
  for(let i=0;i<10;i++){const u=B.p[i];if(u&&!u.sick&&effAtk(u)>0&&(i<5||u.ranged||u.flying)){await attackWith(u,'p',i);if(B.over)return}}
  tickTurns(B.p);
  [...B.e,B.cmd].forEach(dotTick);if(B.etac==='shieldwall')B.e.forEach(u=>u&&addSt(u,'shield',2));if(B.etac==='siege'&&!B.boss){if(stN(B.cmd,'fear'))log(`${B.cmd.n}陷入恐惧，没有放箭。`);else{S.hero.hp-=B.turn;B.heroFx=(B.heroFx||0)+B.turn;log(`围城：${B.cmd.n}放箭，你的英雄受到 ${B.turn} 点伤害。`);addSt(B.cmd,'mark',1,false);log(`${B.cmd.n}放箭后露出破绽（围城的弱点）。`)}}if(B.etac==='cleanse')[...B.e,B.cmd].forEach(u=>{if(!u||!u.st)return;let cut=0;for(const k of ['burn','poison','curse','sunder'])if(u.st[k]){const n=u.st[k];u.st[k]=Math.floor(n/2);cut+=n-u.st[k];if(!u.st[k])delete u.st[k]}if(cut){log(`${u.n} 净化了 ${cut} 层减益。`);if(cut>=3&&!u.isCmd){addSt(u,'weak',1,false);addSt(u,'fear',1,false);log(`${u.n} 净化耗神，虚弱又恐惧（净化的弱点）。`)}}});cleanup();if(B.over)return;
@@ -1241,7 +1248,7 @@ async function estimate(o,n){const k=estKey(o);if(EST[k])return EST[k];
  catch(e){console.error(e)}
  finally{S=saved;G.fast=fast;G.rand=sr;G.sim=false;busy=b0;modal=m0;sel=s0;plan=p0}
  const wr=w/n,avg=Math.max(0,Math.round(loss/n));const hp=S.hero.hp;
- const lv=wr>=.98&&avg<=hp*.2?0:wr>=.9&&avg<=hp*.45?1:wr>=.6?2:3;
+ const lv=wr>=.95&&avg<=hp*.2?0:wr>=.75&&avg<=hp*.5?1:wr>=.35?2:3;
  return EST[k]={wr,avg,lv}}
 const ESTN=['轻松','稳妥','有风险','很危险'],ESTC=['#5fbf5f','#c9b84a','#e08a3a','#d84a3a'],ESTT=['#2a6a2a','#6a5a10','#8a4a10','#9a1f14'];
 function estLine(o){const e=EST[estKey(o)];if(!e)return '<p class="small mute">正在估算难度……</p>';
