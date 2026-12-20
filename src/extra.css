@@ -131,3 +131,49 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .ico{position:relative;display:inline-block;line-height:1}
 .ico .sub{position:absolute;right:-.35em;bottom:-.2em;font-size:.5em;font-style:normal;background:#f6efdd;border-radius:50%;padding:.08em;line-height:1;box-shadow:0 0 0 1px #8a7a5a}
 .em{color:#2a1d10}
+/* ---- app shell: flex layout, no page scrollbar, only inner regions scroll ---- */
+html,body{height:100%;overflow:hidden}
+#app{height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 12px 10px;overflow:hidden}
+#app>.top,#app>.etac,#app>.tacpick{flex:none}
+#app>.top{margin-bottom:8px}
+#app>.title,#app>.page{flex:1 1 auto;min-height:0;overflow-y:auto}
+.title{min-height:0}
+.mapwrap{flex:1 1 auto;min-height:0;display:flex;gap:14px}
+.mapwrap>.mapscroll{flex:1 1 auto;min-width:0;min-height:0;overflow:auto}
+.mapwrap>.side{flex:0 0 300px;min-height:0;overflow-y:auto}
+.tacpick{max-height:38vh;overflow-y:auto}
+.etac{flex:none}
+.bwrap{flex:1 1 auto;min-height:0;display:flex;gap:12px}
+.bmain{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto}
+.bwrap>.side{flex:0 0 260px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.bwrap>.side>.box{flex:none;max-height:55%;overflow-y:auto}
+.bwrap>.side>.log{flex:1 1 auto;min-height:60px;max-height:none}
+@media(max-width:860px){
+ .mapwrap{flex-direction:column}
+ .mapwrap>.mapscroll{flex:1 1 55%}
+ .mapwrap>.side{flex:1 1 45%}
+ .bwrap{flex-direction:column}
+ .bmain{flex:1 1 auto}
+ .bwrap>.side{flex:0 0 auto;max-height:34%;flex-direction:row;overflow:hidden}
+ .bwrap>.side>.box{flex:1 1 55%;max-height:none}
+ .bwrap>.side>.log{flex:1 1 45%;min-height:0}
+}
+.bmain{display:flex;flex-direction:column;overflow:hidden}
+.bmain>.field{flex:1 1 auto;min-height:120px;overflow-y:auto}
+.bmain>.insphint,.bmain>.inspbox{flex:none}
+.bmain>.hand{flex:0 1 auto;min-height:0;max-height:46%;overflow-y:auto;padding-top:12px}
+@media(max-height:900px){.slot{min-height:84px}}
+@media(max-width:860px){
+ #app>.top{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-bottom:6px}
+ #app>.top>*{flex:none}
+ #app>.top h2{font-size:20px}
+ .bmain>.hand{max-height:40%}
+}
+.bwrap{overflow:hidden}
+.bmain{flex:1 1 0}
+.bmain>.field{flex:1 1 0}
+.bmain>.hand{flex:0 0 auto}
+@media(max-width:860px){.bmain{flex:1 1 0;min-height:0}.bwrap>.side{flex:0 0 auto;max-height:30%}}
+@media(max-height:850px){.slot{min-height:68px}.lanes{gap:6px}.field{gap:6px}}
+.bwrap>.side>.box [data-a=endTurn]{position:sticky;bottom:0;z-index:2}
+@media(max-width:860px){.bmain>.hand{max-height:32%}.bwrap>.side{max-height:24%}}
