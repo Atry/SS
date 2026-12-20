@@ -78,6 +78,7 @@ Collected from the product owner's messages while building the game. The owner s
 
 - Every save-breaking change ships as a new artifact and a new major version (semver); minor and patch versions never break saves. Each major version is deployed at its own GitHub Pages path. The version number is shown on the title screen.
 - The developer self-tests in a real headless browser, computes growth curves and their variance, and runs blind playtests with agents that know nothing about the design. Playtests cover all three chapters, after the issues chapter 1 can reveal are fixed.
+- Costs must fill the base energy: with 3 energy at the start of a turn, the weakest units cost 1, so a first turn never leaves 1 energy stranded.
 
 ## Cards
 
