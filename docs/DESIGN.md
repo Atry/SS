@@ -11,6 +11,11 @@ Single-file HTML strategy card game (map exploration, town building, card battle
 - **HP is the run's clock.** No free healing; healing costs gold in town. No revives by default; revives only come from the 不死鸟之羽 relic. Losing a battle without a revive fails the chapter.
 - **Every save-breaking change ships as a new artifact**; the old one is never overwritten. The version number is shown on the title screen.
 - **Player-facing text explains rules, not design intent.** No designer commentary in the UI.
+- **Every battle is a designed puzzle, not filler.** No randomness on the enemy side: each encounter has a fixed enemy card order (units and spells), one play per turn, and the next play is always shown. Few enemy plays per turn keep the answer findable in your hand; many plays would turn the fight into raw numbers.
+- **Few cards per turn, state carries across turns.** Cards cost more (two or three plays a turn, often one spell and one unit), so combos are built over several turns through statuses and surfaces rather than inside one turn.
+- **Damage comes from statuses.** Commanders have more HP and armor so plain attacks barely scratch them; every battle should allow at least one turn that deals several times base damage before the commander falls.
+- **Design by plan, not by card.** Each status needs several ways to trigger and several payoffs so its complexity emerges from interactions. A single plan with high base numbers or a high multiplier is not the goal; higher-tier cards earn their place by linking two or more plans so they reinforce each other.
+- **Allies teach and hook.** Each battle opens with a few lines of dialogue giving the reason to fight and introducing an ally whose cards (existing cards) join that battle's draw pile and demonstrate one combination. The first battle's ally carries a complete combo so the player's small starting deck still feels strong.
 - **Touch first.** No hover-only information; tap to inspect.
 - **Readable contrast.** Light text on dark backgrounds or dark text on light backgrounds, checked with `tools/contrast.js`.
 

@@ -222,3 +222,4 @@ html,body{height:100%;overflow:hidden}
 .slot.sf-swamp{background:linear-gradient(#5a7a2a66,#3a4a1a66)!important}
 .slot.sf-ice{background:linear-gradient(#cfe8ff66,#9cc8f066)!important}
 .slot.sf-fire{background:linear-gradient(#e0522666,#b0301066)!important}
+button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
