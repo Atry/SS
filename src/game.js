@@ -1,6 +1,6 @@
 {
 /* ================= BASICS ================= */
-const VERSION='v4.34.0';
+const VERSION='v4.35.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -290,7 +290,7 @@ const TACTICS={
  blood:{n:'血誓',d:'每回合开始场上友军获得 1 层力量和 1 层狂怒，此后它们的攻击附带 1 层燃烧。代价：它们同时失去 2 点生命（最低留 1 点）。',fav:['str','rage','burn']},
  horde:{n:'人海战术',d:'每回合多抽 1 张；费用 2 及以下的兵种上场获得 1 层力量，同排相邻友军获得 1 层护盾。代价：费用 4 及以上的牌费用 +1。',fav:['str','shield','insp']},
  pyre:{n:'祭火',d:'本场可以多献祭 2 次，每回合可以献祭 2 张；每次献祭让一个随机敌人获得 1 层燃烧，献祭兵种时场上一个随机友军获得 1 层狂怒。代价：每回合少抽 1 张。',fav:['burn','rage','str']},
- arcane:{n:'法术专精',d:'每回合第一张法术费用 -1，打出后一个随机敌方单位获得 1 层破甲和 1 层中毒。代价：每回合第一张兵种费用 +1。',fav:['sunder','poison','debuff']},
+ arcane:{n:'法术专精',d:'每回合第一张法术费用 -1，打出后一个随机敌方单位获得 1 层破甲和 1 层中毒。代价：不能献祭兵种牌，军魂不会提升。',fav:['sunder','poison','debuff']},
 };
 const ETAC={
 // ETAC.hint holds designer notes on intended counters; never shown to players.
@@ -705,12 +705,14 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
+const CHANGELOG=[['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是炎龙骑士薇拉。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
  return `<section class="title"><div><h1 class="brush">王座与卡牌</h1><p class="ver">${VERSION} · 六大阵营</p>
  <p>三片土地正被黑暗吞没。作为边境的领主，你要率领自己的阵营探索地图、经营城堡、完成主线与支线任务。每一名士兵、每一道法术都是牌组里的一张卡，遇敌时把它们打上五条战线，击溃敌方首领。</p>
  <div class="banners">${['🛡️','💀','🐉','⛏️','🧝','👺','👿'].map((c,i)=>`<span class="tok ${i===6?'boss':'town'}" style="width:52px;font-size:28px">${c}</span>`).join('')}</div>
- <div class="row" style="justify-content:center">${has?'<button class="pri" data-a="continue">继续游戏</button>':''}<button class="${has?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button>${muteBtn()}</div></div></section>`;
+ <div class="row" style="justify-content:center">${has?'<button class="pri" data-a="continue">继续游戏</button>':''}<button class="${has?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button>${muteBtn()}</div></div></section>`;
 }
 function factionBoxes(cur,act){
  return `<div class="fac">${Object.entries(FACTIONS).map(([k,f])=>`<button class="box ${cur===k?'on':''}" data-a="${act}" data-i="${k}">
@@ -1066,7 +1068,10 @@ function seqItem(x){return typeof x==='string'&&x[0]==='!'?{esp:x.slice(1),n:ESP
 function espTarget(B,k){const us=B.p.filter(u=>u&&u.hp>0);if(!us.length)return null;const t=ESP[k].tg;
  if(t==='top')return us.slice().sort((a,b)=>effAtk(b)-effAtk(a)||B.p.indexOf(a)-B.p.indexOf(b))[0];
  if(t==='tough')return us.slice().sort((a,b)=>b.hp-a.hp||B.p.indexOf(a)-B.p.indexOf(b))[0];return null}
-function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');
+// A visible banner over the battlefield whenever the enemy commander casts, so its spells are not just a log line.
+function castBanner(B,ic,n){B.castFx={ic,n,at:Date.now()}}
+function castFxHTML(B){const f=B.castFx;if(!f)return '';const el=Date.now()-f.at;if(el>1800)return '';return `<div class="castfx" style="animation-delay:-${el}ms"><span class="ic">${f.ic}</span>${esc(f.n)}</div>`}
+function castESP(B,it){const k=it.esp,cmd=B.cmd;sfx('spell');if(!stN(cmd,'fear'))castBanner(B,ESP[k].ch,`${cmd.n}施放「${ESP[k].n}」`);
  if(stN(cmd,'fear')){log(`${cmd.n}陷入恐惧，没能施放「${ESP[k].n}」。`);return}
  const t=it.tgt&&it.tgt.hp>0&&B.p.includes(it.tgt)?it.tgt:espTarget(B,k);
  if(k==='bolt'){if(t){const d=hurt(t,5,{kind:'power'});log(`敌方施放暗影箭，${t.n} 受到 ${d} 点伤害。`)}}
@@ -1206,7 +1211,7 @@ function startTurn(){
  log(`—— 第 ${B.turn} 回合 ——`);if(B.kept&&B.kept.length){B.hand.push(...B.kept);B.kept=[]}drawCards(drawN());if(checkEnd()){render();return}render();
 }
 function drawN(){const B=S.battle,T=B.tactic;return Math.max(3,BASE_DRAW+deckBonus(pileN())+(T==='horde'?1:0)-(T==='drums'||T==='pyre'?1:0))}
-function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic==='arcane'&&c.t==='spell'&&B.spells===0)k--;if(B.tactic==='horde'&&c.cost>=4)k++;if(B.etac==='ward'&&c.t==='spell')k++;if(B.tactic==='arcane'&&c.t==='unit'&&B.units===0)k++;if(B.tactic==='terror'&&c.t==='spell'&&B.spells===0)k++;return Math.max(0,k)}
+function costOf(i){const B=S.battle,c=CARDS[B.hand[i]];let k=c.cost;if(B.tactic==='arcane'&&c.t==='spell'&&B.spells===0)k--;if(B.tactic==='horde'&&c.cost>=4)k++;if(B.etac==='ward'&&c.t==='spell')k++;if(B.tactic==='terror'&&c.t==='spell'&&B.spells===0)k++;return Math.max(0,k)}
 function targets(){const B=S.battle;if(B.selCard===null||B.burnOnly)return null;const c=CARDS[B.hand[B.selCard]];
  if(c.t==='unit')return {pSlots:B.p.map((x,i)=>canPlace(B.p,i,c.wide))};
  if(c.tgt==='enemy')return {eSlots:B.e.map(x=>!!x),cmd:true};
@@ -1222,7 +1227,8 @@ function planDeploy(B){const e=B.e.slice();const res=B.reserve.slice();const out
 function predDmg(u,t){const B=S.battle;let a=effAtk(u);if(!t)return B.etac==='flank'?Math.ceil(a*1.5):a;const fz=B.etac==='frenzy';
  a+=stN(t,'sunder');if(stN(t,'mark'))a+=hasR('eye')?4:3;if(!fz)a-=(t.armor||0)+stN(t,'guard');a=Math.max(0,a);if(!fz)a=Math.max(0,a-stN(t,'shield'));return a}
 function intentOf(u){const B=S.battle;if(!B||!u.mon||!hasR('seer'))return '';const i=B.e.indexOf(u);if(i<0)return '';
- if(i>=5&&!u.ranged&&!u.flying)return '<span class="intent">待命（前排空出就顶上）</span>';
+ if(i>=5&&!u.ranged&&!u.flying){if(u.sick)return '<span class="intent">💤 刚上场，下回合不动</span>';return occ(B.e,i-5,0)?'<span class="intent">待命（前排空出就顶上）</span>':'<span class="intent">下回合走上前排，不攻击</span>'}
+ if(u.sick&&!u.charge)return '<span class="intent">💤 刚上场，下回合不攻击</span>';
  if(stN(u,'frozen'))return '<span class="intent">冰冻，下回合不攻击</span>';
  let a=effAtk(u);if(a<=0)return '';const out=[];
  for(const l of lanesOf(u,i)){const t=u.flying?occ(B.p,l,1):(occ(B.p,l,0)||occ(B.p,l,1));
@@ -1240,7 +1246,7 @@ function battleHTML(){
  const seerPlan=B.nextPlan||{};
  const hand=B.hand.map((c,i)=>{const k=costOf(i);return cardHTML(c,{a:'card',i,cost:k,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':''),extra:k!==CARDS[c].cost?`<span class="price">本回合费用 ${k}</span>`:''})}).join('');
  const tac=B.tactic?'':`<div class="tacpick"><b>选择本场战术（选定后整场不能更改）</b><span class="small">先看看下面的起手牌再决定。</span><div class="blds">${B.tacOpts.map(t=>`<button class="box" data-a="tactic" data-i="${t}" style="text-align:left"><b>${TACTICS[t].n}</b><span class="small">${TACTICS[t].d}</span></button>`).join('')}</div></div>`;
- const burnLim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);const canBurn=B.tactic!=='holy'&&B.burns<burnLim&&burnLeft(B)>0;
+ const burnLim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);const canBurn=B.tactic!=='holy'&&B.burns<burnLim&&burnLeft(B)>0&&!(B.tactic==='arcane'&&B.selCard!==null&&B.hand[B.selCard]&&CARDS[B.hand[B.selCard]].t==='unit');
  const res=B.reserve.map(u=>`<span class="em" title="${u.n}">${ico(u.ch)}</span>`).join('');const nsp=(B.nextSpells||[]).map(x=>`<br><b>下回合施法：${ESP[x.it.esp].n}</b>（${ESP[x.it.esp].d}${x.tgt?`，目标是你的 ${esc(x.tgt.n)}`:''}）`).join('');
  let mid='先选择战术';
  if(B.tactic){if(B.selCard!==null){const c=CARDS[B.hand[B.selCard]];const g=B.tactic==='pyre'?2:1;
@@ -1250,8 +1256,8 @@ function battleHTML(){
   else mid=`你本回合已出 ${B.played} 张牌（兵种 ${B.units}、法术 ${B.spells}）`}
  const C=B.cmd;
  return `<div class="top"><h2 class="brush">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合</span>${S.final?'<span class="stat"><b>最终决战</b></span>':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 金币和 5 生命）</button>`}<button data-a="help">规则</button><button data-a="codex">百科</button>${muteBtn()}</div>
- ${B.etac?`<div class="etac etop"><b>敌方战术：${ETAC[B.etac].n}</b>　${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}${tac}<div class="bwrap"><div class="bmain"><div class="field"><div class="fz">
-  <div class="cmd ${tg.cmd?'tg':''} ${C.tgt?'tgtd':''} ${C.fx?'hit':''} ${Object.keys(C.st||{}).map(k=>'st-'+k).join(' ')}" ${tg.cmd?'data-a="tgCmd" role="button" tabindex="0"':'data-a="insp" data-i="cmd" role="button" tabindex="0"'}><span class="tok boss" style="width:42px;font-size:22px">${B.boss?'👿':'🚩'}</span>
+ ${B.etac?`<div class="etac etop"><b>敌方战术：${ETAC[B.etac].n}</b>　${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}${tac}<div class="bwrap"><div class="bmain"><div class="field">${castFxHTML(B)}<div class="fz">
+  <div class="cmd ${tg.cmd?'tg':''} ${C.tgt?'tgtd':''} ${C.fx?'hit':''} ${B.castFx&&Date.now()-B.castFx.at<1800?'casting':''} ${Object.keys(C.st||{}).map(k=>'st-'+k).join(' ')}" ${tg.cmd?'data-a="tgCmd" role="button" tabindex="0"':'data-a="insp" data-i="cmd" role="button" tabindex="0"'}><span class="tok boss" style="width:42px;font-size:22px">${B.boss?'👿':'🚩'}</span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 生命 ${Math.max(0,C.hp)}/${C.max}${C.armor?` · 坚韧 ${C.armor}`:''}${C.immune&&C.immune.length?` · 免疫${C.immune.map(k=>ST[k].n).join('、')}`:''}${C.fx?` <span style="color:#f88">-${C.fx}</span>`:''}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}</span>${popsHTML(C)}</div>
    <div class="small">敌方牌序 ${B.reserve.length}${B.loopSeq?'（用完后循环）':''}：${res||'无'}${nsp}${B.boss?`<br>下次技能：${stN(B.cmd,'fear')?'恐惧中，不施放':`对英雄 ${bossDmg(B)} 点`}`:''}${B.etac==='siege'&&!B.boss?`<br>本回合结束时放箭：${stN(B.cmd,'fear')?'恐惧中，不放箭':`对英雄 ${B.turn} 点`}`:''}</div></div>
   ${rowHTML(B.e,1,1,slot)}${rowHTML(B.e,0,1,slot)}
@@ -1298,6 +1304,7 @@ const BURN_TOTAL=3;
 function burnLeft(B){return BURN_TOTAL+(B.tactic==='pyre'?2:0)+(hasR('mirror')?1:0)-(B.burnt||[]).length}
 function burn(){const B=S.battle;if(busy||B.over||B.selCard===null)return;if(B.tactic==='holy'){toast('圣誓之下不能献祭。');return}
  if(burnLeft(B)<=0){toast('本场战斗的献祭次数已经用完。');return}
+ if(B.tactic==='arcane'&&CARDS[B.hand[B.selCard]].t==='unit'){toast('法术专精之下不能献祭兵种牌。');return}
  const lim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);if(B.burns>=lim){toast('本回合不能再献祭了。');return}
  if(!B.burnArm){B.burnArm=true;render();return}B.burnArm=false;
  const cid=B.hand.splice(B.selCard,1)[0];B.burnt.push(cid);B.burns++;B.selCard=null;B.burnOnly=false;sfx('fire');
@@ -1508,6 +1515,7 @@ function bossDmg(B){const bp=CH().boss;const base=bp.dmg+Math.floor(B.turn/3);re
 async function bossPower(B){
  const bp=CH().boss;const c=B.cmd;
  if(stN(c,'fear')){log(`${bp.n}陷入恐惧，这回合没有施放技能。`);return}
+ castBanner(B,{bolt:'🌑',raise:'💀',inferno:'🔥'}[bp.power]||'✨',`${bp.n}施放「${{bolt:'暗影箭',raise:'死亡之触',inferno:'炼狱之火'}[bp.power]||'技能'}」`);render();await sleep(900);
  const dmg=bossDmg(B);const bb=CH().boss.dmg+Math.floor(B.turn/3);const cr=Math.min(stN(c,'curse'),Math.floor(bb/2));
  if(bp.power==='bolt'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}施放暗影箭，你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`)}
  else if(bp.power==='raise'){S.hero.hp-=dmg;B.heroFx=dmg;log(`${bp.n}的死亡之触让你的英雄受到 ${dmg} 点伤害${cr?`（诅咒抵消了 ${cr} 点）`:''}。`);if(B.turn%2)return;const sk=mkUnit('skel',1);const i=autoSlot(B.e,sk);if(i>=0){B.e[i]=sk;eSpawn(B,sk);log(`${bp.n}在第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}唤起了一具骷髅兵。`)}}
@@ -1527,7 +1535,7 @@ async function endTurn(){
  // Enemy units also wait: one that arrives (or starts the battle) on the field sits out the next enemy attack, unless it has charge.
  B.e.forEach(u=>{if(u){u.sick=false;u.acted=0}});
  tickTurns([...B.e,B.cmd]);
- deploy(B,0);
+ deploy(B,0);if(B.castFx&&Date.now()-B.castFx.at<500){render();await sleep(1100)}
  if(B.boss&&!B.loopSeq&&!B.reserve.length&&B.turn%3===0&&B.pool.length){const nu=mkUnit(B.pool[(B.turn/3)%B.pool.length],1);const i=autoSlot(B.e,nu);if(i>=0){B.e[i]=nu;eSpawn(B,nu);log(`${B.cmd.n}召来援军：${nu.n} 进入第 ${LN(i)+1} 战线${RW(i)?'后排':'前排'}。`)}}
  if(checkEnd())return;
  busy=false;startTurn();
@@ -1710,6 +1718,7 @@ const ACT={
  insp(el){const B=S.battle;if(!B)return;const k=el.dataset.i;B.insp=B.insp===k||!k?null:k;render()},
  endTurn,retreat,
  burn(){burn()},
+ changelog(){modal=changelogHTML;render()},
  cast(){const B=S.battle;if(!B||B.selCard===null||B.burnOnly)return;playSpell(B.selCard,null)},
  tactic(el){const B=S.battle;if(!B||B.tactic)return;B.tactic=el.dataset.i;const T=B.tactic;sfx('battle');log(`你选择了战术：${TACTICS[T].n}。`);
   if(T==='frostp')B.en=Math.max(0,B.en-1);
