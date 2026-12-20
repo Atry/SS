@@ -2,24 +2,61 @@
 
 Single-file HTML strategy card game (map exploration, town building, card battles). These notes record the design rules the project follows and why.
 
-## Core principles (from the product owner)
+## Product owner's principles
 
-- **Battles are puzzles.** Against normal enemies, brute force should still win but cost HP; finding the trick should allow a no-damage win. Bosses usually cost HP even when solved correctly; only an unusually strong, lucky combo deck should beat a boss without damage.
-- **Keep many plans open inside one run.** A deck should support several combo lines; which one to use is decided per battle by the enemy's puzzle and the draw order. Irreversible choices outside battle live in the deck itself (which cards you take or skip), not in branching card upgrades or mutually exclusive buildings (both explicitly rejected).
-- **Irreversible choices inside battle narrow the plan**: the opening tactic, sacrifices (军魂 / 法印), and random draws. Each opening tactic must favour several combos, never a single path.
-- **Bigger decks are stronger at the same ratio** (extra draws at 20/30/40 cards), but growing the deck is deliberately slow, and the UI guides players toward combos (synergy hints, ratio panel) rather than blind growth.
-- **HP is the run's clock.** No free healing; healing costs gold in town. No revives by default; revives only come from the 不死鸟之羽 relic. Losing a battle without a revive fails the chapter.
-- **Every save-breaking change ships as a new artifact**; the old one is never overwritten. The version number is shown on the title screen.
-- **Player-facing text explains rules, not design intent.** No designer commentary in the UI.
-- **Every battle is a designed puzzle, not filler.** No randomness on the enemy side: each encounter has a fixed enemy card order (units and spells), one play per turn, and the next play is always shown. Few enemy plays per turn keep the answer findable in your hand; many plays would turn the fight into raw numbers.
-- **Few cards per turn, state carries across turns.** Cards cost more (two or three plays a turn, often one spell and one unit), so combos are built over several turns through statuses and surfaces rather than inside one turn.
-- **Damage comes from statuses.** Commanders have more HP and armor so plain attacks barely scratch them; every battle should allow at least one turn that deals several times base damage before the commander falls.
-- **Design by plan, not by card.** Each status needs several ways to trigger and several payoffs so its complexity emerges from interactions. A single plan with high base numbers or a high multiplier is not the goal; higher-tier cards earn their place by linking two or more plans so they reinforce each other.
-- **Large decks, many plans.** Decks stay big and support several plans at once. A single-plan deck exists only as the first battle's ally hook. After the first battle, an ally deck must never complete any route on its own. Each route it touches lacks a kind of property (a trigger, a status source, a surface, an element, a payoff), not one specific card. Many different player cards can fill that gap, a broad deck often fills more than one route, and different draws on different turns may complete different routes.
-- **Several answers per battle.** Each encounter is designed with at least three distinct solutions (different routes). A given deck usually supports only some of them, so a broad deck finds an answer more often; the ally deck never supplies a complete answer by itself.
-- **Allies teach and hook.** Each battle opens with a few lines of dialogue giving the reason to fight and introducing an ally whose cards (existing cards) join that battle's draw pile and demonstrate one combination. The first battle's ally carries a complete combo so the player's small starting deck still feels strong.
+Collected from the product owner's messages while building the game. The owner sets these principles; implementation details are decided by the developer without review.
+
+### Battles
+
+- **Every battle is a hand-designed puzzle.** Nothing on the enemy side is random: each encounter has a fixed enemy card order (units and spells, one play per turn), a hand-picked tactic with a stated weakness, and the next enemy play is always shown. With one enemy play per turn the answer is usually findable in hand; many plays per turn would turn the fight into raw numbers. The game does not need filler fights; it needs each fight to be good.
+- **Puzzle difficulty.** Normal enemies can be brute-forced at a cost in HP; finding the trick allows a no-damage win. Bosses usually cost HP even when solved; only an unusually strong, lucky combo deck beats a boss without damage.
+- **Several answers per battle.** Each encounter has at least three solutions on different routes. A given deck usually supports only some of them, so a broad deck finds an answer more often. A deck should have a targeted answer to every enemy tactic, but no single plan should be the best answer to all of them.
+- **Damage comes from statuses, not base stats.** Commanders have enough HP and armor that plain attacks barely scratch them, and the commander must not fall before the player assembles a combo. Every battle should allow at least one turn that deals several times base damage. Bosses have hundreds of HP; a few enemy units with very high HP create trade-offs (cut through, or go around).
+- **Few cards per turn, state carries across turns.** Cards are expensive enough that a turn is two or three plays, often one spell and one unit. Combos are built over several turns through statuses and surfaces, not inside a single turn.
+- **Irreversible choices inside battle narrow the plan without fixing it**: the opening tactic, sacrifices (军魂 / 法印) and random draws. Each opening tactic favours several combos, never a single path. Small in-battle decisions (redraw, keep a card, swap rows) are expressed as cards, not as free buttons.
+- **HP is the run's clock.** No free healing; healing costs gold in town. Revives exist only through relics (default 0). Losing a battle without a revive fails the chapter and restarts it from the beginning; there is no pre-boss checkpoint, because an unsuitable deck would just lose again.
+- **Defence must be interesting**: terrain and surfaces that punish attackers, defence that turns into offence, and enemy threats that must be answered.
+- **Emergent state space.** Statuses should not be isolated one-dimensional counters wired together by hard-coded rules. Properties, surfaces and elements interact so that complex situations emerge, and each property has several ways to trigger and several payoffs.
+
+### Allies and story
+
+- **Every battle opens with dialogue** (at least a few lines) giving the reason to fight and introducing an ally. The ally's cards are existing cards; they join that battle's draw pile only and act as an in-game tutorial for how cards combine.
+- **The first battle is the hook**: its ally brings a complete, strong single-route combo so the player's small starting deck still feels great.
+- **After the first battle, an ally never completes a route on its own.** Each route it touches lacks a kind of property (a trigger, a status source, a surface, an element or a payoff), not one specific card. Many player cards can fill each gap, a broad deck often fills more than one, and different draws on different turns may complete different routes.
+- Chapters have a main quest chain and side quests; map events are RPG elements tied to quests (backlog issue).
+
+### Cards and decks
+
+- **Design by route, not by card.** A route is a family of properties that build on each other (see `docs/ROUTES.md`). Higher-tier cards earn their place by linking several routes so they reinforce each other; a single route with high base numbers or a high multiplier is not the goal.
+- **Large decks, many routes.** Decks stay big and keep several routes open, and the player picks the route per battle from the enemy's puzzle and the draw order. A single-route deck exists only as the first ally's hook.
+- **Bigger decks are stronger at the same ratio**, but growing the deck is slow and the game guides players toward combos rather than blind growth. Draws scale with the cards left in the draw pile (most right after a shuffle), and reshuffling causes escalating fatigue.
+- **Neutral cards come from 3-pick drafts, faction cards from town.** Faction cards are needed for combos; neutral cards each feed several combos.
+- **Cross-faction synergy comes from shared properties**, for example two statuses that combine, each supplied by a different faction's cards. No rule text names "allies of another faction".
+- **Combos are designed**: first the properties and their behaviour, then the conditions under which they pay off. Design the finished decks first, then how they form over a chapter, then which random sources can produce surprising, above-normal combinations.
+- **Card cost reflects power.** High-tier units cost more; low-tier and high-tier plans should both be viable. Upgrade bonuses stay small.
+- Every card has exactly one upgrade (no branching upgrades). Town buildings are not mutually exclusive. Irreversible choices outside battle live in the deck itself.
+- Mid- and high-tier units have distinct abilities; basic units can stay simple.
+
+### Map and economy
+
+- No days or movement points while enemies do not grow; time only matters if the enemy also develops. Income is one-time (fights, chests, quests, mines), budgeted per chapter, and gold does not carry over between chapters.
+- Maps have topology: regions, gates and quest guidance. Portals are two-way and open only after the guard on the far side is beaten.
+- Wild monsters control the 3×3 area around them; those tiles are impassable until the monster is beaten. A fight starts only by tapping the monster. The route to a monster may cross its own zone but no other monster's zone. Objects inside a zone show the zone, and a portal inside a zone cannot be used.
+- Changing faction between chapters keeps neutral cards, relics and a few chosen faction cards.
+
+### Interface and text
+
 - **Touch first.** No hover-only information; tap to inspect.
-- **Readable contrast.** Light text on dark backgrounds or dark text on light backgrounds, checked with `tools/contrast.js`.
+- **Readable contrast** in both light and dark mode, including coloured emoji icons.
+- **Player-facing text explains rules, not design intent.** No designer commentary, counter hints, simulation details or internal terms (such as 核心, 施加 / 受益于); the difficulty estimate shows only a label and one line.
+- Logs explain what happened and why, in battle and on the map. The encyclopedia covers everything seen, grouped by faction, including map objects.
+- Upgrades and removals preview first and need a confirmation. Zero counts (such as revives) are hidden.
+- Flex layout with no page scrollbar; the main battlefield never scrolls (it scales to fit). Attacks and statuses have visual effects.
+
+### Process
+
+- Every save-breaking change ships as a new artifact and a new major version (semver); minor and patch versions never break saves. Each major version is deployed at its own GitHub Pages path. The version number is shown on the title screen.
+- The developer self-tests in a real headless browser, computes growth curves and their variance, and runs blind playtests with agents that know nothing about the design. Playtests cover all three chapters, after the issues chapter 1 can reveal are fixed.
 
 ## Cards
 
@@ -36,7 +73,7 @@ Single-file HTML strategy card game (map exploration, town building, card battle
 
 ## Enemy tactics
 
-Each encounter has a hand-designed tactic (not random) with a stated weakness; chapter 1 introduces them one at a time. `tools/matrix.js` simulates every enemy tactic against several plans per faction to check that each tactic has a targeted answer and no single plan dominates.
+Each encounter has a hand-designed tactic (not random) with a stated weakness and a fixed enemy card order (`ENC` in `src/game.js`); chapter 1 introduces tactics one at a time. `tools/matrix.js` simulates every enemy tactic against several plans per faction to check that each tactic has a targeted answer and no single plan dominates.
 
 ## Tools
 
