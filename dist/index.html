@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>王座与卡牌 v4.5.0</title>
+<title>王座与卡牌 v4.6.0</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -318,7 +318,7 @@ html,body{height:100%;overflow:hidden}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v4.5.0';
+const VERSION='v4.6.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -423,7 +423,7 @@ const MAGE=[];
 const RAR={C:'普通',R:'稀有',E:'史诗',L:'传说'};
 const RARITY=new Proxy({},{get(t,k){return typeof k==='string'&&k.endsWith('+')?t[k.slice(0,-1)]:t[k]}});
 const UPC={};
-function mkUp(b,d){const u=Object.assign({},d,{up:1,base:b,n:d.n+'+'});if(d.t==='unit'){u.atk=d.atk+1;u.hp=d.hp+(d.wide?3:2)}else if(d.cost>0)u.cost=d.cost-1;else u.txt=d.txt+'；然后抽 1 张牌';return u}
+function mkUp(b,d){const u=Object.assign({},d,{up:1,base:b,n:d.n+'+'});if(d.t==='unit'){u.hp=d.hp+(d.wide?3:2)}else if(d.cost>1)u.cost=d.cost-1;else u.txt=d.txt+'；然后抽 1 张牌';return u}
 const CARDS=new Proxy({},{get(t,k){if(typeof k==='string'&&k.endsWith('+')){const b=k.slice(0,-1);if(t[b])return UPC[k]||(UPC[k]=mkUp(b,t[b]));return undefined}return t[k]}});
 const baseOf=c=>c&&c.endsWith('+')?c.slice(0,-1):c;
 // tags: status keywords a card produces (neutral) or pays off (core); shown on the card
@@ -977,7 +977,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：游戏共三章。每章有一条主线任务链，左侧任务栏会显示当前目标。完成主线前几步后，最终首领的结界才会解除。任何一场战斗失败都会让本章失败（有不死鸟之羽的复活机会时除外），之后可以从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>阵营</b>：城堡、墓园、龙巢、矮人要塞、树林、据点六个阵营兵种和特性各不相同，选阵营时可以看到每个阵营的特性。进入新章节时可以换阵营，并继承英雄等级、生命、能量、全部宝物、全部中立卡，以及最多 4 张阵营卡。金币不带入下一章，每章从固定的启动资金开始。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发，英雄会一路走过去。没有天数和行动力限制，怪物也不会随时间变强，按自己的顺序探索即可。金矿在占领时一次性给金币，金币只来自战斗、宝箱、任务和金矿。</p>
-<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种攻击 +1、生命 +2（大型单位 +3），法术费用 -1（0 费法术改为使用后再抽 1 张牌）。</p>
+<p><b>城堡</b>：在城堡里可以花金币治疗英雄、建造建筑、招募本阵营的阵营卡。牌组越大越有优势：牌库里剩的牌越多，每回合抽得越多（剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8），而且不容易疲惫。</p><p><b>阵营卡与中立卡</b>：在城堡里招募的是<b>阵营卡</b>，卡面写着所属阵营。战利品、宝箱和升级里的三选一都是<b>中立卡</b>。精英怪有机会掉落本阵营的传说阵营卡。</p><p><b>升级卡牌</b>：在城堡里可以花金币把牌组里的一张牌换成升级版（名字带 +）：兵种生命 +2（大型单位 +3），2 费及以上的法术费用 -1，0 费和 1 费法术改为使用后再抽 1 张牌。</p>
 <p><b>战斗</b>：每回合抽牌（牌组越大抽得越多），获得等于能量上限的能量。兵种卡放进己方空战线，法术卡直接生效或选择目标。点“结束回合”后，你的单位从左到右攻击对面同一战线的敌人，对面无人就直接攻击敌方首领；近战攻击会被幸存的目标反击。然后敌人以同样方式攻击，对面无人时伤害打到你的英雄。刚上场的单位下回合才能攻击（冲锋除外）。首领生命归零或敌军全灭即获胜；魔王战只能靠打倒魔王本身获胜，魔王会不断召来援军。</p>
 <p><b>敌方战术</b>：第一章最初几处敌人不带敌方战术，之后每处敌人都有固定的战术，一次教一种；魔王有自己的技能，第三章魔王另带“坚守”。点开地图上的敌人就能看到它的战术和弱点。</p><p><b>前排与后排</b>：每方 5 条战线，每条分前排和后排。攻击时先打对面同一战线的前排，前排空了打后排，两排都空才打到首领或英雄。近战单位只在前排出手，放在后排的近战会在前排空出来时自动顶上；远程单位前后排都能攻击，放后排更安全。飞行单位越过前排，直接攻击对面后排，后排空了就打首领或英雄。大型单位占据相邻两条战线的前排，同时攻击两条战线，需要两个相邻的空前排才能放下。没有目标的法术选中后点“施放”。</p><p><b>相邻</b>：指同一排左右相邻的格子，前排和后排之间不算相邻。</p><p><b>护卫</b>：只要敌方战场上还有单位，你的近战单位面对空战线时不会直接打首领，而是转去攻击最近的敌方单位；远程和飞行单位不受影响，敌军全灭后才能放开打首领。</p><p><b>战术与献祭</b>：每场战斗看完起手牌后，从随机给出的 3 种战术（含代价明显的誓约）中选 1 种，整场生效。每回合可以献祭一张手牌（选中后点“献祭”，再点一次“确认献祭”，能量不够的牌也可以献祭）：获得 1 点能量；献祭兵种卡让军魂 +1（之后上场的兵种获得等量力量），献祭法术卡让法印 +1（你施加的减益多等量层数），军魂最多 3，法印最多 2。献祭的牌本场不再出现。</p><p><b>首领</b>：首领有坚甲、免疫和越来越痛的技能，不攒状态很难打穿。燃烧、中毒无视坚甲；破甲抵消坚甲；诅咒降低首领技能伤害；恐惧让首领停手一回合；“引爆”把减益层数一次换成伤害。</p><p><b>状态</b>：${Object.values(ST).map(x=>`<b>${x.n}</b>（${x.g?'增益':'减益'}${x.el?'，'+x.el:''}）：${x.d}`).join('；')}。</p><p><b>状态反应</b>：冰与火、恐惧与诅咒、中毒与燃烧之间的反应需要特定阵营卡在场才会发生（雷鸟、幽灵、巫妖）。圣佑挡下减益时会化为护盾。</p><p><b>难度预估</b>：点开地图上的敌人，会看到按你当前牌组模拟出的难度和预计损失生命；敌人图标右上角的小圆点颜色也代表难度（绿、黄、橙、红）。</p><p><b>牌组大小</b>：牌库抽空洗牌时英雄受到疲惫伤害（4、16、36……，越来越重），牌组越大越晚疲惫。每回合抽牌数看牌库里还剩多少张：剩 16 张以上抽 6，24 张以上抽 7，32 张以上抽 8，否则抽 5，所以刚洗完牌时抽得最多。</p>
 <p><b>关键词</b>：${Object.entries(KWHELP).map(([k,v])=>`<b>${k}</b>：${v}`).join('；')}。</p>
@@ -1095,7 +1095,7 @@ function townHTML(){
 }
 const upPrice=c=>Math.round((({C:80,R:140,E:220,L:300}[RARITY[c]]||80)+30*S.ch)*(CARDS[c].t==='spell'&&CARDS[c].cost<=1?1.5:1));
 function upgradeHTML(){const cnt=countDeck();const ks=Object.keys(cnt).filter(c=>!CARDS[c].up);
- return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张牌换成升级版（名字带 +）。兵种：攻击 +1，生命 +2（大型单位 +3）；法术：费用 -1（0 费法术改为使用后再抽 1 张牌）。金币 ${S.gold}。</p>${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c+'+',{a:'upgrade',i:c,dis:S.gold<upPrice(c),extra:`<span class="price">${upPrice(c)} 金 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:'<p class="mute">牌组里的牌都已经升级了。</p>'}<div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
+ return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张牌换成升级版（名字带 +）。兵种：生命 +2（大型单位 +3）；法术：2 费及以上费用 -1，0 费和 1 费改为使用后再抽 1 张牌。金币 ${S.gold}。</p>${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c+'+',{a:'upgrade',i:c,dis:S.gold<upPrice(c),extra:`<span class="price">${upPrice(c)} 金 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:'<p class="mute">牌组里的牌都已经升级了。</p>'}<div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
 function removeHTML(){const cnt=countDeck();
  return `<h3>选择要移除的牌（100 金）</h3><div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'remove',i:c,extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="openTown">返回</button></div>`}
 
