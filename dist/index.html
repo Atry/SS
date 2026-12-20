@@ -991,6 +991,7 @@ G.armyOf=armyOf;
 function cmdHp(o){if(o.boss)return Math.max(50,o.cmd-S.bossMod);return CH().cmdBase+CH().cmdPer*armyOf(o).length+(o.elite?8:0)}
 function questNpc(o){const st=curStep();if(st&&((st.k==='talk'&&st.npc===o.key)||(st.k==='fetch'&&st.giver===o.key&&st.items.every(k=>S.items[k]))))return true;
  const q=CH().side.find(q=>q.giver===o.key);if(q&&(!S.side[q.id]||(S.side[q.id]==='active'&&(condMet(q)||(q.k==='fetch'&&q.items.every(k=>S.items[k]))))))return true;return false}
+const OBJ_EMO={elder:'👴',hermit:'🧓',miner:'👷',veteran:'💂',caravan:'🧕',astro:'🔭',deserter:'🏃',priest:'⛪',hunter:'🏹',relic:'🏆',starmap:'🗺️',shard1:'💎',shard2:'💎'};
 function tokHTML(o){
  if(o.type==='monster'){const n=armyOf(o).length;const e=EST[estKey(o)];return `<span class="tok mon ${o.elite?'elite':''}">${ico(MON[o.army[0]].ch)}<span class="n">${n}</span>${e?`<span class="edot" style="background:${ESTC[e.lv]}"></span>`:''}</span>`}
  if(o.type==='castle'){const e=!sealed()&&EST[estKey(o)];return `<span class="tok boss ${sealed()?'seal':''}">🏯${e?`<span class="edot" style="background:${ESTC[e.lv]}"></span>`:''}</span>`}
@@ -1000,8 +1001,8 @@ function tokHTML(o){
  if(o.type==='shrine')return `<span class="tok shrine">📜</span>`;
  if(o.type==='well')return `<span class="tok well">⛲</span>`;
  if(o.type==='altar')return `<span class="tok altar">🗿</span>`;
- if(o.type==='npc')return `<span class="tok npc ${questNpc(o)?'q':''}">${o.ch}</span>`;
- if(o.type==='item')return `<span class="tok item">${o.ch}</span>`;
+ if(o.type==='npc')return `<span class="tok npc ${questNpc(o)?'q':''}">${OBJ_EMO[o.key]||o.ch}</span>`;
+ if(o.type==='item')return `<span class="tok item">${OBJ_EMO[o.key]||o.ch}</span>`;
  if(o.type==='portal')return `<span class="tok portal ${portalOn(o)?'two':'exit'}">🌀</span>`;
  if(o.type==='gate')return `<span class="tok gate">🚧</span>`;
  if(o.type==='obelisk')return `<span class="tok obel ${o.visited?'on':''}">🗼</span>`;
