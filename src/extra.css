@@ -436,3 +436,6 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* Every emoji gets a thin white outline so it never melts into its background. */
 .zg,.card .sym .st,.tok,.cr .ch,.card .art,.em,.sy,.castfx .ic,.slot .sfb,.card .tico,.ico{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 1px rgba(0,0,0,.35))}
 .card .sym .sa,.card .sym .st b{filter:none}
+/* combos that cannot trigger on the current board are greyed out */
+.rxoff{color:#8a8a8a!important;opacity:.75}
+.rxoff b{color:inherit!important}
