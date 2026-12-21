@@ -363,7 +363,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .dropover{outline:3px solid #ffd24a!important;outline-offset:-2px;box-shadow:0 0 14px #ffd24a!important}
 .field.dropover{outline:3px dashed #ffd24a!important;outline-offset:-4px}
 /* One ability per row, never wrapped: a long row is scaled down to fit instead (fitSym). */
-.card .sym .sr{flex-wrap:nowrap;white-space:nowrap;max-width:100%;align-self:stretch}
+.card .sym .sr{flex-wrap:nowrap;white-space:nowrap;width:max-content;align-self:center}
 /* Emoji always sit on a light background; title icons are upright. */
 .card .tico,.card .tico i,.card .sym i,.card .sym b{font-style:normal}
 .card .sym .tr,.card.spell .sym .tr{background:#fdf6e3;border:1.5px solid #3b2a10}
