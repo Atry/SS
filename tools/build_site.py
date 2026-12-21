@@ -36,6 +36,9 @@ for d in sorted(os.listdir(os.path.join(ROOT, 'releases'))):
     shutil.copytree(os.path.join(ROOT, 'releases', d), os.path.join(SITE, d))
     lines.append(d)
 os.makedirs(os.path.join(SITE, line))
+# Files in static/ (such as a site verification file) go to the site root as they are.
+for f in os.listdir(os.path.join(ROOT, 'static')) if os.path.isdir(os.path.join(ROOT, 'static')) else []:
+    shutil.copy(os.path.join(ROOT, 'static', f), os.path.join(SITE, f))
 shutil.copy(os.path.join(ROOT, 'dist/index.html'), os.path.join(SITE, line, 'index.html'))
 cur = re.search(r"const VERSION='([^']+)'", js).group(1)
 def vkey(v): return int(v.lstrip('v'))
