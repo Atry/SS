@@ -379,3 +379,11 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .kw .zg{font-size:11px}
 .symgh{font-weight:700;margin-top:8px;font-size:13px}
 .card .sym .mx{font-size:10px}
+/* Full view of a field unit / commander / cell, floating beside it on hover or while a card is dragged over it. */
+.fieldtipfloat{position:fixed;z-index:81;pointer-events:none;width:260px;filter:drop-shadow(0 6px 14px #0008)}
+.fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:8px 10px;font-size:13px}
+/* Status chips and ground badges on the field: glyphs on a light background. */
+.chip{color:#2a1c08;background:#fdf6e3!important;border:1.5px solid;font-size:11px}
+.chip.g{border-color:#2f6a2a}.chip.b{border-color:#8e2a20}
+.slot .sfb{background:#fdf6e3;color:#2a1c08;border:1px solid #5a4126}
+.cr .kw .zg{font-size:11px}
