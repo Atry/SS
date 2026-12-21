@@ -414,3 +414,16 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* Each clause of the full text is its own block, so the timing frames never overlap. */
 .zl{display:block;margin:2px 0;padding:1px 4px;border-radius:6px}
 .zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk{display:block;padding:1px 4px}
+/* Fewer frames: targets and conditions are plain glyphs; a timing is a soft background tint only, in symbols and in text alike. */
+.card .sym .tg,.card .sym .cd,.card .sym .kwg{border:none!important;background:none!important;padding:0}
+.card .sym .sr.aura,.card .sym .sr.enter,.card .sym .sr.atk,.card .sym .sr.post,.card .sym .sr.turn,.card .sym .sr.ctr,.card .sym .sr.hit,.card .sym .sr.awk,
+.zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk,.zaura,.zenter,.zatk,.zpost,.zturn,.zctr,.zhit,.zawk{border:none!important;border-radius:6px}
+.card .sym .sr.aura,.zaura{background:#f2d27a88!important}
+.card .sym .sr.enter,.zenter{background:#a9d2f088!important}
+.card .sym .sr.atk,.zatk{background:#f3aaa488!important}
+.card .sym .sr.post,.zpost{background:#e9b7d888!important}
+.card .sym .sr.turn,.zturn{background:#b5e0ab88!important}
+.card .sym .sr.ctr,.zctr{background:#f5c69488!important}
+.card .sym .sr.hit,.zhit{background:#c9cbea88!important}
+.card .sym .sr.awk,.zawk{background:#d9c0f088!important}
+.card .sym .tr{border:none!important;background:none!important;width:auto;height:auto}
