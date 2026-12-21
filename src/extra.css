@@ -284,3 +284,15 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 /* A cell can carry several surface layers (ground, oil, fire): show their badges side by side. */
 .slot .sfbs{position:absolute;right:3px;bottom:2px;display:flex;gap:2px;pointer-events:none}
 .slot .sfbs .sfb{position:static}
+/* Big hits: large damage number, source line, and screen shake for huge ones */
+.pop-big,.pop-huge{font-size:22px;padding:2px 10px;animation-duration:2.2s;letter-spacing:.5px}
+.pop-big{color:#ffd24a;background:#2a1600e6;box-shadow:0 0 10px #ff9f1a}
+.pop-huge{font-size:30px;color:#fff;background:#7a0000ee;box-shadow:0 0 16px 4px #ff3b1a}
+.pop-why{font-size:12px;color:#ffe9b0;background:#000d;animation-duration:2.2s}
+.pops:has(.pop-big),.pops:has(.pop-huge){z-index:9}
+.field.shake{animation:fieldshake .45s ease-out}
+@keyframes fieldshake{0%,100%{transform:none}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
+/* Combo banner: names the status reactions / surface chains that just fired */
+.field{position:relative}
+.combobanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-size:22px;font-weight:900;color:#fff4c2;padding:6px 18px;border-radius:14px;background:linear-gradient(90deg,#6a1b9ae8,#c62828e8,#ef6c00e8);box-shadow:0 0 18px 4px #ffb30088;white-space:nowrap;text-shadow:0 1px 2px #000;animation:combob 2.2s ease-out forwards}
+@keyframes combob{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
