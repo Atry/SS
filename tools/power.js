@@ -73,7 +73,7 @@ const SP={
 };
 // Unit effect values in DP (hand estimates of the ef text at a typical board).
 // Only the 1-cost units are hand-priced so far; higher units' non-attack effects are not priced yet.
-const EF={militia:1,nskel:1,ngob:1.5,dwarfw:2,elfarch:1.5,drummer:2*ST.insp,acolyte:2+ST.holy};
+const EF={militia:1,nskel:1,ngob:1.5,dwarfw:2,elfarch:1.5,drummer:2*ST.insp,acolyte:ST.holy};
 const out=[];
 for(const l of src.split('\n')){
  const m=l.match(/defC\('([a-z0-9]+)','([A-Z])',\{(.*)$/);if(!m)continue;const [,id,r,body]=m;
