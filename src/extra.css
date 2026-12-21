@@ -411,3 +411,6 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .sym .sr.awk,.zawk{background:#d8b8f055;border:1.5px solid #7a3ab0;border-radius:6px}
 .card .sym .sr.atk,.card .sym .sr.post,.card .sym .sr.turn,.card .sym .sr.ctr,.card .sym .sr.hit,.card .sym .sr.awk{padding:0 3px}
 .zatk,.zpost,.zturn,.zctr,.zhit,.zawk{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* Each clause of the full text is its own block, so the timing frames never overlap. */
+.zl{display:block;margin:2px 0;padding:1px 4px;border-radius:6px}
+.zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk{display:block;padding:1px 4px}
