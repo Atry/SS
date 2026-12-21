@@ -353,8 +353,8 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:13px}
 .symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 /* Drag-to-play and the floating full-card tooltip. */
-.cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:220px;filter:drop-shadow(0 6px 14px #0008)}
-.cardtipfloat .tipcard{width:190px;min-height:0;cursor:default}
+.cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:260px;filter:drop-shadow(0 6px 14px #0008)}
+.cardtipfloat .tipcard{width:240px;min-height:0;cursor:default}
 .cardtipfloat .tipcard .sym{display:none}
 .cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:12px;line-height:1.35}
 .bmain>.hand .card[data-a=card]{touch-action:pan-x}
@@ -371,3 +371,11 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .castfx .ic{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fdf6e3;font-size:26px}
 @media(max-width:860px){.castfx .ic{width:30px;height:30px;font-size:18px}}
 .drvtxt{background:#fdf6e3;color:#2a1c08;border-radius:6px;padding:2px 8px}
+/* Aura (while on the field) rows and sentences share one gold frame, in symbols and in text. */
+.card .sym .sr.aura,.zaura{background:#f6d77a55;border:1.5px solid #c08a10;border-radius:6px}
+.card .sym .sr.aura{padding:0 3px}
+.zaura{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.zg{font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
+.card .kw .zg{font-size:11px}
+.symgh{font-weight:700;margin-top:8px;font-size:13px}
+.card .sym .mx{font-size:10px}
