@@ -245,6 +245,11 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
  .bmain>.hand .card{width:84px}
  .bmain>.hand .card .art{height:20px;font-size:16px}
  .field .slot,.lanes.backrow .slot{min-height:40px}
+ .field .cr .ch{font-size:18px;line-height:1}
+ .field .cr .kw{display:none}
+ .field .cr{gap:0;padding:2px}
+ .bmain>.hand .card .art{display:none}
+ .bmain>.hand{padding-top:4px}
 }
 /* 💤 marks a unit that cannot act this turn: just arrived, or frozen. */
 .cr.sick .ch::after,.cr.st-frozen .ch::after{content:"💤";font-size:13px;vertical-align:super;margin-left:1px;color:inherit}
@@ -264,3 +269,14 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card.skillcard .cost{background:#a8841a}
 .card.skillcard.cant{opacity:.55}
 .slot>.cr{flex:1 1 auto;justify-content:center;align-self:stretch}
+/* Landscape screens that are short: the enemy commander and the hero move to a left column,
+   so the four rows of the battlefield get the full height. */
+@media(orientation:landscape) and (max-height:800px){
+ .fz{display:grid!important;grid-template-columns:minmax(120px,16%) 1fr;column-gap:6px;row-gap:4px;align-items:stretch}
+ .fz>*{grid-column:2}
+ .fz>.cmd:first-child{grid-column:1;grid-row:1/4}
+ .fz>.cmd:last-child{grid-column:1;grid-row:4/6}
+ .fz>.cmd{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;margin:0;overflow:hidden}
+ .fz>.cmd>div{flex:none!important;min-width:0}
+ .fz>.cmd .small{white-space:normal}
+}
