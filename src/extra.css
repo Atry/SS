@@ -280,3 +280,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
  .fz>.cmd>div{flex:none!important;min-width:0}
  .fz>.cmd .small{white-space:normal}
 }
+
+/* A cell can carry several surface layers (ground, oil, fire): show their badges side by side. */
+.slot .sfbs{position:absolute;right:3px;bottom:2px;display:flex;gap:2px;pointer-events:none}
+.slot .sfbs .sfb{position:static}
