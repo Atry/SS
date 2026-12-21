@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>三国&amp;沙场 v5.1.5</title>
+<title>三国&amp;沙场 v5.1.6</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -386,6 +386,10 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 /* The cast button for no-target spells sits right above the hand, next to the selected card. */
 .castbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
 .castbar .cast{min-height:44px;padding:8px 18px;font-size:16px}
+/* Hero skill card: a permanent card at the front of the hand. */
+.card.skillcard{border-color:#c9a227;background:linear-gradient(160deg,#fff4c8,#f0d98a)}
+.card.skillcard .cost{background:#a8841a}
+.card.skillcard.cant{opacity:.55}
 </style>
 </head>
 <body>
@@ -400,7 +404,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v5.1.5';
+const VERSION='v5.1.6';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -546,6 +550,11 @@ const skCard=h=>{CARDS['sk:'+h.id]={n:h.n+'·'+h.sk.n,ch:'★',t:'spell',cost:0,
 const isSkill=c=>typeof c==='string'&&c.startsWith('sk:');
 function skillReady(B){const h=curHero();if(!h||!B||!B.tactic||B.over)return false;const st=B.sk||(B.sk={used:0,cd:0,turn:-1});const k=h.sk;
  if(k.uses&&st.used>=k.uses)return false;if(st.cd>0)return false;if(st.turn===B.turn)return false;return true}
+// The hero skill shows as a card that always stays at the front of the hand.
+function skillCardHTML(B){const h=curHero();if(!h||!B.tactic)return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;const ready=skillReady(B)&&!busy;
+ const sel=B.selCard!==null&&isSkill(B.hand[B.selCard]);
+ const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':k.uses?`本场还剩 ${k.uses-st.used} 次`:'可以使用';
+ return `<button class="card spell skillcard ${sel?'sel':''} ${ready||sel?'':'cant'}" data-a="skillCard"><span class="cost">★</span><span class="nm">${h.n}·${k.n}</span><span class="art">${ico('⭐')}</span><span class="tagl"><b>武将技</b></span><span class="abt sp">${k.d}。${skLimit(k)}。</span><span class="price">${why}</span></button>`}
 function skillLabel(B){const h=curHero();if(!h)return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;
  const left=k.uses?`剩 ${k.uses-st.used} 次`:'';const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':'';
  return `<button class="mini skillbtn" data-a="useSkill" ${skillReady(B)&&!busy?'':'disabled'} style="width:100%;margin-top:6px">★ ${h.n}·${k.n}${why?`（${why}）`:left?`（${left}）`:''}</button><span class="small mute">${k.d}。${skLimit(k)}。</span>`}
@@ -554,7 +563,7 @@ function useSkillOn(i,t){const B=S.battle;const cid=B.hand[i];const h=curHero();
  const T=t==='cmd'?B.cmd:(t===null||t===undefined)?null:(k.tgt==='enemy'?B.e[t]:k.tgt==='ecell'?null:B.p[t]);
  B.hand.splice(i,1);B.selCard=null;skUncard();sfx('spell');k.fx(T,t);
  const st=B.sk;st.used++;st.turn=B.turn;st.cd=k.cd?k.cd+1:0;
- castFxSkill(h,k);log(`英雄技能「${k.n}」：${h.n}${T&&T.n?`对 ${T.n} 出手`:'出手'}，${k.d}。`);cleanup();render()}
+ castFxSkill(h,k);log(`武将技「${k.n}」：${h.n}${T&&T.n?`对 ${T.n} 出手`:'出手'}，${k.d}。`);cleanup();render()}
 function castFxSkill(h,k){try{castBanner(S.battle,'★',`${h.n}发动「${k.n}」`)}catch(e){}}
 
 const MAGE=[];
@@ -1174,7 +1183,7 @@ G.render=render;
 function fitField(){const f=app.querySelector('.field'),z=f&&f.querySelector('.fz');if(!z)return;z.style.zoom='';const cs=getComputedStyle(f);const avail=f.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);const need=z.offsetHeight;const r=need>avail&&avail>0?Math.floor(avail/need*1000)/1000:1;if(r<1)z.style.zoom=String(Math.max(0.4,r));f.style.overflowY=r<0.4?'auto':'' /* only on very short screens, e.g. a phone held sideways */}
 addEventListener('resize',()=>{if(S&&S.screen==='battle')fitField()});
 const muteBtn=()=>`<span class="mutebtn row"><button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v5.1.5','不需要目标的法术，施放按钮移到手牌上方'],['v5.1.4','游戏里不再写“你的英雄”，改成直接写你选的英雄名字，比如马超；剧情对话里“你”也显示为英雄名字'],['v5.1.3','大型单位（远古红龙、天使等）也可以放在后排，占后排相邻两格'],['v5.1.2','游戏改名为“三国&沙场”（Sanguo & Shachang）'],['v5.1.1','去掉“本回合之后上场的兵种”这类逼你按顺序出牌的效果：火球术改为本回合所有兵种攻击附带燃烧；急行军改为下回合多 1 点能量'],['v5.1.0','每族三位英雄，每章开始时选一位。英雄技能不占手牌：总有一个小效果，目标身上带有这位英雄擅长的两三种状态时打出大效果；也有通用型英雄，比如曹操抽牌、袁绍加能量；每位英雄的使用限制不同，有的每场限次，有的要冷却。精灵族主公改为公孙瓒，部将赵云、严纲'],['v5.0.0','改为魔法三国背景：六族主公（刘备、曹操、袁绍、孙坚、公孙瓒、马腾）逐鹿魔法大陆；三章主线改为黄巾之乱、十常侍之乱、讨伐董卓；每场战斗用三国地名命名，敌方首领都是三国人物。旧版存档不通用'],['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是祝融夫人。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
+const CHANGELOG=[['v5.1.6','武将技改成手牌最前面的一张常驻卡'],['v5.1.5','不需要目标的法术，施放按钮移到手牌上方'],['v5.1.4','游戏里不再写“你的英雄”，改成直接写你选的英雄名字，比如马超；剧情对话里“你”也显示为英雄名字'],['v5.1.3','大型单位（远古红龙、天使等）也可以放在后排，占后排相邻两格'],['v5.1.2','游戏改名为“三国&沙场”（Sanguo & Shachang）'],['v5.1.1','去掉“本回合之后上场的兵种”这类逼你按顺序出牌的效果：火球术改为本回合所有兵种攻击附带燃烧；急行军改为下回合多 1 点能量'],['v5.1.0','每族三位英雄，每章开始时选一位。英雄技能不占手牌：总有一个小效果，目标身上带有这位英雄擅长的两三种状态时打出大效果；也有通用型英雄，比如曹操抽牌、袁绍加能量；每位英雄的使用限制不同，有的每场限次，有的要冷却。精灵族主公改为公孙瓒，部将赵云、严纲'],['v5.0.0','改为魔法三国背景：六族主公（刘备、曹操、袁绍、孙坚、公孙瓒、马腾）逐鹿魔法大陆；三章主线改为黄巾之乱、十常侍之乱、讨伐董卓；每场战斗用三国地名命名，敌方首领都是三国人物。旧版存档不通用'],['v4.46.3','第一章难度曲线调整：山口守军、兽人斥候、荒坟、亡者军团变容易一些；哥布林营地、女妖巢穴、巨魔桥头多一到两个敌人'],['v4.46.2','法印加强：除了让你施加的减益多层，你的法术每次伤害也多等于法印的点数（群体法术对每个目标都生效）'],['v4.46.1','献祭改到回合结束弃牌时：点“结束回合”会提示你从要弃掉的手牌里选一张献祭'],['v4.46.0','英雄和敌方首领都会反击：近战单位攻击英雄或首领后，受到 4 点反击伤害（第二章 5，第三章 6），远程不会被反击；我方远程兵生命降低约三分之一；献祭的军魂、法印从下回合开始生效'],['v4.45.0','每场战斗的敌方首领都有自己的名字'],['v4.44.0','按统一的强度模型重新平衡法术：群体法术至少 2 费；魔法箭 2 费 7 伤害、冰锥 2 费 7 伤害、火球 3 费 7 伤害 2 层燃烧、龙息 3 费；祝福改为 2 费并附带 1 层护盾；照明弹附带破甲；瘴气 ×2 后中毒减半；盾击打完护盾减半；战吼附带鼓舞；暴风雪 2 层冰冻 2 伤害；天灾 4 费；碎冰每层 4。民兵、骷髅兵攻击 3，精灵弓手攻击 2，毒蛇施加 3 层中毒'],['v4.43.1','碎冰加强：每层冰冻 5 点伤害；冻僵的目标伤害翻倍（冻僵且有 3 层冰冻的目标受 30 点）；也能打冰冻的敌方首领'],['v4.43.0','所有 2 费及以上的法术费用 -1；单体法术再加强：魔法箭 9、冰锥 8、火球 12、审判基础 8、灵魂收割 ×3、引爆 ×4，碎甲术、衰败诅咒、毒火瓶各多 1 层，荆棘缠绕上限 +15'],['v4.42.1','1 费兵生命再降：大多只有 2 点生命（矮人战士 4 点），挨一下就倒，不能靠它们站场；佣兵攻击回到 3'],['v4.42.0','最弱的一批兵种（各派系的基础兵、猎犬、佣兵、毒蛇、鼓手、侍僧）降到 1 费，属性相应下调。首回合 3 点能量不再剩下 1 点用不掉'],['v4.41.2','审判的加成上限提高到 30，代价是之后所有友军的护盾、格挡、力量减半，鼓舞消失。'],['v4.41.1','献祭递减改为 +2、+1、+1；不死鸟之羽提前到第一个任务“拜访村长”就给。'],['v4.41.0','不再鼓励只堆兵、只叠护盾的打法：第一章多数敌方首领坚韧 +1（低攻击的兵很难直接打动，要靠燃烧、中毒、破甲等状态）；新增敌方法术“破阵”清掉你所有护盾和格挡；箭雨伤害 2 → 4。'],['v4.40.0','龙巢改为少而贵：龙更贵更强，起始牌组换成龙翼扇击和龙吼两种前期防守法术；同类献祭效果递减；单位护盾最多 8 层；费用 3 以上的敌方单位攻击 +1；魔王的战嚎推后，决战时村长每回合多给 2 点能量；血誓不再给力量；冰封大地会冰冻前排敌人；修正“undefined点燃”记录。'],['v4.39.0','冰冻本身不再跳过行动，只是叠层；叠到 3 层时冻僵，跳过下一次攻击或施法并消耗 3 层冰冻。'],['v4.38.0','冰冻改为可叠加（最多 3 层）、不随回合消失：每次该攻击或施法时跳过并消耗 1 层，可以跨回合积累；碎冰按冰冻层数造成伤害。'],['v4.37.1','冰冻敌方首领有用了：首领被冰冻时跳过下一次施法。'],['v4.37.0','第一章的“保卫村庄”任务奖励不死鸟之羽：战败时复活一次，用过就化为灰烬。'],['v4.36.0','新增四张一次改变多格地形的法术：沼泽术、洪流、余烬之地（目标格和相邻格），冰封大地（敌方整排前排）。'],['v4.35.2','开战前点“先不打”，英雄会退回到最近的控制区以外。'],['v4.35.1','盾击、荆棘绽放、横扫在对面战线空着时改打敌方首领。'],['v4.35.0','敌方首领施法时战场上会弹出法术名并让首领发光；更新日志按钮；刚上场的敌人不再显示错误的攻击预告；法术专精的代价改为不能献祭兵种牌。'],['v4.34.0','多张高级组合兵种获得冲锋；献祭不再给能量，每场最多 3 次，献祭兵种还是法术成为不可逆的取舍。'],['v4.32.1','击败第二章魔王获得沙暴巨灵（攻击 15、生命 45、溅射）；敌人优先站在中间的战线。'],['v4.31.1','后排近战：第一回合不动，第二回合走上前排，第三回合开始攻击（敌我双方都一样）。'],['v4.31.0','单体法术全面加强，跟上翻倍后的单位生命。'],['v4.30.0','击败第一章魔王获得觉醒的石巨人（攻击 10、生命 50），会带入下一章。'],['v4.29.1','这回合不能行动的单位标 💤。'],['v4.29.0','大部分强大的敌方近战单位先在后排登场，给你多一回合准备。'],['v4.28.3','手机横屏也能看到整个战场。'],['v4.28.2','野怪控制区只显示斜线，不再有外框。'],['v4.28.1','点战场上的格子可以查看地形效果。'],['v4.28.0','敌方单位上场后也要等一回合才攻击（冲锋除外）；修复狗头人和大型单位重叠。'],['v4.27.0','每场战斗前用卡牌界面展示盟友的牌和你的牌组。'],['v4.26.1','城里可以只治疗 1 点生命。'],['v4.26.0','盟友牌分布在多条路线上，很少重复。'],['v4.25.0','每种战术都同时配合两到三条路线。'],['v4.24.0','中高级建筑降价，顶级建筑 1300 → 800。'],['v4.23.3','炮灰改名为狗头人；新卡配图标。'],['v4.23.2','调度改为 0 费。'],['v4.23.1','调度会再触发一次被调度单位的上场效果。'],['v4.23.0','每条路线都有靠场上条件触发的范围伤害牌：碎冰、齐射、瘴气、厄运、盾击、荆棘绽放、横扫、电火花。'],['v4.22.0','盟友牌大幅增加；没用完的能量默认作废，只有带"储能"的兵种在场时才留一半。'],['v4.21.0','每场战斗有一回合敌人会召来一大群狗头人。'],['v4.20.0','双方用同一套能量规则：每回合 3 加上场上单位的 ⚡；双方单位都更耐打；英雄能量不再成长；战术代价不再扣英雄生命。'],['v4.19.0','能量产出成为兵种的基本属性（⚡）。'],['v4.18.0','能量在战斗中逐步增长。'],['v4.17.0','首战改为被地形围住、与黑暗领主先锋的决战，盟友是祝融夫人。'],['v4.16.0','各阵营之间通过状态和属性形成路线配合。'],['v4.15.0','盟友牌与战前对话、牌库查看、第一章敌人改为固定出牌顺序。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const has=!!load(true);
@@ -1727,7 +1736,7 @@ function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
  const slot=(u,i,e)=>{const t=e?tg.eSlots?.[i]:tg.pSlots?.[i];const ik=(e?'e':'p')+i;const sf=sfAt(e?'e':'p',i),sf2=u&&u.wide?sfAt(e?'e':'p',i+1):null;const sfb=[sf,sf2].filter(Boolean).map(f=>`<span class="sfb sfb-${f.k}">${SURF[f.k].ch}${SURF[f.k].n}${f.k==='fire'?f.t:''}</span>`).join('');return `<div class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''} ${sf?'sf-'+sf.k:''}" ${u&&u.wide?'style="grid-column:span 2"':''} ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:(u||sf)?`data-a="insp" data-i="${ik}" role="button" tabindex="0"`:''}>${crHTML(u,e)||`<span class="small" style="opacity:.6">${RW(i)?'后排':'前排'} ${LN(i)+1}</span>${e&&seerPlan&&seerPlan[i]&&!isSpellItem(seerPlan[i])?`<span class="intent sm">下回合上场：${seerPlan[i].n}</span>`:''}`}${sfb}</div>`};
  const seerPlan=B.nextPlan||{};
- const hand=B.hand.map((c,i)=>{const k=costOf(i);return cardHTML(c,{a:'card',i,cost:k,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':''),extra:k!==CARDS[c].cost?`<span class="price">本回合费用 ${k}</span>`:''})}).join('');
+ const hand=skillCardHTML(B)+B.hand.map((c,i)=>{if(isSkill(c))return '';const k=costOf(i);return cardHTML(c,{a:'card',i,cost:k,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':''),extra:k!==CARDS[c].cost?`<span class="price">本回合费用 ${k}</span>`:''})}).join('');
  const tac=B.tactic?'':`<div class="tacpick"><b>选择本场战术（选定后整场不能更改）</b><span class="small">先看看下面的起手牌再决定。</span><div class="blds">${B.tacOpts.map(t=>`<button class="box" data-a="tactic" data-i="${t}" style="text-align:left"><b>${TACTICS[t].n}</b><span class="small">${TACTICS[t].d}</span></button>`).join('')}</div></div>`;
  const burnLim=(B.tactic==='pyre'?2:1)+(hasR('mirror')?1:0);const canBurn=B.tactic!=='holy'&&B.burns<burnLim&&burnLeft(B)>0&&!(B.tactic==='arcane'&&B.selCard!==null&&B.hand[B.selCard]&&CARDS[B.hand[B.selCard]].t==='unit');
  const res=B.reserve.map(u=>`<span class="em" title="${u.n}">${ico(u.ch)}</span>`).join('');const nsp=(B.nextSpells||[]).map(x=>`<br><b>下回合施法：${ESP[x.it.esp].n}</b>（${ESP[x.it.esp].d}${x.tgt?`，目标是你的 ${esc(x.tgt.n)}`:''}）`).join('');
@@ -1754,7 +1763,6 @@ function battleHTML(){
  <div class="side">${B.etac?`<div class="etac eside"><b>敌方战术：${ETAC[B.etac].n}</b><br>${ETAC[B.etac].d}<br><b>弱点</b>：${ETAC[B.etac].weak}</div>`:''}<div class="box"><div class="row" style="justify-content:space-between"><span>能量 <b>${B.en}</b></span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button>${B.tactic!=='holy'?` · 献祭剩 ${burnLeft(B)} 次`:''}</span></div>
   <p class="small" style="margin:6px 0 0">${B.tactic?`<b>战术：${TACTICS[B.tactic].n}</b>，${TACTICS[B.tactic].d}<br>`:''}${B.sigNext&&(B.sigNext.unit||B.sigNext.spell)?`下回合生效：${B.sigNext.unit?`军魂 +${B.sigNext.unit} `:''}${B.sigNext.spell?`法印 +${B.sigNext.spell}`:''}<br>`:''}${B.sig.unit||B.sig.spell?`<b>军魂 ${B.sig.unit}</b>（新上场兵种力量 +${B.sig.unit}）· <b>法印 ${B.sig.spell}</b>（法术伤害 +${B.sig.spell}，你施加的减益 +${B.sig.spell} 层）<br>`:''}${(()=>{const p=energyParts(B),inc=energyIncome(B);return `下回合能量：3 + 场上单位的 ⚡ ${p.field}${inc<p.base+p.field?`（最多 ${p.cap}）`:''} = ${inc}${canStore(B)&&B.en>1?`，储能留存 ${Math.min(CARRY_MAX,Math.floor(B.en/2))}`:''}${B.allyEn?`，盟友 ${B.allyEn}`:''}。<br>敌方下回合能量 ${B.eNextEn||0}（3 + 敌方单位的 ⚡${B.ecarry?` + 留存 ${B.ecarry}`:''}${B.etac==='reinforce'?' + 增援 2':''}）。<br>`})()}牌组 ${S.deck.length} 张${(B.allyCards||[]).length?`＋盟友 ${B.allyCards.length} 张`:''}，牌库剩 ${B.draw.length} 张，下回合抽 ${drawN()} 张。下次洗牌疲惫伤害 ${4*(B.fat+1)*(B.fat+1)}。</p>
   <p class="small mute" style="margin:6px 0 0">${FAC().trait}${(S.relics||[]).length?`<br>宝物：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}`:''}</p>
-  ${skillLabel(B)}
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over||!B.tactic?'disabled':''}>结束回合</button></div>
   <div class="log">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
 }
@@ -2221,6 +2229,7 @@ const ACT={
  insp(el){const B=S.battle;if(!B)return;const k=el.dataset.i;B.insp=B.insp===k||!k?null:k;render()},
  endTurn(){const B=S.battle;if(!B||busy||B.over||!B.tactic)return;dropSkillCards(B);if(sacOpen(B)){B.sacPick=null;modal=sacHTML;render();return}endTurn()},retreat,
  burn(){burn()},
+ skillCard(){const B=S.battle;if(!B||busy)return;if(B.selCard!==null&&isSkill(B.hand[B.selCard])){dropSkillCards(B);render();return}if(!skillReady(B)){const st=B.sk||{};toast(st.cd>0?'武将技还在冷却。':'武将技现在不能用。');return}if(B.selCard!==null){B.selCard=null;B.burnOnly=false}ACT.useSkill()},
  useSkill(){const B=S.battle;if(!B||busy||!skillReady(B))return;dropSkillCards(B);const h=curHero();skCard(h);B.hand.push('sk:'+h.id);const i=B.hand.length-1;if(h.sk.tgt==='none'){useSkillOn(i,null);return}if(h.sk.tgt==='allyUnit'&&!B.p.some(x=>x)){B.hand.pop();toast('场上没有友军单位。');render();return}B.selCard=i;B.burnOnly=false;render()},
  sacPick(el){const B=S.battle;B.sacPick=+el.dataset.i;render()},
  sacDo(){const B=S.battle;if(B.sacPick==null)return;B.selCard=B.sacPick;B.burnArm=true;B.sacPick=null;burn();if(sacOpen(B)){render();return}modal=null;endTurn()},

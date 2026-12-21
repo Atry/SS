@@ -259,3 +259,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 /* The cast button for no-target spells sits right above the hand, next to the selected card. */
 .castbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
 .castbar .cast{min-height:44px;padding:8px 18px;font-size:16px}
+/* Hero skill card: a permanent card at the front of the hand. */
+.card.skillcard{border-color:#c9a227;background:linear-gradient(160deg,#fff4c8,#f0d98a)}
+.card.skillcard .cost{background:#a8841a}
+.card.skillcard.cant{opacity:.55}
