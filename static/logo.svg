@@ -7,24 +7,24 @@
   <g clip-path="url(#round)">
   <rect width="512" height="512" fill="url(#bg)"/>
   <!-- sand table: 4 rows by 5 lanes, a red line between the two sides -->
-  <polygon points="46,214 256,126 466,214 256,302" fill="#6e4a22"/>
-  <polygon points="46,200 256,112 466,200 256,288" fill="url(#sand)" stroke="#6e4a22" stroke-width="5" stroke-linejoin="round"/>
-  <g stroke="#8a5f2e" stroke-width="4" stroke-linecap="round">
-<line x1="88.0" y1="217.6" x2="298.0" y2="129.6"/>
-<line x1="130.0" y1="235.2" x2="340.0" y2="147.2"/>
-<line x1="172.0" y1="252.8" x2="382.0" y2="164.8"/>
-<line x1="214.0" y1="270.4" x2="424.0" y2="182.4"/>
-<line x1="98.5" y1="178.0" x2="308.5" y2="266.0"/>
-<line x1="151.0" y1="156.0" x2="361.0" y2="244.0"/>
-<line x1="203.5" y1="134.0" x2="413.5" y2="222.0"/>
+  <polygon points="14,202 256,62 498,202 256,342" fill="#6e4a22"/>
+  <polygon points="14,186 256,46 498,186 256,326" fill="url(#sand)" stroke="#6e4a22" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="#8a5f2e" stroke-width="5" stroke-linecap="round">
+<line x1="62.4" y1="214.0" x2="304.4" y2="74.0"/>
+<line x1="110.8" y1="242.0" x2="352.8" y2="102.0"/>
+<line x1="159.2" y1="270.0" x2="401.2" y2="130.0"/>
+<line x1="207.6" y1="298.0" x2="449.6" y2="158.0"/>
+<line x1="74.5" y1="151.0" x2="316.5" y2="291.0"/>
+<line x1="135.0" y1="116.0" x2="377.0" y2="256.0"/>
+<line x1="195.5" y1="81.0" x2="437.5" y2="221.0"/>
   </g>
-  <line x1="151.0" y1="156.0" x2="361.0" y2="244.0" stroke="#b3261e" stroke-width="6" stroke-linecap="round"/>
+  <line x1="135.0" y1="116.0" x2="377.0" y2="256.0" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/>
   <!-- a hand of cards; background shows the type as in the game (unit parchment, spell violet) -->
-  <g transform="translate(256 600)">
-<rect x="-52" y="-255" width="104" height="156" rx="14" fill="#f3e6c4" stroke="#2a1a0c" stroke-width="5" transform="rotate(-21)"/>
-<rect x="-52" y="-255" width="104" height="156" rx="14" fill="#b89ae6" stroke="#2a1a0c" stroke-width="5" transform="rotate(-7)"/>
-<rect x="-52" y="-255" width="104" height="156" rx="14" fill="#f3e6c4" stroke="#2a1a0c" stroke-width="5" transform="rotate(7)"/>
-<rect x="-52" y="-255" width="104" height="156" rx="14" fill="#b89ae6" stroke="#2a1a0c" stroke-width="5" transform="rotate(21)"/>
+  <g transform="translate(256 638)">
+<rect x="-56" y="-262" width="112" height="168" rx="15" fill="#f3e6c4" stroke="#2a1a0c" stroke-width="5" transform="rotate(-21)"/>
+<rect x="-56" y="-262" width="112" height="168" rx="15" fill="#b89ae6" stroke="#2a1a0c" stroke-width="5" transform="rotate(-7)"/>
+<rect x="-56" y="-262" width="112" height="168" rx="15" fill="#f3e6c4" stroke="#2a1a0c" stroke-width="5" transform="rotate(7)"/>
+<rect x="-56" y="-262" width="112" height="168" rx="15" fill="#b89ae6" stroke="#2a1a0c" stroke-width="5" transform="rotate(21)"/>
   </g>
   </g>
 </svg>
