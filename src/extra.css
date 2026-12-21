@@ -370,3 +370,4 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card.spell .sym .tr{border-color:#3b2070}
 .castfx .ic{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fdf6e3;font-size:26px}
 @media(max-width:860px){.castfx .ic{width:30px;height:30px;font-size:18px}}
+.drvtxt{background:#fdf6e3;color:#2a1c08;border-radius:6px;padding:2px 8px}
