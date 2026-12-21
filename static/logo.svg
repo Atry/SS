@@ -16,7 +16,7 @@
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
   <rect x="20" y="20" width="472" height="472" rx="80" fill="none" stroke="#c9a45c" stroke-width="6"/>
   <!-- sand table: an isometric board with five lanes -->
-  <g transform="translate(256 335)">
+  <g transform="translate(256 365)">
     <polygon points="-200,0 0,-90 200,0 0,90" fill="url(#sand)" stroke="#7a5426" stroke-width="5"/>
     <g stroke="#8a6030" stroke-width="3" opacity="0.8">
       <line x1="-120" y1="-36" x2="80" y2="54"/>
@@ -29,7 +29,7 @@
     <polygon points="70,-24 96,-64 122,-24" fill="#5a3d22"/>
   </g>
   <!-- three cards fanned above the board -->
-  <g transform="translate(256 232)">
+  <g transform="translate(256 262)">
     <g transform="translate(-48 6) rotate(-20)"><rect x="-55" y="-170" width="110" height="160" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/><circle cx="-14" cy="-120" r="18" fill="#2f6b4a"/></g>
     <g transform="translate(48 6) rotate(20)"><rect x="-55" y="-170" width="110" height="160" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/><circle cx="14" cy="-120" r="18" fill="#2b4f8a"/></g>
     <g><rect x="-58" y="-185" width="116" height="168" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/>
@@ -42,10 +42,9 @@
     </g>
   </g>
   <!-- red seal in the corner -->
-  <g transform="translate(400 86) rotate(8)">
+  <g transform="translate(404 108) rotate(8)">
     <rect x="-46" y="-46" width="92" height="92" rx="10" fill="#b3261e"/>
     <rect x="-38" y="-38" width="76" height="76" rx="6" fill="none" stroke="#f5e6c8" stroke-width="3"/>
-    <text x="0" y="16" text-anchor="middle" font-size="48" font-family="'Noto Serif CJK SC','Source Han Serif SC','Songti SC','SimSun','WenQuanYi Zen Hei',serif" font-weight="700" fill="#f5e6c8">沙</text>
+    <path d="M0 -24 L22 0 L0 24 L-22 0 Z" fill="none" stroke="#f5e6c8" stroke-width="5"/><circle r="6" fill="#f5e6c8"/>
   </g>
-  <text x="256" y="466" text-anchor="middle" font-size="46" font-family="'Noto Serif CJK SC','Source Han Serif SC','Songti SC','SimSun','WenQuanYi Zen Hei',serif" font-weight="700" fill="#e8c98a" letter-spacing="6">三国与沙盘</text>
 </svg>
