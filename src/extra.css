@@ -323,12 +323,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#222}
 .slot-n .small{color:#e6dccb!important}
 
-/* Card frame colour shows rarity; the title bar shows the card type (unit: dark plaque, spell: scroll). */
-.card.spell{background:linear-gradient(#fbf4e2,#eadbb8)}
-.card.rC{border:3px solid #a8a29a}
-.card.rR{border:3px solid #2f7bd6}
-.card.rE{border:3px solid #9b4dd6;box-shadow:0 0 6px #9b4dd688}
-.card.rL{border:3px solid #e08a1c;box-shadow:0 0 8px #e08a1caa}
-.card.unit .nm{background:#4a3420;color:#fbf4e2;border-radius:3px;margin:2px -2px 0;padding:2px 3px}
-.card.spell .nm{background:#efe0bb;color:#2a1d10;border:1.5px solid #6a4a26;border-radius:14px/50%;margin:2px 2px 0;padding:1px 6px;box-shadow:inset 4px 0 0 #d8c08e,inset -4px 0 0 #d8c08e}
-.card.unit .nm .rar.rR{color:#8cc0ff}.card.unit .nm .rar.rE{color:#d6a8ff}.card.unit .nm .rar.rL{color:#ffc766}
+/* Card background shows the card type (units parchment, spells violet); the gem at the top right shows rarity. */
+.card .gem{position:absolute;right:-5px;top:-5px;width:16px;height:16px;transform:rotate(45deg);border:2px solid #2a1d10;border-radius:3px;z-index:3}
+.card .gem.gC{background:#f2efe8}.card .gem.gR{background:#2f7bd6}.card .gem.gE{background:#9b4dd6}.card .gem.gL{background:#e08a1c;box-shadow:0 0 6px #e08a1c}
+.card .allytag{right:16px}
