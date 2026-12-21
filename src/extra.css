@@ -387,3 +387,11 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .chip.g{border-color:#2f6a2a}.chip.b{border-color:#8e2a20}
 .slot .sfb{background:#fdf6e3;color:#2a1c08;border:1px solid #5a4126}
 .cr .kw .zg{font-size:11px}
+/* Tap dialogs: the full card, or the full unit / ground view, until closed. */
+.cardmodal{display:flex;justify-content:center}
+.cardmodal .tipcard{width:260px;min-height:0;cursor:default}
+.cardmodal .tipcard .sym{display:none}
+.fieldmodal .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:10px 12px;max-width:420px}
+.card .sym .sr.enter,.zenter{background:#9fd0f055;border:1.5px solid #2a6ab0;border-radius:6px}
+.card .sym .sr.enter{padding:0 3px}
+.zenter{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
