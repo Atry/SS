@@ -311,3 +311,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .proj-fire{background:linear-gradient(90deg,transparent,#ff7a1a 40%,#fff2a0 90%);box-shadow:0 0 10px #ff7a1a;height:7px}
 .proj-ice{background:linear-gradient(90deg,transparent,#7fd4ff 40%,#fff 90%);box-shadow:0 0 10px #7fd4ff;height:6px}
 .proj-elec{background:linear-gradient(90deg,transparent,#b07cff 40%,#fff 90%);box-shadow:0 0 10px #d1b3ff;height:6px}
+/* Spoken-name banners sit above every other layer and wrap when long */
+.combobanner,.castfx{position:fixed!important;z-index:1000!important;white-space:normal!important;max-width:min(92vw,760px);text-align:center;line-height:1.25;box-sizing:border-box}
+.combobanner{top:46%!important}
+.castfx{top:34%!important}
