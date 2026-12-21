@@ -323,10 +323,4 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#222}
 .slot-n .small{color:#e6dccb!important}
 
-/* Card background shows the card type (units parchment, spells violet); the gem at the top right shows rarity. */
-.card .gem{position:absolute;right:-6px;top:-6px;width:22px;height:22px;transform:rotate(45deg);border:2px solid #2a1d10;border-radius:4px;z-index:3;display:grid;place-items:center}
-.card .gem i{transform:rotate(-45deg);font-style:normal;font-weight:900;font-size:12px;line-height:1;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
-.card .gem.gC i{color:#2a1d10;text-shadow:none}
-.bmain>.hand .card .gem{width:14px;height:14px;right:-4px;top:-4px}.bmain>.hand .card .gem i{display:none}
-.card .gem.gC{background:#f2efe8}.card .gem.gR{background:#2f7bd6}.card .gem.gE{background:#9b4dd6}.card .gem.gL{background:#e08a1c;box-shadow:0 0 6px #e08a1c}
-.card .allytag{right:20px}
+.card .allytag{right:6px}
