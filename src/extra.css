@@ -296,3 +296,8 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .field{position:relative}
 .combobanner{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-size:22px;font-weight:900;color:#fff4c2;padding:6px 18px;border-radius:14px;background:linear-gradient(90deg,#6a1b9ae8,#c62828e8,#ef6c00e8);box-shadow:0 0 18px 4px #ffb30088;white-space:nowrap;text-shadow:0 1px 2px #000;animation:combob 2.2s ease-out forwards}
 @keyframes combob{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
+/* Conditional discount: card shows it is cheaper now; qualifying targets glow */
+.price.disc{background:#1b5e20;color:#e8ffe8;font-weight:800;border-radius:6px;padding:0 4px}
+.cr.discnow .cost{background:#2e7d32!important;color:#fff!important;box-shadow:0 0 0 2px #a5d6a7,0 0 10px #66bb6a}
+.cr.discnow{box-shadow:0 0 0 2px #66bb6a,0 0 12px #66bb6a88}
+.slot.rfok{box-shadow:0 0 0 3px #66bb6a,0 0 16px #66bb6a;border-color:#66bb6a!important}
