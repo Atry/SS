@@ -439,3 +439,10 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* combos that cannot trigger on the current board are greyed out */
 .rxoff{color:#8a8a8a!important;opacity:.75}
 .rxoff b{color:inherit!important}
+/* scorecards after a battle and a chapter */
+.scorecard{margin:8px 0;text-align:left}
+.sctab{border-collapse:collapse;width:100%;margin:4px 0}
+.sctab th,.sctab td{padding:3px 8px;border-bottom:1px solid rgba(120,90,40,.25);text-align:left;font-weight:normal}
+.sctab th{color:inherit;opacity:.8;white-space:nowrap}
+.sctab tr.grade td,.sctab tr.grade th{font-size:1.1em;border-bottom:none}
+.scstats{margin-top:6px;line-height:1.6}

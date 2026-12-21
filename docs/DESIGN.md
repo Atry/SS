@@ -149,3 +149,8 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 ## Status stacking rule
 - A status that stacks must say what each layer does ("每层使……"). A status whose description does not say "每层" does not stack: it is either present or absent (or, for timed statuses, has a duration).
 - Splash (溅射), holy (圣佑) and awake (觉醒) do not stack. Splash always hits the targets on both sides for half of the attack (rounded up); with rage (横扫千军) it deals full damage.
+
+## Auto battle and scorecards
+- Auto battle plays with the simple simulation bot: it never uses the hero skill and never sacrifices, so it is weaker than a thoughtful player.
+- After every win and at the end of each chapter a scorecard is shown. The grade depends only on the number of turns used to win, compared with par, like golf strokes. Par is the median number of turns the auto battle needs to win the same fight from the same starting state.
+- Everything else on the scorecard (hero HP lost, damage dealt, biggest hit, enemies defeated, units lost, cards played, combos triggered) is statistics only.
