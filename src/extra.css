@@ -324,3 +324,31 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .slot-n .small{color:#e6dccb!important}
 
 .card .allytag{right:6px}
+/* Symbol language: compact (hand) cards show glyphs instead of text. */
+.card .tico,.card .sym{display:none}
+.card .sym{flex-direction:column;gap:2px;align-items:center;margin:2px 0}
+.card .sym .sr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px 2px;line-height:1.1}
+.card .sym i{font-style:normal}
+.card .sym .st{display:inline-flex;align-items:center;font-size:13px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;padding:0 1px;border-radius:5px;color:#2a1c08}
+.card .sym .st b{font-size:10px;font-family:sans-serif;font-weight:700;margin-left:1px;color:#2a1c08}
+.card .sym .tr{background:#3b2a10;border-radius:50%;width:18px;height:18px;justify-content:center;font-size:11px}
+.card .sym .tg{border:1.5px solid #4a3a1a55;padding:0 2px}
+.card .sym .tg.en{border-color:#b0302a}
+.card .sym .tg.al{border-color:#2a5ab0}
+.card .sym .sc{font-size:10px;margin-left:1px}
+.card .sym .cd{border:1.5px dashed #4a3a1a}
+.card .sym .cd.en{border-color:#b0302a}
+.card .sym .cd.me{border-color:#c08a10}
+.card .sym .cd.al{border-color:#2a5ab0}
+.card .sym .pl{font-size:12px;font-weight:700}
+.card .sym .sa{font-size:11px;color:#3b2a10;font-weight:700}
+.card .sym .kwg{background:#5a412620}
+.card.spell .sym .tr{background:#3b2070}
+.bmain>.hand .card .sym{display:flex}
+@media(min-width:861px){.bmain>.hand .card{width:100px}}
+.bmain>.hand .skillcard .price{display:none}
+.bmain>.hand .card .tico{display:inline;margin-right:2px}
+.bmain>.hand .card .art,.bmain>.hand .card .kw{display:none}
+.symleg summary{cursor:pointer}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:13px}
+.symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
