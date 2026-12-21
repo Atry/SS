@@ -50,5 +50,18 @@ page = f'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta n
 <p>每个存档互不兼容的版本放在各自的路径下，旧存档请在对应版本里继续：</p><ul><li><a href="./{line}/">{html.escape(line)}</a>（最新，当前为 {html.escape(cur)}）</li>{items}</ul></body></html>
 '''
 open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(page)
+# Every game page imports saves handed over in the URL fragment (#import=<json>) by the old claude.ai artifacts,
+# which now redirect here. Keys already present are kept; a slot list is merged by slot id.
+IMPORTER = """<script>(function(){try{var h=location.hash;if(h.indexOf('#import=')!==0)return;var d=JSON.parse(decodeURIComponent(h.slice(8)));var n=0;
+for(var k in d){var v=d[k];var cur=localStorage.getItem(k);if(cur===null){localStorage.setItem(k,v);n++;continue}
+if(/-slots$/.test(k)){try{var a=JSON.parse(cur),b=JSON.parse(v),ids={};a.forEach(function(x){ids[x.id]=1});b.forEach(function(x){if(!ids[x.id]){a.push(x);n++}});localStorage.setItem(k,JSON.stringify(a))}catch(e){}}}
+history.replaceState(null,'',location.pathname+location.search);if(n)sessionStorage.setItem('ss-imported',String(n))}catch(e){}})();</script>"""
+for d in os.listdir(SITE):
+    f = os.path.join(SITE, d, 'index.html')
+    if d.startswith('v') and os.path.exists(f):
+        t = open(f, encoding='utf-8').read()
+        if 'ss-imported' not in t:
+            t = t.replace('<head>', '<head>' + IMPORTER, 1)
+            open(f, 'w', encoding='utf-8').write(t)
 open(os.path.join(SITE, '.nojekyll'), 'w').close()
 print('site/: current', cur, 'at', line, '; frozen:', ', '.join(lines))
