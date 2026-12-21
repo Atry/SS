@@ -77,7 +77,7 @@ const EF={militia:1,nskel:1,ngob:1.5,dwarfw:2,elfarch:1.5,drummer:2*ST.insp,acol
 const out=[];
 for(const l of src.split('\n')){
  const m=l.match(/defC\('([a-z0-9]+)','([A-Z])',\{(.*)$/);if(!m)continue;const [,id,r,body]=m;
- const g=k=>{const x=body.match(new RegExp('\\b'+k+':(\\d+)'));return x?+x[1]:0};
+ const g=k=>{const x=body.match(new RegExp('\\b'+k+':(-?\\d+)'));return x?+x[1]:0};
  const t=(body.match(/t:'(\w+)'/)||[])[1];if(t!=='unit'&&t!=='spell')continue;
  const isSpell=t==='spell',base=g('cost');
  const cost=isSpell&&base>=1?base:base+1;   // mirrors defC
