@@ -7,6 +7,8 @@ const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'h
 const W=dom.window,d=W.document,G=W.GAME;G.fast=true;
 G.rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 if(process.argv[4]){const st=JSON.parse(fs.readFileSync(process.argv[4],'utf8'));st.relics=(st.relics||[]).filter(k=>k!=='phoenix');if(!st.relics.includes('seer'))st.relics.push('seer');st.lives=0;st.chStart=JSON.stringify(st);G.load(st)}
+// BOSSHP=0.55 starts a boss battle at that share of its health, to test the second half of a fight.
+if(process.env.BOSSHP)setInterval(()=>{const S=G.state();const B=S&&S.battle;if(B&&B.boss&&!B._testHp){B._testHp=1;B.cmd.hp=Math.round(B.cmd.max*+process.env.BOSSHP)}},20);
 const errors=[];W.addEventListener('error',e=>errors.push(String(e.message)));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function idle(){for(let i=0;i<400&&G.isBusy();i++)await wait(2);await wait(5)}
