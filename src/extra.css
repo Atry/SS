@@ -401,3 +401,13 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .modal{z-index:200}
 .modal .box:has(> .cardmodal),.modal .box:has(> .fieldmodal){width:auto;max-width:min(460px,94vw);margin-left:auto;margin-right:auto}
 .fieldmodal{display:flex;justify-content:center}
+
+/* Timing frames: one colour per timing, the same in symbol rows and in sentences. */
+.card .sym .sr.atk,.zatk{background:#f2a09a44;border:1.5px solid #b0302a;border-radius:6px}
+.card .sym .sr.post,.zpost{background:#f2a09a44;border:1.5px dashed #b0302a;border-radius:6px}
+.card .sym .sr.turn,.zturn{background:#a8dca055;border:1.5px solid #2f7a2a;border-radius:6px}
+.card .sym .sr.ctr,.zctr{background:#f5c08a55;border:1.5px solid #c0601a;border-radius:6px}
+.card .sym .sr.hit,.zhit{background:#c8c8e855;border:1.5px solid #5a5aa0;border-radius:6px}
+.card .sym .sr.awk,.zawk{background:#d8b8f055;border:1.5px solid #7a3ab0;border-radius:6px}
+.card .sym .sr.atk,.card .sym .sr.post,.card .sym .sr.turn,.card .sym .sr.ctr,.card .sym .sr.hit,.card .sym .sr.awk{padding:0 3px}
+.zatk,.zpost,.zturn,.zctr,.zhit,.zawk{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
