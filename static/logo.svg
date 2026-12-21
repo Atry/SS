@@ -12,7 +12,7 @@
 <line x1="407.2" y1="4" x2="407.2" y2="372"/>
 <line x1="4" y1="96.0" x2="508" y2="96.0"/>
 <line x1="4" y1="280.0" x2="508" y2="280.0"/>
-  <line x1="4" y1="188.0" x2="508" y2="188.0" stroke="#b3261e" stroke-width="8"/>
+  <line x1="4" y1="188.0" x2="508" y2="188.0" stroke="#b3261e" stroke-width="18"/>
   </g>
   <rect x="7" y="7" width="498" height="362" rx="45" fill="none" stroke="#6e4a22" stroke-width="6"/>
   <!-- a hand of cards held over the lower edge of the table; transparent around them -->
