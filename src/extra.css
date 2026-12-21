@@ -352,3 +352,13 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .symleg summary{cursor:pointer}
 .symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:13px}
 .symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+/* Drag-to-play and the floating full-card tooltip. */
+.cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:220px;filter:drop-shadow(0 6px 14px #0008)}
+.cardtipfloat .tipcard{width:190px;min-height:0;cursor:default}
+.cardtipfloat .tipcard .sym{display:none}
+.cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:12px;line-height:1.35}
+.bmain>.hand .card[data-a=card]{touch-action:pan-x}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+body.dragging .bmain>.hand .card.sel{opacity:.35}
+.dropover{outline:3px solid #ffd24a!important;outline-offset:-2px;box-shadow:0 0 14px #ffd24a!important}
+.field.dropover{outline:3px dashed #ffd24a!important;outline-offset:-4px}
