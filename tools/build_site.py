@@ -41,9 +41,9 @@ cur = re.search(r"const VERSION='([^']+)'", js).group(1)
 def vkey(v): return int(v.lstrip('v'))
 items = ''.join(f'<li><a href="./{d}/">{html.escape(d)}</a>（旧版，存档与新版不通用）</li>' for d in sorted(lines, key=vkey, reverse=True))
 page = f'''<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>三国&amp;沙场</title><meta http-equiv="refresh" content="0; url=./{line}/">
+<title>三国&amp;沙盘</title><meta http-equiv="refresh" content="0; url=./{line}/">
 <style>:root{{color-scheme:light dark}}body{{font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6}}</style></head>
-<body><h1>三国&amp;沙场</h1><p>正在打开最新版 <a href="./{line}/">{html.escape(cur)}</a>……</p>
+<body><h1>三国&amp;沙盘</h1><p>正在打开最新版 <a href="./{line}/">{html.escape(cur)}</a>……</p>
 <p>每个存档互不兼容的版本放在各自的路径下，旧存档请在对应版本里继续：</p><ul><li><a href="./{line}/">{html.escape(line)}</a>（最新，当前为 {html.escape(cur)}）</li>{items}</ul></body></html>
 '''
 open(os.path.join(SITE, 'index.html'), 'w', encoding='utf-8').write(page)
