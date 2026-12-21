@@ -301,3 +301,6 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cr.discnow .cost{background:#2e7d32!important;color:#fff!important;box-shadow:0 0 0 2px #a5d6a7,0 0 10px #66bb6a}
 .cr.discnow{box-shadow:0 0 0 2px #66bb6a,0 0 12px #66bb6a88}
 .slot.rfok{box-shadow:0 0 0 3px #66bb6a,0 0 16px #66bb6a;border-color:#66bb6a!important}
+/* Held on screen while a name is being spoken */
+.castfx.hold,.combobanner.hold{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}
+.pop.hold{animation:none!important;opacity:1!important;transform:none!important}
