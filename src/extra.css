@@ -304,3 +304,10 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 /* Held on screen while a name is being spoken */
 .castfx.hold,.combobanner.hold{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}
 .pop.hold{animation:none!important;opacity:1!important;transform:none!important}
+/* Ranged attacks: the shooter recoils in place and a projectile streak flies to the target */
+.cr.lunge-shoot{animation:recoil .35s ease-out;z-index:3;position:relative;box-shadow:0 0 0 3px #9fe0ff}
+@keyframes recoil{0%{transform:none}25%{transform:scale(.94)}55%{transform:scale(1.05)}100%{transform:none}}
+.proj{position:fixed;z-index:60;pointer-events:none;width:34px;height:5px;border-radius:3px;opacity:.9;transition:transform .22s linear;background:linear-gradient(90deg,transparent,#e8d9a8 40%,#fff 90%);box-shadow:0 0 6px #ffe9a8}
+.proj-fire{background:linear-gradient(90deg,transparent,#ff7a1a 40%,#fff2a0 90%);box-shadow:0 0 10px #ff7a1a;height:7px}
+.proj-ice{background:linear-gradient(90deg,transparent,#7fd4ff 40%,#fff 90%);box-shadow:0 0 10px #7fd4ff;height:6px}
+.proj-elec{background:linear-gradient(90deg,transparent,#b07cff 40%,#fff 90%);box-shadow:0 0 10px #d1b3ff;height:6px}
