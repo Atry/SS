@@ -101,9 +101,11 @@ Collected from the product owner's messages while building the game. The owner s
 
 ## Cards
 
-- **Core cards** (faction, recruited in town) list what they *benefit from* (受益于): they get stronger when a status is present.
-- **Neutral cards** (rewards, chests, level-ups, 3-pick drafts) list what they *apply* (施加). Each neutral card should feed several cores across factions.
-- Status reactions (steam burst, fright, poison-fire) only trigger while a specific core card is on the board, so combos always need a core.
+- **Synergy web (v5.2).** The owner's direction: synergy is designed as one web, not card by card. Every card should have large fan-in and fan-out: it both applies statuses (give) and gains from them (pay), and the statuses it touches react with others. More web, more strategy. `tools/graph.js` builds the web from the `give`/`pay` tags plus `REACT` and reports fan-in/fan-out per card; keep the medians high and the outliers few when adding or changing cards.
+- **Status reactions** (`REACT` in `src/game.js`) are universal rules: every buff and every debuff reacts with at least two other statuses, including buff×buff (激昂 insp+str) and buff×debuff on attack (破城 str vs sunder, 怒火 rage vs burn). A few older reactions (steam burst, fright) still need a specific core card on the board.
+- **Riders** (`RX`, `TAGFIX`): small generic effects that close gaps in the web (attack applies X, bonus vs X, arrives with X, spell also gives X, refund 1 energy when X is present). Tags must match what the card really does.
+- **Ally decks** must cover several routes at once, both buff and debuff, so whatever the player draws has something to combine with. When the ally's hints go unused, the fix is more routes in the ally deck, not fewer cards.
+- The goal for a battle: the player prepares several buff and debuff routes at once and every draw can pay off, rather than committing to one route.
 
 ## Battlefield
 
@@ -122,4 +124,5 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - `node tools/sim2.js N`: bot playthroughs (env `CURVE=1`, `DUMP=1`, `LIVES=n`).
 - `node tools/matrix.js FACTION N`: enemy tactic × plan matrix.
 - `node tools/contrast.js`: text contrast audit in headless Chromium.
+- `node tools/graph.js dist/index.html [all]`: synergy web stats (fan-in/fan-out per card).
 - `node play/server.js PORT SEED [save.json]` + `play/play.sh PORT cmd`: text interface used for blind playtests by agents.
