@@ -1,50 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
-      <stop offset="0" stop-color="#3a2a1a"/>
-      <stop offset="1" stop-color="#140d07"/>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#4a3420"/>
+      <stop offset="1" stop-color="#160e07"/>
     </radialGradient>
     <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e8c98a"/>
+      <stop offset="0" stop-color="#f0d394"/>
       <stop offset="1" stop-color="#b8894a"/>
     </linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fbf3e0"/>
-      <stop offset="1" stop-color="#e6d3ad"/>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#e3cfa6"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <rect x="20" y="20" width="472" height="472" rx="80" fill="none" stroke="#c9a45c" stroke-width="6"/>
-  <!-- sand table: an isometric board with five lanes -->
-  <g transform="translate(256 365)">
-    <polygon points="-200,0 0,-90 200,0 0,90" fill="url(#sand)" stroke="#7a5426" stroke-width="5"/>
-    <g stroke="#8a6030" stroke-width="3" opacity="0.8">
-      <line x1="-120" y1="-36" x2="80" y2="54"/>
-      <line x1="-80" y1="-54" x2="120" y2="36"/>
-      <line x1="-40" y1="-72" x2="160" y2="18"/>
-      <line x1="-160" y1="-18" x2="40" y2="72"/>
-    </g>
-    <path d="M-150 10 q40 -30 80 -10 t80 0" fill="none" stroke="#4f86a8" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
-    <polygon points="40,-30 62,-62 84,-30" fill="#6b4a2a"/>
-    <polygon points="70,-24 96,-64 122,-24" fill="#5a3d22"/>
-  </g>
-  <!-- three cards fanned above the board -->
-  <g transform="translate(256 262)">
-    <g transform="translate(-48 6) rotate(-20)"><rect x="-55" y="-170" width="110" height="160" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/><circle cx="-14" cy="-120" r="18" fill="#2f6b4a"/></g>
-    <g transform="translate(48 6) rotate(20)"><rect x="-55" y="-170" width="110" height="160" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/><circle cx="14" cy="-120" r="18" fill="#2b4f8a"/></g>
-    <g><rect x="-58" y="-185" width="116" height="168" rx="12" fill="url(#card)" stroke="#8a6a3a" stroke-width="4"/>
-      <!-- a crescent-bladed halberd on the middle card -->
-      <line x1="-4" y1="-160" x2="-4" y2="-34" stroke="#3b2a1a" stroke-width="6" stroke-linecap="round"/>
-      <path d="M-4 -176 l-8 20 h16 z" fill="#3b2a1a"/>
-      <path d="M0 -150 q34 6 36 34 q-14 -14 -36 -12 z" fill="#3b2a1a"/>
-      <path d="M-8 -146 h-14 v10 h14 z" fill="#3b2a1a"/>
-      <path d="M-4 -110 q-16 10 -12 30 M-4 -110 q-6 14 -2 28" fill="none" stroke="#b3261e" stroke-width="5" stroke-linecap="round"/>
-    </g>
-  </g>
-  <!-- red seal in the corner -->
-  <g transform="translate(404 108) rotate(8)">
-    <rect x="-46" y="-46" width="92" height="92" rx="10" fill="#b3261e"/>
-    <rect x="-38" y="-38" width="76" height="76" rx="6" fill="none" stroke="#f5e6c8" stroke-width="3"/>
-    <path d="M0 -24 L22 0 L0 24 L-22 0 Z" fill="none" stroke="#f5e6c8" stroke-width="5"/><circle r="6" fill="#f5e6c8"/>
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+  <!-- sand table -->
+  <polygon points="40,392 256,300 472,392 256,484" fill="#7a5426"/>
+  <polygon points="40,380 256,288 472,380 256,472" fill="url(#sand)"/>
+  <g stroke="#9a6d36" stroke-width="4" opacity="0.7"><line x1="94" y1="357" x2="310" y2="449"/><line x1="148" y1="334" x2="364" y2="426"/><line x1="202" y1="311" x2="418" y2="403"/></g>
+  <!-- one large card standing on the table, tilted -->
+  <g transform="translate(256 250) rotate(-8)">
+    <rect x="-118" y="-200" width="236" height="320" rx="22" fill="#2a1a0c" opacity="0.35" transform="translate(10 12)"/>
+    <rect x="-118" y="-200" width="236" height="320" rx="22" fill="url(#card)" stroke="#c9a45c" stroke-width="10"/>
+    <!-- halberd with twin crescent blades -->
+    <line x1="0" y1="-150" x2="0" y2="96" stroke="#2a1a0c" stroke-width="16" stroke-linecap="round"/>
+    <path d="M0 -196 l-18 52 h36 z" fill="#2a1a0c"/>
+    <path d="M10 -128 q64 4 70 66 q-26 -30 -70 -22 z" fill="#2a1a0c"/>
+    <path d="M-10 -128 q-64 4 -70 66 q26 -30 70 -22 z" fill="#2a1a0c"/>
+    <path d="M0 -70 q-30 24 -22 68 M0 -70 q-10 30 -2 62" fill="none" stroke="#c0281e" stroke-width="12" stroke-linecap="round"/>
   </g>
 </svg>
