@@ -1,4 +1,4 @@
-# 三国&沙盘 (Sanguo & Shapan): design notes
+# 三国与沙盘 (Sanguo & Shapan): design notes
 
 Single-file HTML strategy card game (map exploration, town building, card battles). These notes record the design rules the project follows and why.
 
