@@ -2027,7 +2027,7 @@ const KEY='throne-cards-save-v7';
 // A new game always gets a new slot, so it never overwrites a run in progress. The old single save becomes slot 1.
 const SLOTS_KEY=KEY+'-slots';let SLOT=null;
 function slotList(){try{let l=JSON.parse(localStorage.getItem(SLOTS_KEY)||'null');if(!l){l=[];const old=localStorage.getItem(KEY);if(old){localStorage.setItem(KEY+'-slot-s1',old);l.push({id:'s1',name:'存档 1',t:Date.now()})}localStorage.setItem(SLOTS_KEY,JSON.stringify(l))}return l}catch(e){return []}}
-const uid=()=>'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const uid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 // ===== Google Drive sync (GitHub Pages build only) =====
 // Each save slot is one file in the player's Drive app-data folder (only this game can see it).
 // A slot being played is checked out: a new session id is written to its file's appProperties.sid and kept on the
