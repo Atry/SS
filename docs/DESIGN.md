@@ -112,7 +112,7 @@ Collected from the product owner's messages while building the game. The owner s
 - 5 lanes, front and back row per side. Attacks hit the opposing front, then back, then the commander/hero.
 - Melee attacks only from the front row; back-row melee steps forward when the front slot empties. Ranged attacks from either row. Flyers skip the front row.
 - Large units occupy two adjacent front slots and attack both lanes.
-- Guard rule: while enemy units remain, player melee facing an empty lane is redirected to the nearest enemy unit.
+- No guard rule (removed in v5.3.2 at the owner's request): any unit facing an empty lane attacks the enemy commander (enemy units attack the hero). Melee attacks on the commander take its counter; ranged do not.
 
 ## Enemy tactics
 
