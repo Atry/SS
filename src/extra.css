@@ -427,3 +427,9 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .sym .sr.hit,.zhit{background:#c9cbea88!important}
 .card .sym .sr.awk,.zawk{background:#d9c0f088!important}
 .card .sym .tr{border:none!important;background:none!important;width:auto;height:auto}
+/* How the card is obtained (faction / 中立 / 任务) and 盟友 share the top-right corner. */
+.card .origin{position:absolute;top:2px;right:4px;display:flex;gap:3px;z-index:2;align-items:center}
+.card .origin .allytag{position:static}
+.card .origin .ogt{font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#fdf6e3;color:#5a2a1a;border:1px solid #c0a070}
+.card .origin .ogt b{font-weight:700;color:inherit}
+.bmain>.hand .card .origin .ogt{display:none}
