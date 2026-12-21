@@ -145,3 +145,7 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - `node tools/contrast.js`: text contrast audit in headless Chromium.
 - `node tools/graph.js dist/index.html [all]`: synergy web stats (fan-in/fan-out per card).
 - `node play/server.js PORT SEED [save.json]` + `play/play.sh PORT cmd`: text interface used for blind playtests by agents.
+
+## Status stacking rule
+- A status that stacks must say what each layer does ("每层使……"). A status whose description does not say "每层" does not stack: it is either present or absent (or, for timed statuses, has a duration).
+- Splash (溅射), holy (圣佑) and awake (觉醒) do not stack. Splash always hits the targets on both sides for half of the attack (rounded up); with rage (横扫千军) it deals full damage.
