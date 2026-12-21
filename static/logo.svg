@@ -1,30 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#4a3420"/><stop offset="1" stop-color="#160e07"/></radialGradient>
+    <radialGradient id="bg" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#4a3420"/><stop offset="1" stop-color="#160e07"/></radialGradient>
     <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d394"/><stop offset="1" stop-color="#c0914f"/></linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e3cfa6"/></linearGradient>
+    <clipPath id="round"><rect width="512" height="512" rx="100"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
-  <!-- one card standing behind the sand table -->
-  <g transform="translate(256 170) rotate(-6)">
-    <rect x="-82" y="-128" width="164" height="220" rx="18" fill="url(#card)" stroke="#c9a45c" stroke-width="8"/>
-    <line x1="0" y1="-92" x2="0" y2="70" stroke="#2a1a0c" stroke-width="12" stroke-linecap="round"/>
-    <path d="M0 -122 l-14 40 h28 z" fill="#2a1a0c"/>
-    <path d="M8 -74 q48 3 52 50 q-20 -22 -52 -16 z" fill="#2a1a0c"/>
-    <path d="M-8 -74 q-48 3 -52 50 q20 -22 52 -16 z" fill="#2a1a0c"/>
-    <path d="M0 -30 q-22 18 -16 50 M0 -30 q-8 22 -2 46" fill="none" stroke="#c0281e" stroke-width="9" stroke-linecap="round"/>
-  </g>
-  <!-- sand table: 4 rows by 5 lanes -->
-  <polygon points="36,386 256,296 476,386 256,476" fill="#6e4a22"/>
-  <polygon points="36,372 256,282 476,372 256,462" fill="url(#sand)" stroke="#6e4a22" stroke-width="5" stroke-linejoin="round"/>
+  <g clip-path="url(#round)">
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- sand table: 4 rows by 5 lanes, a red line between the two sides -->
+  <polygon points="46,214 256,126 466,214 256,302" fill="#6e4a22"/>
+  <polygon points="46,200 256,112 466,200 256,288" fill="url(#sand)" stroke="#6e4a22" stroke-width="5" stroke-linejoin="round"/>
   <g stroke="#8a5f2e" stroke-width="4" stroke-linecap="round">
-<line x1="80.0" y1="390.0" x2="300.0" y2="300.0"/>
-<line x1="124.0" y1="408.0" x2="344.0" y2="318.0"/>
-<line x1="168.0" y1="426.0" x2="388.0" y2="336.0"/>
-<line x1="212.0" y1="444.0" x2="432.0" y2="354.0"/>
-<line x1="91.0" y1="349.5" x2="311.0" y2="439.5"/>
-<line x1="146.0" y1="327.0" x2="366.0" y2="417.0"/>
-<line x1="201.0" y1="304.5" x2="421.0" y2="394.5"/>
+<line x1="88.0" y1="217.6" x2="298.0" y2="129.6"/>
+<line x1="130.0" y1="235.2" x2="340.0" y2="147.2"/>
+<line x1="172.0" y1="252.8" x2="382.0" y2="164.8"/>
+<line x1="214.0" y1="270.4" x2="424.0" y2="182.4"/>
+<line x1="98.5" y1="178.0" x2="308.5" y2="266.0"/>
+<line x1="151.0" y1="156.0" x2="361.0" y2="244.0"/>
+<line x1="203.5" y1="134.0" x2="413.5" y2="222.0"/>
   </g>
-  <line x1="146.0" y1="327.0" x2="366.0" y2="417.0" stroke="#b3261e" stroke-width="6" stroke-linecap="round"/>
+  <line x1="151.0" y1="156.0" x2="361.0" y2="244.0" stroke="#b3261e" stroke-width="6" stroke-linecap="round"/>
+  <!-- a hand of cards held at the bottom -->
+  <g transform="translate(256 600)">
+<rect x="-50" y="-250" width="100" height="150" rx="14" fill="#2f6b4a" stroke="#f5e6c8" stroke-width="5" transform="rotate(-28)"/>
+<rect x="-50" y="-250" width="100" height="150" rx="14" fill="#2b4f8a" stroke="#f5e6c8" stroke-width="5" transform="rotate(-14)"/>
+<rect x="-50" y="-250" width="100" height="150" rx="14" fill="#c0281e" stroke="#f5e6c8" stroke-width="5" transform="rotate(0)"/>
+<rect x="-50" y="-250" width="100" height="150" rx="14" fill="#d99a2b" stroke="#f5e6c8" stroke-width="5" transform="rotate(14)"/>
+<rect x="-50" y="-250" width="100" height="150" rx="14" fill="#6a3d8a" stroke="#f5e6c8" stroke-width="5" transform="rotate(28)"/>
+  </g>
+  </g>
 </svg>
