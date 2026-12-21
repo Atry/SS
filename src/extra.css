@@ -395,3 +395,5 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .sym .sr.enter,.zenter{background:#9fd0f055;border:1.5px solid #2a6ab0;border-radius:6px}
 .card .sym .sr.enter{padding:0 3px}
 .zenter{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* How a card is obtained sits quietly at the bottom of the full card. */
+.card .tagl{order:99;background:none;padding:0;text-align:right;font-size:10px;color:#5a4a2a;margin-top:2px}
