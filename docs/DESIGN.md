@@ -176,3 +176,4 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Units without morale get +1 attack and +2x cost health on top of their listed stats. Losses come from not holding the board, so the fix is sturdier units, not weaker commanders.
 - Goal (his words): the game should be easy to clear but hard to clear in the fewest turns, so the pass rate should be high.
 - Before each fight an ally names the par; the post-fight rating refers back to it.
+- Fire and oil that touch (same or neighbouring cell) always burn together, whichever came first (火上浇油): one turn ends the same either way.
