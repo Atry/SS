@@ -1819,7 +1819,7 @@ function armyOf(o){{const en=encOf(o);if(en)return en.seq.filter(x=>x[0]!=='!')}
 G.armyOf=armyOf;
 // Commander HP multiplier (was 1.25 in v5.2; back to 1 once wins require killing the commander).
 const CMDK=1;
-function cmdHp(o){const en=encOf(o);if(o.boss){const d=CH().objs().find(x=>x.boss);return Math.max(50,Math.round((en?en.cmd:(d?d.cmd:o.cmd))*CMDK)-S.bossMod)}if(en)return Math.round(en.cmd*CMDK);return Math.round((CH().cmdBase+CH().cmdPer*armyOf(o).length+(o.elite?8:0))*(G.cmdK||1.1))}
+function cmdHp(o){const en=encOf(o);if(o.boss){const d=CH().objs().find(x=>x.boss);return Math.max(50,Math.round((en?en.cmd:(d?d.cmd:o.cmd))*CMDK)-S.bossMod)}if(en)return Math.round(en.cmd*CMDK);return Math.round((CH().cmdBase+CH().cmdPer*armyOf(o).length+(o.elite?8:0))*(G.cmdK||0.9))}
 function questNpc(o){const st=curStep();if(st&&((st.k==='talk'&&st.npc===o.key)||(st.k==='fetch'&&st.giver===o.key&&st.items.every(k=>S.items[k]))))return true;
  const q=CH().side.find(q=>q.giver===o.key);if(q&&(!S.side[q.id]||(S.side[q.id]==='active'&&(condMet(q)||(q.k==='fetch'&&q.items.every(k=>S.items[k]))))))return true;return false}
 const OBJ_EMO={elder:'👴',hermit:'🧓',miner:'👷',veteran:'💂',caravan:'🧕',astro:'🔭',deserter:'🏃',priest:'⛪',hunter:'🏹',relic:'🏆',starmap:'🗺️',shard1:'💎',shard2:'💎'};
@@ -2076,6 +2076,9 @@ const RXADD={pike:['gs:holy:1'],zizhong:['gs:holy:1','tn:guard:1'],ngob:['gs:rag
 Object.keys(CARDS).filter(k=>!k.endsWith('+')&&CARDS[k].f==='sylvan'&&CARDS[k].t==='unit').forEach(k=>(RXADD[k]=RXADD[k]||[]).push('gs:regen:1'));
 function applyRxAdd(){Object.entries(RXADD).forEach(([k,codes])=>[k,k+'+'].forEach(c=>{const d=CARDS[c];if(!d)return;d.rx=d.rx||[];codes.forEach(x=>{if(!d.rx.includes(x))d.rx.push(x)});if(d.rx0)codes.forEach(x=>{if(!d.rx0.includes(x))d.rx0.push(x)})}));if(CARDS.jiaoren){CARDS.jiaoren.el='ice';if(CARDS['jiaoren+'])CARDS['jiaoren+'].el='ice'}}
 applyRxAdd();
+// 羌胡 and 精怪 measured weakest in the progress simulation (v5.41): their cheap units get sturdier.
+// 精怪 too, and the bonus reaches the upgraded versions as well.
+{const add={ngob:2,wolfr:3,orcth:2,mumin:2,elfarch:2,dryad:2,fwolf:3,caiji:2};Object.entries(add).forEach(([k,n])=>{CARDS[k].hp+=n;if(CARDS[k+'+'])CARDS[k+'+'].hp+=n})}
 // Former faction-wide battle traits now live on cards, so they travel with the cards (his words: 特性应该放在牌上，而不是作为全局buff).
 const TRAITAB={};{const addAb=(k,c)=>{ABIL[k]=ABIL[k]?ABIL[k]+' | '+c:c;(TRAITAB[k]=TRAITAB[k]||[]).push(c)};
  Object.keys(CARDS).filter(k=>!k.endsWith('+')&&CARDS[k].f==='sylvan'&&CARDS[k].t==='unit').forEach(k=>addAb(k,'in > S regen1'));
@@ -2594,12 +2597,16 @@ const ENC={
  '下曲阳':{cmd:44,armor:0,seq:['skel','skel','skel','darch','!breakw','!dispel','skel'],loop:2},
  '曲阳桥头':{cmd:55,armor:0,seq:['troll','wolf','darch','!ward','troll','!volley','wolf','darch','!horde'],loop:2},
  '汝南营':{cmd:75,armor:3,seq:['orc','orc','darch','!howl','orc','!breakw','!smite','!horde'],loop:2},
- '西华寨':{cmd:56,armor:2,seq:['ogre','orc','darch','!volley','ogre','!breakw','orc','!horde'],loop:2},
+ '西华寨':{cmd:48,armor:1,seq:['orc','darch','orc','!volley','ogre','!breakw','orc'],loop:2},
  '地公坛':{cmd:75,armor:3,seq:['lich','skel','skel','!chill','!bolt','!breakw','skel','!horde'],loop:2},
  '黑山':{cmd:62,armor:3,open:2,seq:['harpy','dragon','!smite','harpy','!dispel','!volley','harpy','!horde'],loop:2},
  // Chapter 2 and 3: the first main-quest fight of each chapter opens with lighter units; its heavy unit comes later.
- '孟津渡':{cmd:32,armor:0,seq:['nomad','xiyuan','nomad','!ward','xiyuan','nomad','colossus','!breakw'],loop:2},
- '汜水关':{cmd:40,armor:0,seq:['imp','hound','imp','!volley','imp','hound','gatekeeper','!breakw'],loop:2},
+ '孟津渡':{cmd:26,armor:0,seq:['nomad','xiyuan','nomad','!ward','xiyuan','nomad','!breakw','colossus'],loop:2},
+ '汜水关':{cmd:32,armor:0,seq:['imp','hound','imp','!volley','imp','hound','!breakw','gatekeeper'],loop:2},
+ '飞熊军大营':{cmd:44,armor:0,seq:['hound','imp','firelem','!volley','imp','pitlord'],loop:2},
+ '洛阳宗庙':{cmd:40,armor:0,seq:['imp','hound','firelem','!ward','imp','firelem'],loop:2},
+ '陈留':{cmd:40,armor:0,seq:['imp','hound','imp','!volley','hound'],loop:2},
+ '北宫':{cmd:34,armor:0,seq:['mummy','lich','!ward','mummy'],loop:2},
  '广宗城':{cmd:165,armor:1,open:3,seq:['ytdao','golem','darch','troll','goblin','harpy','ogre','!howl','ytdao','!horde'],loop:3},
 };
 const encOf=o=>o&&ENC[o.name]||null;
