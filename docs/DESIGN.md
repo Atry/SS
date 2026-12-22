@@ -198,7 +198,7 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - The pick-one-of-three screens give no hints about which of your cards a choice works with; players work out combos themselves.
 
 ## Combos as hero abilities (v5.39)
-- Player-facing text never says 连携. Each combo is a stratagem named 「XX之计」 (借势之计, 毒火之计, 待劳之计, 横扫之计 …); the battle stat is 用计.
+- Player-facing text never says 连携. Each combo is a stratagem named 「XX之计」 (借势之计, 毒火之计, 待劳之计, 横扫之计, 天诛之计 …); names stay in an Eastern register (圣罚 was renamed 天诛); the battle stat is 用计.
 - The battle's ally co-commands, so that battle also has up to two of the ally's own stratagems on for that battle only (allyRx: pairs whose two statuses both come from the ally's cards, most-fed first; STORY rx overrides). Before the fight the ally says so in character (将军，这一仗我有两计：…). A fight never depends on the player having learned the right pair beforehand.
 - Status combos (连携) are not on by default and are not buildings. Each hero level-up teaches one, picked from three unlearned stratagems drawn at random. Learning order is the player's choice and does not need to match the fights ahead, because each battle's ally brings the stratagems that battle needs.
 - Removing a card is free and possible any time outside battle (from the deck view or the castle); the deck keeps at least 6 cards. A small deck is no free win, since allies bring cards weaker than faction cards.
