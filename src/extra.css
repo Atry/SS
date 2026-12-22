@@ -450,3 +450,10 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .fz>.cmd>div:first-of-type{min-width:9em}
 .fz>.cmd>.small{min-width:0;flex:1 1 12em}
 .scbest{margin-top:6px;padding:4px 8px;border-radius:6px;background:rgba(200,150,40,.15)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Short landscape screens (phones on their side): smaller chrome so the battlefield gets the room. */
+@media (max-height:500px) and (orientation:landscape){
+ body{font-size:13px}
+ .top,.bwrap>.side,.bmain>.hand{zoom:.7}
+ .bmain>.hand{max-height:none}
+}
