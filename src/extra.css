@@ -458,3 +458,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .bmain>.hand{max-height:none}
 }
 .nb{white-space:nowrap}
+
+.codexcards .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
+.codexcards .tipcard .sym{display:none}
+.sq{margin-left:-.35em;position:relative}
