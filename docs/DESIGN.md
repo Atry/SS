@@ -175,7 +175,7 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - The equal-energy sim undervalued morale when the test deck had nothing expensive to spend it on. With 7-cost sinks in the deck, units without morale fell well behind morale units.
 - Units without morale get +1 attack and +2x cost health on top of their listed stats. Losses come from not holding the board, so the fix is sturdier units, not weaker commanders.
 - Goal (his words): the game should be easy to clear but hard to clear in the fewest turns, so the pass rate should be high.
-- Before each fight an ally names the par; the post-fight rating refers back to it.
+- Before each fight the battle's ally states the par as an agreement made before battle; the post-fight rating refers back to it. Par comes from a fixed test deck (faction chapter-start deck plus a fixed neutral package, hero with ample health), never the player's own deck (his words: 没有道理因为玩家自己卡组强而惩罚玩家).
 - Fire and oil that touch (same or neighbouring cell) always burn together, whichever came first (火上浇油): one turn ends the same either way.
 - Difficulty lever (his words): raise the hero's health rather than weaken enemies. It keeps the fun for strong players and lets weaker ones through. The auto battle should win most fights except each chapter's final boss, even if it loses a lot of health. Hero starts at 80; springs heal 40.
 - Map events the hero can stand on (springs, shrines, altars, chests, mines, portals) can be walked over on the way elsewhere; they trigger only at the destination.
