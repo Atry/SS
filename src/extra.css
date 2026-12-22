@@ -457,3 +457,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .top,.bwrap>.side,.bmain>.hand{zoom:.7}
  .bmain>.hand{max-height:none}
 }
+.nb{white-space:nowrap}
