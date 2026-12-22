@@ -219,3 +219,9 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Tactics have no "at most N" caps (his words: don't cap, balance another way). Each trigger reaches one more unit (next-turn payoffs go to distinct units in order) instead of stacking on one.
 - The encyclopedia has a 计策 page; a status entry only names its stratagems.
 - 祝融夫人 at 大兴山 is the morale lesson: she brings four 祭火神 (1 cost, +3 morale this turn, draw 1; ally-only, never in the pick-of-3) so her expensive cards can be played.
+
+## Loops and pacing (his words, Dec 22)
+- No hard caps ("at most N times") on effects; spell stack bonuses have none either. Balance by other means.
+- If you assemble a loop that makes numbers explode, you deserve to win that fight. Design so simple loops don't exist: a good loop needs stricter conditions and a longer chain of status interactions, and can never complete within a single turn. So feedback effects that could loop are written as "next turn ...".
+- A plain stratagem is an interaction between two statuses and must not by itself give exponential growth. Longer chains may, but spreading them across turns delays the growth and lowers its exponent.
+- Fewer cards played per turn and a slower enemy pressure rhythm, so the player plans chemistry over several turns.
