@@ -155,3 +155,17 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - After every win and at the end of each chapter a scorecard is shown. The grade depends only on the number of turns used to win, compared with par, like golf strokes. Par is the median number of turns the auto battle needs to win the same fight from the same starting state.
 - Everything else on the scorecard (highest damage in one turn, biggest hit, damage dealt, hero HP lost, enemies defeated, units lost, cards played, combos triggered) is statistics only.
 - The grade is voiced by another hero of your faction (a general speaks to the lord as 主公, the lord calls a general 将军), so the result reads as role-play rather than a bare label.
+
+## Card upgrades (v5.32)
+- Each faction card has its own upgrade (UPG table in game.js), worth about 1 energy but never a cost cut: more stats, an extra status rider, or a relaxed condition.
+- Overloaded base cards (cyclops, behemoth, hunterk, ancientred) lose one effect at -1 cost; the upgrade gives it back.
+- Cities upgrade only cards of their own faction; neutral cards cannot be upgraded.
+- Goal: upgraded faction cards beat un-upgraded neutrals (sim: pure neutral deck loses ~71 HP over chapter-1 fights, upgraded faction decks 50-66), and decks should be strongest when faction and neutral cards are mixed in a sensible ratio (not yet met: 75% faction ties 100%, lower shares lose).
+
+## Expensive cards
+- A card the sim bot rarely gets to play is too expensive: lower its cost (no player unit costs 9 any more).
+- If a card can only come out once the board is full, it must be strong enough to kill an ordinary fight's commander within one or two turns, because at that point the commander only lasts one or two turns anyway.
+
+## Early pressure
+- Horde (乱民) waves come at the end of each encounter sequence; the opening turns bring one stronger single unit instead, so the player can set up.
+- Ally post-battle lines: one line per step under par; every result over par shares one gentle line.
