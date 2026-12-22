@@ -1501,14 +1501,15 @@ const FAC=()=>FACTIONS[S.faction];
 // Each recruit building has an advanced version one tier later; it unlocks upgrades for that building's cards.
 const HQ_N=['扩建郡城','扩建州府'];
 // Faction spells are not taught by the barracks: each tier with faction spells has its own spell building.
-const SP_N=['符箓馆','法坛','秘殿'];
+// One spell building with levels (his words: 符箓馆能不能有等级之分？升级后才出现新的牌): each level needs the one before it.
+const SP_N=['符箓馆','符箓馆 · 二级','符箓馆 · 三级'];
 const bTier=(f,k)=>{const b=FACTIONS[f]&&FACTIONS[f].builds.find(x=>x.k===k);return !b?1:!b.cost?1:b.req?3:2};
 const cardB=c=>{const d=CARDS[c.replace(/\+$/,'')];return d.t==='spell'&&d.b?'sp'+bTier(d.f,d.b):d.b};
 const upB=c=>{const d=CARDS[c];return d.t==='spell'?cardB(c):d.b+'u'};
 function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;const L=[];
  const adv=(b,t)=>({k:b.k+'u',n:'精锐'+b.n,cost:Math.round((b.cost*0.6+100*t)/10)*10,tier:Math.min(3,tier(b)+1),base:b.k});
  const spT=new Set(Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&!c.endsWith('+')).map(c=>bTier(S.faction,CARDS[c].b)));
- const sp=t=>{if(spT.has(t))L.push({k:'sp'+t,n:SP_N[t-1],cost:[0,150,300,500][t],tier:t,spell:1})};
+ let spLv=0,spPrev=null;const sp=t=>{if(spT.has(t)){const k='sp'+t;L.push({k,n:SP_N[spLv],cost:[0,150,300,500][t],tier:t,spell:1,lv:spLv+1,up:spPrev});spLv++;spPrev=k}};
  bs.filter(b=>tier(b)===1).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:1}));sp(1);
  L.push({k:'hq1',n:HQ_N[0],cost:200,tier:1,hq:1});
  bs.filter(b=>tier(b)===2).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:2}));sp(2);
@@ -1528,7 +1529,7 @@ const TIER12_SHARE=0.32;
 function buildBlock(b){if(!S.built)return '';const L=allBuilds();
  if(b.hq){const need=L.filter(x=>x.tier===b.tier&&!x.hq&&!S.built[x.k]);return need.length?`需要先建成本级全部建筑（还差 ${need.map(x=>x.n).join('、')}）`:''}
  if(b.tier>=2&&!S.built['hq'+(b.tier-1)])return `需要先${HQ_N[b.tier-2]}`;
- if(b.base&&!S.built[b.base])return `需要先建${L.find(x=>x.k===b.base).n}`;return ''}
+ if(b.base&&!S.built[b.base])return `需要先建${L.find(x=>x.k===b.base).n}`;if(b.up&&!S.built[b.up])return `需要先建${L.find(x=>x.k===b.up).n}`;return ''}
 const hqBuilt=()=>S&&S.built?(S.built.hq1?1:0)+(S.built.hq2?1:0):0;
 let delArm=null,renameId=null;
 function newSlotHTML(){const n=slotList().length+1;return `<h3>新游戏</h3><p class="small">给这个存档起个名字。新游戏会存到新的存档里，不会覆盖已有的存档。</p><input id="slotName" class="slotin" maxlength="20" placeholder="存档 ${n}"><div class="row" style="margin-top:10px"><button class="pri" data-a="newGo">开始</button><button data-a="closeModal">取消</button></div>`}
@@ -2235,7 +2236,7 @@ function deckHTML(){const cnt=countDeck();
 let townSel=null;
 const BASE_N=['县城','郡城','州府'];
 const plusPrice=c=>CARDS[c].price+upPrice(c);
-function bldCards(k){return Object.keys(CARDS).filter(c=>!c.endsWith('+')&&CARDS[c].f===S.faction&&CARDS[c].b&&(k.startsWith('sp')?CARDS[c].t==='spell'&&cardB(c)===k:CARDS[c].t==='unit'&&CARDS[c].b===k))}
+function bldCards(k,only){return Object.keys(CARDS).filter(c=>!c.endsWith('+')&&CARDS[c].f===S.faction&&CARDS[c].b&&(k.startsWith('sp')?CARDS[c].t==='spell'&&(only?cardB(c)===k:+cardB(c).slice(2)<=+k.slice(2)&&S.built[cardB(c)]):CARDS[c].t==='unit'&&CARDS[c].b===k))}
 // The build screen is a directed acyclic graph: the city itself is the root, each building points to what it unlocks,
 // and the base upgrades are nodes too (every building of the step before leads into them).
 let bldPick=null;
@@ -2243,7 +2244,7 @@ function buildGraph(){const L=allBuilds();const N=[{k:'root',n:BASE_N[0],root:1}
  const req=k=>{const b=FAC().builds.find(x=>x.k===k);return b&&b.req};
  const E=[];L.forEach(b=>{const pre=[];
   if(b.hq)L.filter(x=>x.tier===b.tier&&!x.hq).forEach(x=>pre.push(x.k));
-  else{if(b.tier>=2)pre.push('hq'+(b.tier-1));else pre.push('root');if(b.base)pre.push(b.base);const r=req(b.k);if(r)pre.push(r)}
+  else{if(b.tier>=2)pre.push('hq'+(b.tier-1));else pre.push('root');if(b.base)pre.push(b.base);if(b.up)pre.push(b.up);const r=req(b.k);if(r)pre.push(r)}
   [...new Set(pre)].forEach(a=>E.push([a,b.k]))});
  const lay={root:0};const byK=Object.fromEntries(N.map(n=>[n.k,n]));
  const depth=k=>{if(lay[k]!=null)return lay[k];const ps=E.filter(e=>e[1]===k).map(e=>e[0]);return lay[k]=1+Math.max(0,...ps.map(depth))};N.forEach(n=>depth(n.k));
@@ -2257,8 +2258,8 @@ function buildScreenHTML(){const g=buildGraph();const W=136,H=50,CX=176,RY=62;co
  const nodes=g.N.map(n=>{const o=off(n.k);const done=n.root||S.built[n.k];const why=done?'':buildBlock(n);const can=!done&&!why;
   return `<button class="dagn${done?' done':can?' can':' lock'}${bldPick===n.k?' sel':''}" style="left:${o.x}px;top:${o.y}px;width:${W}px;height:${H}px" data-a="bldPick" data-i="${n.k}"><b>${esc(n.n)}</b><span>${done?'已建成':n.cost+' 金'}</span></button>`}).join('');
  const b=bldPick&&g.byK[bldPick];let det='<p class="small mute">点一个建筑查看详情。</p>';
- if(b){const done=b.root||S.built[b.k];const why=done?'':buildBlock(b);const units=b.hq||b.root?'':bldCards(b.spell?b.k:(b.base||b.k)).map(c=>CARDS[c].n).join('、');
-  const what=b.root?'你的城池。扩建后每场战斗的基础粮草增加。':b.hq?'每场战斗的基础粮草 +1':b.spell?`出售法术：${units}`:b.base?`可以直接招募和操练升级版：${units}`:`招募：${units}`;
+ if(b){const done=b.root||S.built[b.k];const why=done?'':buildBlock(b);const units=b.hq||b.root?'':bldCards(b.spell?b.k:(b.base||b.k),true).map(c=>CARDS[c].n).join('、');
+  const what=b.root?'你的城池。扩建后每场战斗的基础粮草增加。':b.hq?'每场战斗的基础粮草 +1':b.spell?`${b.up?'升级后新增':'出售'}法术：${units}`:b.base?`可以直接招募和操练升级版：${units}`:`招募：${units}`;
   det=`<div class="box"><b>${esc(b.n)}</b><p class="small">${what}${why?`<br><span class="mute">${why}</span>`:''}</p>${done?'<span class="small okt">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(why||S.gold<b.cost)?'disabled':''}>建造 · ${b.cost} 金</button>`}</div>`}
  return `<h3>${BASE_N[hqBuilt()]} · 建造</h3><p class="small">战斗中每回合的基础粮草本章从 3 点起，每扩建一次城池 +1，最多 5 点（现在 ${pBase()} 点）。金币 ${S.gold}。</p>
  <div class="dagwrap"><div class="dag" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}">${lines}</svg>${nodes}</div></div>${det}
@@ -2277,7 +2278,7 @@ function townHTML(){
  if(townSel&&S.built[townSel])return bldScreenHTML(townSel);
  const L=allBuilds();
  const tiles=[`<button class="box bld" data-a="townGo" data-i="base" style="text-align:left"><b>🏯 ${BASE_N[hqBuilt()]}</b><span class="small mute">建造和扩建城池</span></button>`,
-  ...L.filter(b=>!b.hq&&!b.base&&S.built[b.k]).map(b=>{const elite=S.built[b.k+'u'];const cs=bldCards(b.k);
+  ...L.filter(b=>!b.hq&&!b.base&&S.built[b.k]&&!(b.spell&&L.some(x=>x.up===b.k&&S.built[x.k]))).map(b=>{const elite=S.built[b.k+'u'];const cs=bldCards(b.k);
    return `<button class="box bld" data-a="townGo" data-i="${b.k}" style="text-align:left"><b>${elite?'精锐'+b.n:b.n}</b><span class="small mute">${b.spell?'法术':'招募'}：${cs.map(c=>CARDS[c].n).join('、')}</span></button>`})].join('');
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">你的城堡 · ${FAC().n}</h3><span class="stat">金币 <b>${S.gold}</b></span></div>
  <div class="row" style="align-items:center;margin:4px 0"><span>生命 ${S.hero.hp}/${S.hero.maxHp}${S.lives?` · 凤凰翎 ${S.lives} 根`:''} · 基础粮草 ${pBase()} 点 · 牌组 ${S.deck.length} 张</span></div>
