@@ -193,13 +193,14 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Base morale starts each chapter at 3; each base upgrade adds 1, up to 5. Balance and the agreed turn count assume 5.
 - Every recruit building has an advanced version (精锐…) one tier later; a faction unit can only be upgraded once its building's advanced version is built.
 - Faction spells have their own buildings, one per tier that has faction spells (符箓馆, 法坛, 秘殿); a spell is bought and upgraded there, not at a barracks.
-- Costs: base upgrade I 200, base upgrade II 300, cheap enough that morale 5 comes after about the third fight. The window at morale 3 to 4 covers the first few fights, which are tuned for it.
+- Pacing: tier-2 building prices are scaled so that tiers 1 and 2 plus both base upgrades cost about 32% of the chapter's spending (TIER12_SHARE); battle gold grows to match. 5 morale then lands around the middle of the chapter. Fights before that are tuned for morale 4.
 - Each chapter's gold (goldK) covers every building, buying every faction card and upgrading all of them, plus about 15% for relics.
 - The pick-one-of-three screens give no hints about which of your cards a choice works with; players work out combos themselves.
 
 ## Combos as hero abilities (v5.39)
-- Player-facing text never says 连携; it names each combo (借势, 毒火 …) and calls the battle stat 配合.
-- Status combos (连携) are not on by default and are not buildings. Each hero level-up teaches one, picked from up to three unlearned combos of the chapters reached so far (RX_CH: 7 in chapter 1, 6 in chapter 2, 6 in chapter 3). Each level-up also gives +4 max HP. Once a chapter's combos are all learned, level-ups give max HP or a card removal; neutral pick-one-of-three cards only come from the map (fights, chests), never from level-ups.
+- Player-facing text never says 连携. Each combo is a stratagem named 「XX之计」 (借势之计, 毒火之计, 待劳之计, 横扫之计 …); the battle stat is 用计.
+- The battle's ally co-commands, so that battle also has up to two of the ally's own stratagems on for that battle only (allyRx: pairs whose two statuses both come from the ally's cards, most-fed first; STORY rx overrides). Before the fight the ally says so in character (将军，这一仗我有两计：…). A fight never depends on the player having learned the right pair beforehand.
+- Status combos (连携) are not on by default and are not buildings. Each hero level-up teaches one, picked from three unlearned combos ranked by the fights ahead: a combo scores when one of the nearest unfought fights brings an ally deck (or your own deck) that gives both of its statuses, nearer fights weighing more. So the order of learning follows the order of fights, and a newly learned combo is usually usable in the next fight. Each level-up also gives +4 max HP. Once a chapter's combos are all learned, level-ups give max HP or a card removal; neutral pick-one-of-three cards only come from the map (fights, chests), never from level-ups.
 - Experience follows the teaching curve, not fast-then-slow. XP restarts each chapter; the k-th level-up of a chapter needs 10+20k XP. Fights pay 10, 17 and 20 XP in chapters 1 to 3 (elite +5).
 - Going to the next chapter keeps only the first 60% of the combos learned (RX_KEEP); the hero relearns the rest. Chapter 1 starts at level 1; fighting everything teaches all 19 combos before the final battle of chapter 3.
 - The first combo is always 借势 (shield + mark), which the second fight's ally deck uses.
