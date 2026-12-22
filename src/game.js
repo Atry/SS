@@ -1062,12 +1062,12 @@ function hideTip(){if(TIP)TIP.style.display='none'}
 const RELIC_IC={crown:'👑',ember:'❤️‍🔥',vial:'🧪',horn:'📯',sigil:'🧿',bonecrown:'📿',eye:'🦅',hammer:'🔨',soul:'🔔',hourglass:'⏳',ring:'🏺',mirror:'☯️',banner:'🚩',fang:'🐍',seer:'👁️',jiding:'🏮',phoenix:'🪶'};
 function infoOf(k){const [t,i]=String(k).split(':');
  if(t==='relic'&&RELICS[i])return {ic:RELIC_IC[i]||'💠',n:RELICS[i].n,d:RELICS[i].d,kind:'宝物'};
- if(t==='rx'){const r=REACT.find(x=>x[2]===i);if(r)return {ic:'📜',n:i,d:`${ST[r[0]].n} + ${ST[r[1]].n}：${r[3]}`,kind:'计策',html:rxLine(i)}}
+ if(t==='rx'||t==='arx'){const r=REACT.find(x=>x[2]===i);const al=t==='arx'?((storyOf(S.battle&&S.objs.find(o=>o.id===S.battle.obj))||{}).ally||'盟友'):'';if(r)return {ic:(SYMG[r[0]]||'')+(SYMG[r[1]]||''),n:i,d:`${ST[r[0]].n} + ${ST[r[1]].n}：${r[3]}`,kind:al?`计策 · ${al}本场带来`:'计策 · 英雄已学会',html:rxLine(i)}}
  if(t==='tac'&&TACTICS[i])return {ic:'🎌',n:TACTICS[i].n,d:TACTICS[i].d,kind:'战术'};return null}
 function infoChip(k,named){const f=infoOf(k);return f?`<span class="ichip${named?' named':''}" data-a="info" data-i="${esc(k)}" data-info="${esc(k)}" role="button" tabindex="0" aria-label="${esc(f.kind+' '+f.n)}">${f.ic}${named?`<b>${esc(f.n)}</b>`:''}</span>`:''}
 function infoChips(B){const h=S.hero;const out=[];
- (S.relics||[]).forEach(k=>out.push(['relic:'+k]));const rx=[...new Set([...(h.rx||[]).map(rxNew),...((B&&B.allyRx)||[])])];rx.forEach(n=>out.push(['rx:'+n]));
- return out.map(([k,named])=>{const f=infoOf(k);return f?`<span class="ichip${named?' named':''}" data-a="info" data-i="${esc(k)}" data-info="${esc(k)}" role="button" tabindex="0" aria-label="${esc(f.kind+' '+f.n)}">${f.ic}${named?`<b>${esc(f.n)}</b>`:''}</span>`:''}).join('')}
+ (S.relics||[]).forEach(k=>out.push(['relic:'+k]));const own=[...new Set((h.rx||[]).map(rxNew))];own.forEach(n=>out.push(['rx:'+n]));const arx=((B&&B.allyRx)||[]).filter(n=>!own.includes(n));if(arx.length)out.push(['lbl:盟友']);arx.forEach(n=>out.push(['arx:'+n]));
+ return out.map(([k,named])=>{if(k.startsWith('lbl:'))return `<span class="small ichiplbl">${k.slice(4)}</span>`;const f=infoOf(k);return f?`<span class="ichip${named?' named':''}${k.startsWith('arx:')?' allyrx':''}" data-a="info" data-i="${esc(k)}" data-info="${esc(k)}" role="button" tabindex="0" aria-label="${esc(f.kind+' '+f.n)}">${f.ic}${named?`<b>${esc(f.n)}</b>`:''}</span>`:''}).join('')}
 function infoHTML(k){const f=infoOf(k);if(!f)return '';return `<div class="small mute">${f.kind}</div><h3>${f.ic} ${esc(f.n)}</h3><p>${f.html||esc(f.d)}</p>`}
 document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-info]');if(!el||e.pointerType==='touch'||modal)return;const r=el.getBoundingClientRect();showTipRaw(`<div class="box" style="max-width:300px">${infoHTML(el.dataset.info)}</div>`,r.left+r.width/2,r.top,true)});
 document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-info]');if(el)hideTip()});

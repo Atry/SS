@@ -467,3 +467,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .bmain>.hand>.card+.card{margin-left:var(--ov,4px)}.bmain>.hand>.card{position:relative;transition:transform .12s}.bmain>.hand>.card:hover,.bmain>.hand>.card.sel{z-index:5;transform:translateY(-6px)}.bmain>.hand{overflow-x:visible!important}
 .topchips{display:inline-flex}.top .ichip{background:#f6eedb;color:#2a1c0c}
+
+.ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96;border-radius:6px 6px 6px 0}
+.ichiplbl{align-self:center;margin-left:4px;color:#eef4fa}
