@@ -470,3 +470,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96;border-radius:6px 6px 6px 0}
 .ichiplbl{align-self:center;margin-left:4px;color:#eef4fa}
+.top>[data-a=menu]{margin-left:auto}

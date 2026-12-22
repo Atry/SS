@@ -184,7 +184,11 @@ const HEROES={
 const heroName=()=>{try{const h=S&&S.faction&&curHero();return h?h.n:''}catch(e){return ''}};
 // Glyphs built from two or more emoji (🚫🧱 无视格挡, 💥⇅ …) are drawn squeezed together so they read as one symbol.
 const EMO_SQ=/(?<=\p{Extended_Pictographic}\uFE0F?)(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)/gu;
-function squashEmoji(h){if(typeof h!=='string')return h;return h.split(/(<[^>]*>)/).map((x,i)=>i%2?x:x.replace(EMO_SQ,'<span class="sq">$1</span>')).join('')}
+// Every mention of a stratagem by name gets its icon (its two status emoji) in front, unless the icon is already there.
+let RXRE=null;const rxIcon=n=>{const r=typeof REACT!=='undefined'&&REACT.find(x=>x[2]===n);return r?(SYMG[r[0]]||'')+(SYMG[r[1]]||''):''};
+function rxIconize(parts){if(typeof REACT==='undefined')return parts;if(!RXRE)RXRE=new RegExp('('+REACT.map(r=>r[2]).join('|')+')','g');let prev='';
+ return parts.map((x,i)=>{if(i%2)return x;const out=x.replace(RXRE,(m,n,off)=>{const ic=rxIcon(n);const before=(prev+x.slice(0,off)).replace(/[\s「]+$/,'');return ic&&!before.endsWith(ic)?ic+m:m});prev=(prev+x).slice(-40);return out})}
+function squashEmoji(h){if(typeof h!=='string')return h;return rxIconize(h.split(/(<[^>]*>)/)).map((x,i)=>i%2?x:x.replace(EMO_SQ,'<span class="sq">$1</span>')).join('')}
 function heroize(t,ui){const n=heroName();if(!n||typeof t!=='string')return t;t=t.replace(/你的英雄/g,n);if(!ui)t=t.replace(/(^|[，。；：、（ ])英雄(?=受到|回复|恢复|升到|复活|反击|在城堡)/g,'$1'+n);return t}
 const heroOf=(f,id)=>(HEROES[f]||[]).find(h=>h.id===id)||(HEROES[f]||[])[0];
 const curHero=()=>S&&heroOf(S.faction,S.heroId);
