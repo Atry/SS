@@ -133,7 +133,7 @@ const FACTIONS={
   start:['nskel','nskel','nskel','nskel','zombie','zombie','ghost','ghost'],
   builds:[{k:'n0',n:'乱葬岗',cost:0},{k:'n1',n:'招魂台',cost:0},{k:'n2',n:'血僵古宅',cost:300},{k:'n3',n:'蛊洞',cost:330},{k:'n4',n:'鬼将营',cost:450,req:'n2'},{k:'n5',n:'相柳泽',cost:800,req:'n3'}]},
  dragon:{n:'真龙',lord:'刘备',d:'汉室真龙血脉，号令四海神龙。兵种少而贵，全都会飞，越过敌方前排直扑后排和首领。',trait:'虬龙和应龙在场时，敌方单位上场陷入虚弱。',
-  start:['whelp','whelp','whelp','firedrake','wingbuffet','wingbuffet','dragonroar','dragonroar'],
+  start:['whelp','whelp','whelp','whelp','jiaoren','jiaoren','firedrake','dragonroar'],
   builds:[{k:'d0',n:'虬龙潭',cost:0},{k:'d1',n:'赤龙岩',cost:0},{k:'d2',n:'冰蛟寒潭',cost:250},{k:'d3',n:'应龙台',cost:300},{k:'d4',n:'毒蛟泽',cost:420,req:'d2'},{k:'d5',n:'黄龙殿',cost:800,req:'d3'}]},
  dwarf:{n:'百工',lord:'孙坚',d:'江东的矿兵与能工巧匠，层层格挡，用破甲和寒冰撬开敌人的防线。',trait:'阵营兵种擅长护盾和锻造。',
   start:['dwarfw','dwarfw','dwarfw','dwarfw','axeman','axeman','xbow','xbow'],
