@@ -177,3 +177,6 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Goal (his words): the game should be easy to clear but hard to clear in the fewest turns, so the pass rate should be high.
 - Before each fight an ally names the par; the post-fight rating refers back to it.
 - Fire and oil that touch (same or neighbouring cell) always burn together, whichever came first (火上浇油): one turn ends the same either way.
+- Difficulty lever (his words): raise the hero's health rather than weaken enemies. It keeps the fun for strong players and lets weaker ones through. The auto battle should win most fights except each chapter's final boss, even if it loses a lot of health. Hero starts at 80; springs heal 40.
+- Map events the hero can stand on (springs, shrines, altars, chests, mines, portals) can be walked over on the way elsewhere; they trigger only at the destination.
+- System messages on the map (gold, chests, springs, building, upgrades, retreat, level-up, defeat) are spoken by the ally.
