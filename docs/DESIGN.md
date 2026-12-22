@@ -233,3 +233,4 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 ## Synergy (his words, Dec 22)
 - Every card should work with many other cards. Cards with a field-wide effect (在场时) always relate to many cards, even when the rest of the card is blank.
 - 疫鬼 (neutral, aura): when an enemy unit dies, half of each of its debuffs (rounded up) passes to its row neighbours. 英灵 (neutral, aura): the same for your units and buffs. They make every debuff or buff card stronger without a cap, and decay by half per hop so they cannot explode.
+- Every field-wide effect is carried by at least two cards, never one unique card (his words, Dec 22). Field effects are keyed by their ability text (auraOn), so any card with the same ability turns it on: 惊魂 (冤魂, 梦魇), 毒焰 (蛊师, 炼丹方士), burn does not decay (祸斗, 火盆手), +1 debuff stack (仙师, 巫医), 疫气 (疫鬼, 瘟神), 遗泽 (英灵, 虎卫军), rotating burn/poison/sunder (混沌, 奇门术士). Quest-only cards (黄风大王) are the exception by design.
