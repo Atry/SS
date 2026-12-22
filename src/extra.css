@@ -449,3 +449,4 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* the commander's name block never collapses to one character per line */
 .fz>.cmd>div:first-of-type{min-width:9em}
 .fz>.cmd>.small{min-width:0;flex:1 1 12em}
+.scbest{margin-top:6px;padding:4px 8px;border-radius:6px;background:rgba(200,150,40,.15)}
