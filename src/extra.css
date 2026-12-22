@@ -446,3 +446,6 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .sctab th{color:inherit;opacity:.8;white-space:nowrap}
 .sctab tr.grade td,.sctab tr.grade th{font-size:1.1em;border-bottom:none}
 .scstats{margin-top:6px;line-height:1.6}
+/* the commander's name block never collapses to one character per line */
+.fz>.cmd>div:first-of-type{min-width:9em}
+.fz>.cmd>.small{min-width:0;flex:1 1 12em}
