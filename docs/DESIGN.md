@@ -169,3 +169,10 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 ## Early pressure
 - Horde (乱民) waves come at the end of each encounter sequence; the opening turns bring one stronger single unit instead, so the player can set up.
 - Ally post-battle lines: one line per step under par; every result over par shares one gentle line.
+
+## Morale (v5.33)
+- Energy is called 士气 (morale, icon ✊); the keep-half-unused keyword is 蓄势.
+- The equal-energy sim undervalued morale when the test deck had nothing expensive to spend it on. With 7-cost sinks in the deck, units without morale fell well behind morale units.
+- Units without morale get +1 attack and +2x cost health on top of their listed stats. Losses come from not holding the board, so the fix is sturdier units, not weaker commanders.
+- Goal (his words): the game should be easy to clear but hard to clear in the fewest turns, so the pass rate should be high.
+- Before each fight an ally names the par; the post-fight rating refers back to it.
