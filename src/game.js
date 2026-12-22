@@ -608,6 +608,10 @@ const MON={
 
 // ---- energy output: a basic unit attribute like attack and health ----
 // About half of all units produce energy at the start of your turn while on the battlefield (shown as 🌾 on the card).
+// One recruit building per unit (his words: 应该让每个建筑一个单位): a building that recruited a second unit gets a sibling
+// building for it, unlocked at the same point.
+Object.entries(FACTIONS).forEach(([f,F])=>{const out=[];F.builds.forEach(b=>{out.push(b);const us=Object.keys(CARDS).filter(c=>!c.endsWith('+')&&CARDS[c].f===f&&CARDS[c].t==='unit'&&CARDS[c].b===b.k&&!CARDS[c].allyOnly);
+ us.slice(1).forEach((u,i)=>{const nk=b.k+String.fromCharCode(98+i);out.push(Object.assign({k:nk,n:CARDS[u].n.endsWith('营')?CARDS[u].n:CARDS[u].n+'营',cost:b.cost,sib:b.k},b.req?{req:b.req}:{}));CARDS[u].b=nk})});F.builds=out});
 const MANA={firekid:2,militia:1,archer:1,monk:1,angel:2,nskel:1,ghost:1,vamp:1,nlich:1,whelp:1,frostw:1,bronzed:1,golddr:2,dwarfw:1,xbow:1,smith:1,runep:1,
  dryad:1,druid:1,unicorn:1,ngob:1,orcth:1,nogre:1,roc:1,sprite:1,hexer:1,chaplain:1,herbal:1,archmage:1,
  // v5.41: more units feed 粮草 (his words: 加粮草的牌的比例太少了); about half of the neutral units now do.
@@ -916,7 +920,10 @@ function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;con
  const s2=t2.reduce((a,x)=>a+x.cost,0),s3=L.filter(x=>x.tier===3).reduce((a,x)=>a+x.cost,0);
  const want=(TIER12_SHARE*(fixed+s3+chOther())-fixed)/(1-TIER12_SHARE);const f2=Math.max(1,want/s2);
  t2.forEach(x=>x.cost=Math.round(x.cost*f2/10)*10);
+ // Building everything costs the same as before buildings were added (his words: 新增建筑时需要调整所有建筑的价格，让造完和升级所有建筑时花费不变).
+ const goal=(BUILD_TOTAL[S.faction]||[])[S.ch||0];const sum=L.reduce((a,x)=>a+x.cost,0);if(goal&&sum)L.forEach(x=>{if(x.cost)x.cost=Math.max(10,Math.round(x.cost*goal/sum/10)*10)});
  return L}
+const BUILD_TOTAL={castle:[8000,8400,8850],necro:[7160,7550,7970],strong:[7990,8360,8750],dragon:[6780,7140,7450],dwarf:[7030,7430,7800],sylvan:[7030,7430,7800]};
 const TIER12_SHARE=0.32;
 // Why a building can't be built yet, or '' when it can.
 function buildBlock(b){if(!S.built)return '';const L=allBuilds();
@@ -2938,7 +2945,7 @@ function slotSave(l){try{localStorage.setItem(SLOTS_KEY,JSON.stringify(l))}catch
 function slotInfo(s){if(!s||!s.screen)return '';if(s.screen==='faction')return '选择阵营中';const C=CHAPTERS[s.ch||0];const f=FACTIONS[s.faction];return `${C?C.short:''} · ${f?f.n:''}${s.hero?` · ${s.hero.lv} 级`:''}`}
 function newSlot(name){const l=slotList();let n=1;while(l.some(x=>x.name==='存档 '+n))n++;const id=uid();l.unshift({id,name:name||('存档 '+n),t:Date.now()});slotSave(l);SLOT=id;return id}
 function save(){if(!S||G.sim)return;try{if(!SLOT)newSlot();localStorage.setItem(KEY+'-slot-'+SLOT,JSON.stringify(S));const l=slotList();const e=l.find(x=>x.id===SLOT);if(e){e.t=Date.now();e.info=slotInfo(S);l.sort((a,b)=>b.t-a.t);slotSave(l)}}catch(e){}driveSoon()}
-function load(peek,id){try{id=id||SLOT;if(!id)return null;const s=JSON.parse(localStorage.getItem(KEY+'-slot-'+id));if(s&&s.screen){if(!peek){migrate(s);S=s;SLOT=id;migrateV540()}return s}}catch(e){}return null}
+function load(peek,id){try{id=id||SLOT;if(!id)return null;const s=JSON.parse(localStorage.getItem(KEY+'-slot-'+id));if(s&&s.screen){if(!peek){migrate(s);S=s;SLOT=id;migrateV540();fixBuilt()}return s}}catch(e){}return null}
 // v4.17: chapter 1's starting valley is walled by mountains on row 3; older saves keep their own objects, so move anything standing on the new wall.
 // Saves from before v5.39 have no stratagem list and paid for none of the new castle buildings.
 // Give them the stratagems their won fights would have taught, and the gold for the new buildings in tiers they reached.
@@ -2952,6 +2959,8 @@ function migrateV540(){const h=S.hero;if(!h||h.rx||S.screen==='faction')return;
   if(g)S.gold=(S.gold||0)+g;var gTxt=g?`城堡新增了扩建、精锐和法术建筑，按你已建到的级别补发 ${g} 金币。`:''}
  S.pending=S.pending||[];S.pending.push({dialog:{t:'旧存档补偿',lines:[['旁白',`${gTxt||''}英雄按已打赢的战斗学会了 ${h.rx.length} 种计策${h.rx.length?'：'+h.rx.join('、'):''}。`]]}});
  save()}
+// A save made before a building was split in two keeps what it paid for: the new sibling counts as built with its original.
+function fixBuilt(){if(!S||!S.built||!FACTIONS[S.faction])return;const bs=FAC().builds;bs.forEach(b=>{if(!b.cost)S.built[b.k]=1;if(b.sib){if(S.built[b.sib])S.built[b.k]=1;if(S.built[b.sib+'u'])S.built[b.k+'u']=1}})}
 function migrate(s){if(s.objs)s.objs.forEach(o=>{if(!o)return;if(o.name==='虎牢关'&&!o.boss)o.name='成皋';else if(o.name==='郿坞')o.name='虎牢关'});if(s.ch!==0||!s.objs)return;const T=CHAPTERS[0].terrain;[...s.objs,s.hero].forEach(o=>{if(o&&T[o.y]&&T[o.y][o.x]==='m'&&o.y===3){o.y=2}})}
 
 /* ================= EVENTS ================= */
