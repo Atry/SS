@@ -98,11 +98,11 @@ Collected from the product owner's messages while building the game. The owner s
 - The developer self-tests in a real headless browser, computes growth curves and their variance, and runs blind playtests with agents that know nothing about the design. Playtests cover all three chapters, after the issues chapter 1 can reveal are fixed.
 - Costs must fill the base energy: with 3 energy at the start of a turn, the weakest units cost 1, so a first turn never leaves 1 energy stranded. 1-cost units are fragile (mostly 2 HP): they fill energy and trigger combos, but cannot hold the board.
 - No 1-cost line fillers: cheap units cost at least 2. A 1-cost unit, if ever needed, must carry a debuff on itself and produce no energy.
-- Balance against one power model, not by feel: `tools/power.js` prices every card in damage-equivalent points and compares it with the cost curve 2.5×cost + 3.5 (rarity premium C 1.0, R 1.1, E 1.2, L 1.3). Keep cards within 0.85–1.15 of target; move a card toward the curve instead of swinging it to the other extreme. Terrain spells and complex unit effects are not fully priced yet.
+- Balance against one power model, not by feel: `tools/simpower.js` measures each card by simulation. It adds the same total energy (12) of the card to a starting deck and lets the auto-battle bot play the chapter's fights; the score is how much hero HP loss drops. A card is balanced when its score is near the median of all cards. This replaced an older points formula (`tools/power.js`, removed) that added up a card's numbers and so overrated expensive cards: several cheap cards give more bodies that each absorb an attack and hold a lane, trigger more combos, and can be played in the early turns.
+- Fix an outlier in its own numbers or cost (measured final values live in `STATFIX` in game.js), never with a special-case exception.
 - Spells that affect every enemy or every ally cost at least 2.
 - Heroes never attack, but both your hero and the enemy commander counter melee attackers (4/5/6 by chapter), so an empty lane is not free. Ranged attacks are never countered, so ranged units pay for it with low HP and cannot hold the board.
 - Sacrifice is planned, not reactive: it is offered when the hand is discarded at end of turn, and its gain (军魂/法印) takes effect from the next turn.
-- Calibration (tools/power.js vs mixed-deck sims) showed ranged units outperform the model most; ranged is worth more than a flat +1.
 - Chapter 1 target: a simple bot (no deliberate combos) clears it in most runs, and no run clears it without losing HP. Fix difficulty spikes in single fights rather than the whole chapter.
 
 ## Setting (v5)
@@ -153,4 +153,5 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 ## Auto battle and scorecards
 - Auto battle plays with the simple simulation bot: it never uses the hero skill and never sacrifices, so it is weaker than a thoughtful player.
 - After every win and at the end of each chapter a scorecard is shown. The grade depends only on the number of turns used to win, compared with par, like golf strokes. Par is the median number of turns the auto battle needs to win the same fight from the same starting state.
-- Everything else on the scorecard (hero HP lost, damage dealt, biggest hit, enemies defeated, units lost, cards played, combos triggered) is statistics only.
+- Everything else on the scorecard (highest damage in one turn, biggest hit, damage dealt, hero HP lost, enemies defeated, units lost, cards played, combos triggered) is statistics only.
+- The grade is voiced by another hero of your faction (a general speaks to the lord as 主公, the lord calls a general 将军), so the result reads as role-play rather than a bare label.
