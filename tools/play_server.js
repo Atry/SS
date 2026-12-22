@@ -17,7 +17,7 @@ const html=fs.readFileSync(process.env.HTML||path.join(__dirname,'..','dist','in
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith('https://play.test/')?r.fulfill({body:html,contentType:'text/html'}):r.abort());
  await page.goto('https://play.test/');
- await page.evaluate(([seed,save])=>{const G=window.GAME;G.fast=true;let s=seed;G.rand=()=>{s=(s*16807)%2147483647;return s/2147483647};if(save)G.load(JSON.parse(save))},[SEED,SAVE?fs.readFileSync(SAVE,'utf8'):null]);
+ await page.evaluate(([seed,save])=>{const G=window.GAME;G.fast=true;G.parFast=true;let s=seed;G.rand=()=>{s=(s*16807)%2147483647;return s/2147483647};if(save)G.load(JSON.parse(save))},[SEED,SAVE?fs.readFileSync(SAVE,'utf8'):null]);
  // START=ch,faction jumps straight to a chapter's start (chapter index from 0) for testing later chapters.
  if(process.env.START){const [ch,f]=process.env.START.split(',');await page.evaluate(([ch,f])=>{const G=window.GAME;G._t.ev(`S={screen:'faction',pick:'${f}'};startChapter(${ch},'${f}',[]);save();render()`)},[+ch,f])}
  const idle=async()=>{for(let i=0;i<400;i++){if(!await page.evaluate(()=>window.GAME.isBusy()))break;await page.waitForTimeout(5)}await page.waitForTimeout(30)};

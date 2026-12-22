@@ -171,7 +171,7 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Ally post-battle lines: one line per step under par; every result over par shares one gentle line.
 
 ## Morale (v5.33)
-- Energy is called 士气 (morale, icon ✊); the keep-half-unused keyword is 蓄势.
+- Energy is called 粮草 (grain, icon 🌾; renamed from 士气 in v5.41, his words: 士气是不是应该改名为粮草); the keep-half-unused keyword is 屯粮 (icon 📦, was 蓄势). The rename is RP only: never mix balance changes into an RP change (his words: 不要把平衡性改动和RP改动混在一起).
 - The equal-energy sim undervalued morale when the test deck had nothing expensive to spend it on. With 7-cost sinks in the deck, units without morale fell well behind morale units.
 - Units without morale get +1 attack and +2x cost health on top of their listed stats. Losses come from not holding the board, so the fix is sturdier units, not weaker commanders.
 - Goal (his words): the game should be easy to clear but hard to clear in the fewest turns, so the pass rate should be high.
@@ -234,3 +234,13 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Every card should work with many other cards. Cards with a field-wide effect (在场时) always relate to many cards, even when the rest of the card is blank.
 - 疫鬼 (neutral, aura): when an enemy unit dies, half of each of its debuffs (rounded up) passes to its row neighbours. 英灵 (neutral, aura): the same for your units and buffs. They make every debuff or buff card stronger without a cap, and decay by half per hop so they cannot explode.
 - Every field-wide effect is carried by at least two cards, never one unique card (his words, Dec 22). Field effects are keyed by their ability text (auraOn), so any card with the same ability turns it on: 惊魂 (冤魂, 梦魇), 毒焰 (蛊师, 炼丹方士), burn does not decay (祸斗, 火盆手), +1 debuff stack (仙师, 巫医), 疫气 (疫鬼, 瘟神), 遗泽 (英灵, 虎卫军), rotating burn/poison/sunder (混沌, 奇门术士). Quest-only cards (黄风大王) are the exception by design.
+
+## Castle screen (v5.41, his words, Dec 22)
+- The castle lists its buildings; each building does its own job when opened (his words: 应该列出城市中的建筑，点击建筑做不同的事。建造界面是点击基地).
+- The base (县城 → 郡城 → 州府 as it is upgraded) opens the build screen. A recruit building recruits its units and drills (upgrades) deck copies of them. A spell building sells and drills its spells.
+- Once a building's elite version stands, its upgraded cards can be recruited directly, for the base price plus the upgrade price (his words: 二级兵营应该可以直接购买升级后的牌).
+
+## Map order and chapter difficulty (v5.41)
+- Chapter 1's first fights are forced into a line by terrain (his words: 第一章的前几场战斗需要用地形卡住，使之变成线性的顺序): 涿县外营 → 青州城下 → 大兴山 → 颍川古冢 → 长社关 (the pass east).
+- After the base morale dropped to 3, chapters 2 and 3 were re-tuned: no extra enemy unit per chapter, commander HP factor 1.1 (was 1.5), and the first main-quest fight of each chapter (孟津渡, 汜水关) has an ENC sequence that opens with light units and brings its heavy unit later.
+- Testing later chapters: tools/play_server.js takes START=ch,faction to jump to a chapter's start. Parallel testers must use per-port file names.
