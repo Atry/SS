@@ -2834,8 +2834,20 @@ function slotSave(l){try{localStorage.setItem(SLOTS_KEY,JSON.stringify(l))}catch
 function slotInfo(s){if(!s||!s.screen)return '';if(s.screen==='faction')return '选择阵营中';const C=CHAPTERS[s.ch||0];const f=FACTIONS[s.faction];return `${C?C.short:''} · ${f?f.n:''}${s.hero?` · ${s.hero.lv} 级`:''}`}
 function newSlot(name){const l=slotList();let n=1;while(l.some(x=>x.name==='存档 '+n))n++;const id=uid();l.unshift({id,name:name||('存档 '+n),t:Date.now()});slotSave(l);SLOT=id;return id}
 function save(){if(!S||G.sim)return;try{if(!SLOT)newSlot();localStorage.setItem(KEY+'-slot-'+SLOT,JSON.stringify(S));const l=slotList();const e=l.find(x=>x.id===SLOT);if(e){e.t=Date.now();e.info=slotInfo(S);l.sort((a,b)=>b.t-a.t);slotSave(l)}}catch(e){}driveSoon()}
-function load(peek,id){try{id=id||SLOT;if(!id)return null;const s=JSON.parse(localStorage.getItem(KEY+'-slot-'+id));if(s&&s.screen){if(!peek){migrate(s);S=s;SLOT=id}return s}}catch(e){}return null}
+function load(peek,id){try{id=id||SLOT;if(!id)return null;const s=JSON.parse(localStorage.getItem(KEY+'-slot-'+id));if(s&&s.screen){if(!peek){migrate(s);S=s;SLOT=id;migrateV540()}return s}}catch(e){}return null}
 // v4.17: chapter 1's starting valley is walled by mountains on row 3; older saves keep their own objects, so move anything standing on the new wall.
+// Saves from before v5.39 have no stratagem list and paid for none of the new castle buildings.
+// Give them the stratagems their won fights would have taught, and the gold for the new buildings in tiers they reached.
+function migrateV540(){const h=S.hero;if(!h||h.rx||S.screen==='faction')return;
+ const names=REACT.map(r=>r[2]);let n=S.ch>0?Math.round(names.length*RX_KEEP):0;
+ const won=(S.objs||[]).filter(o=>o&&o.type==='monster'&&o.gone);let xp=won.reduce((a,o)=>a+FIGHT_XP[S.ch]+(o.elite?5:0),0),cl=0;
+ while(xp>=lvNeed(cl)){cl++}
+ h.rx=names.slice(0,Math.min(names.length,n+cl));h.lv=1+h.rx.length;h.xp=xp;h.cl=cl;
+ if(S.built&&FACTIONS[S.faction]){const L=allBuilds();const top=Math.max(1,...L.filter(b=>!b.hq&&!b.base&&!b.spell&&S.built[b.k]).map(b=>b.tier));
+  const g=L.filter(b=>(b.hq||b.base||b.spell)&&b.tier<=top&&!S.built[b.k]).reduce((a,b)=>a+b.cost,0);
+  if(g)S.gold=(S.gold||0)+g;var gTxt=g?`城堡新增了扩建、精锐和法术建筑，按你已建到的级别补发 ${g} 金币。`:''}
+ S.pending=S.pending||[];S.pending.push({dialog:{t:'旧存档补偿',lines:[['旁白',`${gTxt||''}英雄按已打赢的战斗学会了 ${h.rx.length} 种计策${h.rx.length?'：'+h.rx.join('、'):''}。`]]}});
+ save()}
 function migrate(s){if(s.objs)s.objs.forEach(o=>{if(!o)return;if(o.name==='虎牢关'&&!o.boss)o.name='成皋';else if(o.name==='郿坞')o.name='虎牢关'});if(s.ch!==0||!s.objs)return;const T=CHAPTERS[0].terrain;[...s.objs,s.hero].forEach(o=>{if(o&&T[o.y]&&T[o.y][o.x]==='m'&&o.y===3){o.y=2}})}
 
 /* ================= EVENTS ================= */
