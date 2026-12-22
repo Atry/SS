@@ -184,3 +184,6 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Tactics (his words): a tactic must not hand out passives that make combos easier; it only pays off when you trigger combos, by amplifying them or by giving the next turn a head start to keep the chain going. Each tactic names a family of reactions (TACTICS[].fam) and has no cost.
 - 1-cost units are cheap bodies, so their debuff must cost them health (the sim shows weakness, fear, sunder or marks change nothing), and it must make sense in the fiction: 道童 drinks an unfinished elixir, 破甲死士 takes poison to fight to the death.
 - Post-battle ratings have a grade and line for every step under par down to 30 turns, plus a line for a one-turn win.
+- Chapter 1 opening (his words): fight 1 has no ally, only the starting deck; fight 2's ally brings cards that work with every faction's plain starters; fight 3 is 祝融夫人.
+- Starting deck has no neutral cards. Starter faction units are plain bodies; their old abilities live on the upgraded card, and the plain version may be below the usual value since players are expected to upgrade.
+- Allies never add morale. Balance assumes 5 base morale; an ally whose cards should come down sooner makes them cheaper in that battle instead (STORY cheap).
