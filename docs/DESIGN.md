@@ -228,3 +228,4 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Implemented (v5.40): spell stack bonuses that grant a status land at the start of your next turn; every "double the stacks" effect (毒蛟, 荆棘缠绕, 相柳, 九天玄女, 文丑's skill) doubles at the start of your next turn, uncapped.
 - Pacing (v5.40): base draw 3 (was 4); enemy base income 4 (was 5) and +1 from its turn 3 (was +2).
 - No effect caps (v5.40): unit abilities, general skills, stratagems and spell stack bonuses have no "at most +N". Structural rules stay: shield at most 8 per unit, commander sunder at most 6, morale income at most 12, base morale at most 5, at most 4 enemy units on the board.
+- Curse (v5.40, his yes): each stack makes its bearer take 1 damage (ignores guard) per unit of its own side that died, settled at the start of your next turn. Same for commanders; no skill-damage reduction, no spreading on death.
