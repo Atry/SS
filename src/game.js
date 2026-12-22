@@ -1242,14 +1242,14 @@ function mapHTML(){
  const income=0;
  return `<div class="top"><h2 class="brush">${CH().name}</h2><span class="stat">${FAC().n}</span>
  <span class="stat">金币 <b>${S.gold}</b></span>
- <span class="ichips topchips">${infoChips(null)}</span><button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
+ <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
  <div class="mapwrap"><div class="mapscroll"><div class="map ${CH().theme}">${cells}</div></div>
  <div class="side">
   <div class="box">${questHTML()}</div>
   <div class="box"><h3>${esc(heroName()||'英雄')} · ${h.lv} 级</h3>
    <div class="small">生命 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">${`经验 ${h.xp}/${need}`}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
-   <div class="small" style="margin-top:4px">${S.lives>0?`复活机会 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张</div>${(S.relics||[]).length?`<div class="small" style="margin-top:4px"><b>宝物</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</div>`:''}
+   <div class="small" style="margin-top:4px">${S.lives>0?`复活机会 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中刚洗完牌时每回合抽 ${BASE_DRAW+deckBonus(S.deck.length)} 张</div>${(()=>{const c=infoChips(null);return c?`<div class="ichips" style="margin-top:6px">${c}</div>`:''})()}
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${(()=>{const t=S.objs.find(o=>o.type==='town');return t&&t.x===h.x&&t.y===h.y?'<button data-a="openTown">进入城堡</button>':''})()}</div></div>
   <div class="box">${objInfo(selObj)}${plan?`<p class="small mute">再点一次目标格子出发。</p>`:''}</div>
   <div class="box"><h3>日志</h3><div class="log mlog">${(S.mlog||[]).length?S.mlog.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="mute">还没有发生什么。</div>'}</div></div>
