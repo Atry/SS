@@ -1680,7 +1680,7 @@ function hideTip(){if(TIP)TIP.style.display='none'}
 const RELIC_IC={crown:'👑',ember:'❤️‍🔥',vial:'🧪',horn:'📯',sigil:'🧿',bonecrown:'📿',eye:'🦅',hammer:'🔨',soul:'🔔',hourglass:'⏳',ring:'🏺',mirror:'☯️',banner:'🚩',fang:'🐍',seer:'👁️',jiding:'🏮',phoenix:'🪶'};
 function infoOf(k){const [t,i]=String(k).split(':');
  if(t==='relic'&&RELICS[i])return {ic:RELIC_IC[i]||'💠',n:RELICS[i].n,d:RELICS[i].d,kind:'宝物'};
- if(t==='rx'||t==='arx'){const r=REACT.find(x=>x[2]===i);const al=t==='arx'?((storyOf(S.battle&&S.objs.find(o=>o.id===S.battle.obj))||{}).ally||'盟友'):'';if(r)return {ic:(SYMG[r[0]]||'')+(SYMG[r[1]]||''),n:i,d:`${ST[r[0]].n} + ${ST[r[1]].n}：${r[3]}`,kind:al?`计策 · ${al}本场带来`:'计策 · 英雄已学会',html:rxLine(i)}}
+ if(t==='rx'||t==='arx'){const r=REACT.find(x=>x[2]===i);const al=t==='arx'?((storyOf(S.battle&&S.objs.find(o=>o.id===S.battle.obj))||{}).ally||'盟友'):'';if(r)return {ic:(SYMG[r[0]]||'')+(SYMG[r[1]]||''),n:i,d:`${ST[r[0]].n} + ${ST[r[1]].n}：${r[3]}`,kind:al?`计策 · ${al}本场带来`:'计策 · 英雄已学会',html:rxBody(i)}}
  if(t==='tac'&&TACTICS[i])return {ic:'🎌',n:TACTICS[i].n,d:TACTICS[i].d,kind:'战术'};return null}
 function infoChip(k,named){const f=infoOf(k);return f?`<span class="ichip${named?' named':''}" data-a="info" data-i="${esc(k)}" data-info="${esc(k)}" role="button" tabindex="0" aria-label="${esc(f.kind+' '+f.n)}">${f.ic}${named?`<b>${esc(f.n)}</b>`:''}</span>`:''}
 function infoChips(B){const h=S.hero;const out=[];
@@ -2306,7 +2306,8 @@ function nextPending(){
 // brings its own stratagems for that battle (allyRx).
 function rxPool(){const h=S.hero;if(!h.rx)return [];const a=REACT.map(r=>r[2]).filter(n=>!h.rx.some(x=>rxNew(x)===n));const out=[];
  while(a.length&&out.length<3)out.push('rx:'+a.splice(Math.floor(rnd()*a.length),1)[0]);return out}
-function rxLine(n){const r=REACT.find(x=>x[2]===n);return `<b>「${n}」</b><br><span class="small">${ZG(SYMG[r[0]]||'',true)}${ST[r[0]].n} + ${ZG(SYMG[r[1]]||'',true)}${ST[r[1]].n}：${r[3]}</span>`}
+function rxBody(n){const r=REACT.find(x=>x[2]===n);return `<span class="small">${ZG(SYMG[r[0]]||'',true)}${ST[r[0]].n} + ${ZG(SYMG[r[1]]||'',true)}${ST[r[1]].n}：${r[3]}</span>`}
+function rxLine(n){return `<b>「${n}」</b><br>${rxBody(n)}`}
 function levelHTML(){
  const t={energy:'战斗粮草上限 +1（最高 9）',hp:'生命上限 +6，并回复 6 点',card:'从三张牌中挑一张加入牌组',remove:'从牌组中移除一张牌'};
  return `<h3>升到 ${S.lvShow||S.hero.lv} 级</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">生命上限 +4。从下面学会一种，之后的战斗里就会生效。</p>':''}<div class="blds" style="margin-top:10px">${S.lvOpts.map(o=>`<button class="box" data-a="lvPick" data-i="${o}" style="text-align:left;min-height:70px">${o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`}</button>`).join('')}</div>`}
