@@ -211,3 +211,11 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 
 ## Pre-battle briefing (v5.40)
 - Every battle opens with an in-character briefing (battleBrief): who is on each side (the enemy commander and their troop types; the ally and how many cards they bring), why we fight here (the STORY lines), and how to fight (the ally's stratagems for this battle and the ally cards that feed them, then the agreed turn count). With no ally, the local contact gives it. Allies often address the hero by surname plus 将军 (关将军; compound surnames kept whole), not in every sentence. The stratagem rules are listed under the briefing.
+
+## UI and tactics (v5.40)
+- Top bar in battle: name, turn and agreed turns, the tactic as a chip, and one 菜单 button (rules, encyclopedia, music, sound, auto battle, retreat, main menu). Auto battle shows a stop button while it runs. The map top bar shows relic and stratagem chips plus 菜单.
+- Relics and stratagems are emoji chips on the hero bar; hover shows the detail and a tap opens it in a dialog (touch).
+- The hand fans out: cards overlap to fit without a scrollbar, the hovered or selected card comes to the front.
+- Tactics have no "at most N" caps (his words: don't cap, balance another way). Each trigger reaches one more unit (next-turn payoffs go to distinct units in order) instead of stacking on one.
+- The encyclopedia has a 计策 page; a status entry only names its stratagems.
+- 祝融夫人 at 大兴山 is the morale lesson: she brings four 祭火神 (1 cost, +3 morale this turn, draw 1; ally-only, never in the pick-of-3) so her expensive cards can be played.
