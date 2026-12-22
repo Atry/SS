@@ -353,8 +353,8 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:13px}
 .symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 /* Drag-to-play and the floating full-card tooltip. */
-.cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:260px;filter:drop-shadow(0 6px 14px #0008)}
-.cardtipfloat .tipcard{width:240px;min-height:0;cursor:default}
+.cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
+.cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
 .cardtipfloat .tipcard .sym{display:none}
 .cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:12px;line-height:1.35}
 .bmain>.hand .card[data-a=card]{touch-action:pan-x}
@@ -380,7 +380,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .symgh{font-weight:700;margin-top:8px;font-size:13px}
 .card .sym .mx{font-size:10px}
 /* Full view of a field unit / commander / cell, floating beside it on hover or while a card is dragged over it. */
-.fieldtipfloat{position:fixed;z-index:81;pointer-events:none;width:260px;filter:drop-shadow(0 6px 14px #0008)}
+.fieldtipfloat{position:fixed;z-index:81;pointer-events:none;width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
 .fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:8px 10px;font-size:13px}
 /* Status chips and ground badges on the field: glyphs on a light background. */
 .chip{color:#2a1c08;background:#fdf6e3!important;border:1.5px solid;font-size:11px}
@@ -389,7 +389,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .cr .kw .zg{font-size:11px}
 /* Tap dialogs: the full card, or the full unit / ground view, until closed. */
 .cardmodal{display:flex;justify-content:center}
-.cardmodal .tipcard{width:260px;min-height:0;cursor:default}
+.cardmodal .tipcard{width:min(360px,92vw);min-height:0;cursor:default}
 .cardmodal .tipcard .sym{display:none}
 .fieldmodal .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:10px 12px;max-width:420px}
 .card .sym .sr.enter,.zenter{background:#9fd0f055;border:1.5px solid #2a6ab0;border-radius:6px}
