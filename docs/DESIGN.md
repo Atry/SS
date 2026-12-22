@@ -181,3 +181,6 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Map events the hero can stand on (springs, shrines, altars, chests, mines, portals) can be walked over on the way elsewhere; they trigger only at the destination.
 - System messages on the map (gold, chests, springs, building, upgrades, retreat, level-up, defeat) are spoken by the ally.
 - Cost spread (his words): starting morale 5 = 2+3 and 6 = 3+3 or 2+4, so 3-cost cards are in high demand; unit cards should not lean even; 6-cost was too thin. Some weak 1-cost units are fine, but a bare 1-cost body is too strong (the sim agrees), so 1-cost units carry a debuff such as poisoning themselves when played.
+- Tactics (his words): a tactic must not hand out passives that make combos easier; it only pays off when you trigger combos, by amplifying them or by giving the next turn a head start to keep the chain going. Each tactic names a family of reactions (TACTICS[].fam) and has no cost.
+- 1-cost units are cheap bodies, so their debuff must cost them health (the sim shows weakness, fear, sunder or marks change nothing), and it must make sense in the fiction: 道童 drinks an unfinished elixir, 破甲死士 takes poison to fight to the death.
+- Post-battle ratings have a grade and line for every step under par down to 30 turns, plus a line for a one-turn win.
