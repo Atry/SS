@@ -229,3 +229,7 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 - Pacing (v5.40): base draw 3 (was 4); enemy base income 4 (was 5) and +1 from its turn 3 (was +2).
 - No effect caps (v5.40): unit abilities, general skills, stratagems and spell stack bonuses have no "at most +N". Structural rules stay: shield at most 8 per unit, commander sunder at most 6, morale income at most 12, base morale at most 5, at most 4 enemy units on the board.
 - Curse (v5.40, his yes): each stack makes its bearer take 1 damage (ignores guard) per unit of its own side that died, settled at the start of your next turn. Same for commanders; no skill-damage reduction, no spreading on death.
+
+## Synergy (his words, Dec 22)
+- Every card should work with many other cards. Cards with a field-wide effect (在场时) always relate to many cards, even when the rest of the card is blank.
+- 疫鬼 (neutral, aura): when an enemy unit dies, half of each of its debuffs (rounded up) passes to its row neighbours. 英灵 (neutral, aura): the same for your units and buffs. They make every debuff or buff card stronger without a cap, and decay by half per hop so they cannot explode.
