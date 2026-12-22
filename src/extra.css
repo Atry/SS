@@ -471,3 +471,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96;border-radius:6px 6px 6px 0}
 .ichiplbl{align-self:center;margin-left:4px;color:#eef4fa}
 .top>[data-a=menu]{margin-left:auto}
+
+.dagwrap{overflow-x:auto;padding:4px 0 8px}.dag{position:relative}.dag svg{position:absolute;left:0;top:0;overflow:visible}
+.dagl{fill:none;stroke:#b9a582;stroke-width:1.5}.dagl.on{stroke:#4f8a4a;stroke-width:2}
+.dagn{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4px 8px;border-radius:8px;border:1.5px solid #b9a582;background:#f6eedb;color:#2a1c0c;text-align:left;font-size:13px;line-height:1.25;cursor:pointer}
+.dagn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dagn span{font-size:11px;color:#6b5a40}
+.dagn.done{background:#e3f0dc;border-color:#4f8a4a}.dagn.can{border-color:#c8902c;box-shadow:0 0 0 2px #f1d79a}.dagn.lock{opacity:.6}.dagn.sel{outline:2px solid #2b5c8a}
