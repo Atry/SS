@@ -208,3 +208,6 @@ Each encounter has a hand-designed tactic (not random) with a stated weakness an
 
 ## Playtest interface
 - tools/play_server.js drives the real page in headless Chromium and shows each screen as Playwright's ARIA snapshot (the accessibility tree), with refs to click. The core battle simulator needs no UI. The map grid has no accessible labels yet, so `go X Y` walks there directly.
+
+## Pre-battle briefing (v5.40)
+- Every battle opens with an in-character briefing (battleBrief): who is on each side (the enemy commander and their troop types; the ally and how many cards they bring), why we fight here (the STORY lines), and how to fight (the ally's stratagems for this battle and the ally cards that feed them, then the agreed turn count). With no ally, the local contact gives it. The stratagem rules are listed under the briefing.
