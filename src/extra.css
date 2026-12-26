@@ -323,19 +323,22 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#222}
 .slot-n .small{color:#e6dccb!important}
 /* The title screen never scrolls because of its saves: the list takes the height that is left and scrolls by itself, so the name of the game
-   and the buttons stay in place. A long list on a short screen gets its room from the pictures and the introduction. */
+   and the buttons stay in place. On a short screen the list gets its room from the pictures and the introduction; one or two saves are never cut. */
 #app>.title:has(.slots){display:flex;flex-direction:column}
 .title:has(.slots)>div{margin:auto;max-width:100%;min-height:0;display:flex;flex-direction:column}
 .title-top,.title-end{flex:none}
-.title .slots{flex:0 1 auto;width:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+.title .slots{flex:none;width:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
 .title .slot-row{flex:none}
-.title:has(.slot-row:nth-child(3)) .slots{min-height:150px}
+.title:has(.slot-row:nth-child(3)) .slots{flex-shrink:1;min-height:150px}
 .title .ver{margin:4px auto 0!important}
+.title a{color:#e8c988}
 .slots::-webkit-scrollbar{width:14px}.slots::-webkit-scrollbar-track{background:#0006}
 .slots::-webkit-scrollbar-thumb{background:#d9c9a8;border:solid transparent;border-width:2px 2px 2px 4px;background-clip:padding-box;min-height:36px;border-radius:7px}
 @supports not selector(::-webkit-scrollbar){.slots{scrollbar-width:thin;scrollbar-color:#d9c9a8 #0006}}
-@media(max-height:900px){.title:has(.slot-row:nth-child(4)) .banners{display:none}}
-@media(max-height:700px),(max-width:600px) and (max-height:900px){.title:has(.slot-row:nth-child(4)) .title-top>p:not(.ver){display:none}}
+@media(max-height:900px){.title:has(.slot-row:nth-child(3)) .banners{display:none}}
+@media(max-width:600px) and (max-height:900px){.title:has(.slot-row:nth-child(3)) .title-top>p:not(.ver){display:none}}
+@media(max-height:760px){.title:has(.slots) .banners{display:none}}
+@media(max-height:700px){.title:has(.slots) .title-top>p:not(.ver){display:none}}
 /* A phone on its side: the list stands beside the name and the buttons. */
 @media(max-height:600px) and (min-width:640px){
  #app>.title:has(.slots){padding:8px 12px}
